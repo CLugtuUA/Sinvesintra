@@ -59,9 +59,6 @@ export function DivisionAtlas({ entries, actionLabel }: { entries: DivisionEntry
             <ArrowDownRight className="h-4 w-4" strokeWidth={1.5} />
           </Link>
         </div>
-        <div className="division-atlas-mark" aria-hidden="true">
-          <span>{active.numeral}</span>
-        </div>
       </article>
     </div>
   );

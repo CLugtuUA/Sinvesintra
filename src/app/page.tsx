@@ -109,12 +109,11 @@ export default async function HomePage() {
         </div>
 
         <aside className="homepage-index-card" aria-label="Catalog summary">
-          <div className="homepage-index-card-orbit" aria-hidden="true" />
           <div className="homepage-index-card-heading">
-            <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-muted">
+            <span className="font-serif text-sm italic tracking-[0.08em] text-ornament">
               {copy.home_stat_publications}
             </span>
-            <span className="homepage-index-card-index" aria-hidden="true">01</span>
+            <span className="homepage-index-card-index" aria-hidden="true">I</span>
           </div>
           <p className="homepage-index-card-total">{counts.publications}</p>
           <div className="homepage-index-card-metrics">
@@ -188,7 +187,6 @@ export default async function HomePage() {
           </div>
         ) : (
           <div className="edition-empty-state">
-            <span className="edition-empty-state-mark" aria-hidden="true">00</span>
             <div>
               <p className="font-display text-xl text-ink">{copy.home_editions_empty_heading}</p>
               <p className="mt-2 max-w-2xl font-serif text-sm leading-relaxed text-ink-secondary">

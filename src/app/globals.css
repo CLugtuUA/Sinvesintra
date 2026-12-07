@@ -2,30 +2,28 @@
 
 :root {
   color-scheme: dark;
-  --color-bg-primary: #08091C;
+  --color-bg-primary: #100E11;
   --color-bg-surface: #0000D6;
   --color-bg-elevated: #0000FF;
-  --color-text-primary: #FFFFFF;
-  --color-text-secondary: #E2E8FF;
-  --color-text-muted: #C5D2FF;
+  --color-text-primary: #FFF4DD;
+  --color-text-secondary: #E6D7BC;
+  --color-text-muted: #D7C6A7;
   --color-accent: var(--theme-highlight);
-  --color-accent-contrast: #FFFFFF;
-  --color-border: #82A4FF;
-  --color-border-subtle: #3F63D2;
-  --color-ornament: #AFCFFF;
-  --theme-accent-primary: #AFCFFF;
-  --theme-accent-secondary: #F52E50;
-  --theme-accent-tertiary: #458AFF;
+  --color-accent-contrast: #FFF4DD;
+  --color-border: #A3977C;
+  --color-border-subtle: #55515A;
+  --color-ornament: #E6D7BC;
+  --theme-accent-primary: #E6D7BC;
+  --theme-accent-secondary: #A94132;
+  --theme-accent-tertiary: #B68A4E;
   --theme-highlight: #0000FF;
-  --theme-shadow-color: #03051B;
+  --theme-shadow-color: #120E0A;
   --theme-shadow-soft:
-    0 8px 18px rgb(0 0 32 / 46%),
-    0 20px 46px rgb(0 0 32 / 76%);
+    0 2px 6px rgb(7 5 4 / 26%),
+    0 12px 30px rgb(7 5 4 / 38%);
   --theme-shadow-lifted:
-    0 12px 24px rgb(0 0 32 / 56%),
-    0 30px 64px rgb(0 0 32 / 88%),
-    0 0 28px color-mix(in srgb, var(--theme-highlight) 30%, transparent),
-    0 0 20px color-mix(in srgb, var(--theme-accent-secondary) 14%, transparent);
+    0 4px 10px rgb(7 5 4 / 28%),
+    0 16px 34px rgb(7 5 4 / 42%);
   --theme-shadow-navigation-strength: 68%;
 }
 
@@ -66,6 +64,13 @@
 
 :root[data-theme="visceral"] {
   --color-accent: var(--theme-accent-primary);
+  --theme-shadow-color: #120E0A;
+  --theme-shadow-soft:
+    0 4px 10px rgb(0 0 0 / 32%),
+    0 18px 36px rgb(0 0 0 / 50%);
+  --theme-shadow-lifted:
+    0 8px 16px rgb(0 0 0 / 38%),
+    0 24px 44px rgb(0 0 0 / 56%);
 }
 
 :root[data-theme="visceral"] .bg-accent,
@@ -109,31 +114,11 @@ body {
 }
 
 :root[data-theme="visceral"] body {
+  --theme-panel-opacity: 84%;
+  --theme-light-panel-opacity: 92%;
   --theme-active-panel-opacity: 78%;
-  --theme-feature-panel-opacity: 94%;
-  --theme-quote-panel-opacity: 92%;
-  --theme-feedback-panel-opacity: 94%;
-  background-image:
-    radial-gradient(
-      ellipse at 8% 38%,
-      color-mix(in srgb, var(--theme-highlight) 28%, transparent),
-      transparent 44%
-    ),
-    radial-gradient(
-      ellipse at 92% 24%,
-      color-mix(in srgb, var(--theme-accent-tertiary) 24%, transparent),
-      transparent 42%
-    ),
-    radial-gradient(
-      ellipse at 52% 62%,
-      color-mix(in srgb, var(--theme-accent-secondary) 25%, transparent),
-      transparent 44%
-    ),
-    radial-gradient(
-      ellipse at 50% 100%,
-      color-mix(in srgb, var(--color-ornament) 8%, transparent),
-      transparent 40%
-    );
+  --theme-feedback-panel-opacity: 84%;
+  background-image: none;
 }
 
 :root[data-theme="abyss"] body {
@@ -200,8 +185,8 @@ body::before {
 }
 
 :root[data-theme="visceral"] body::before {
-  mix-blend-mode: luminosity;
-  opacity: 0.08;
+  mix-blend-mode: screen;
+  opacity: 0.65;
 }
 
 @media (max-width: 640px) {
@@ -210,13 +195,12 @@ body::before {
   }
 
   :root[data-theme="visceral"] body::before {
-    opacity: 0.1;
+    opacity: 0.65;
   }
 }
 
 .theme-scrim {
   background-color: color-mix(in srgb, var(--color-bg-primary) 88%, transparent);
-  backdrop-filter: blur(2px);
 }
 
 :where(body *) {
@@ -304,43 +288,6 @@ body > main {
   box-shadow: 0 1px 0 color-mix(in srgb, var(--color-border) 55%, transparent);
 }
 
-.masthead-primary-link {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  padding: 0.8rem 0;
-  color: var(--color-text-muted);
-  font-family: var(--font-jetbrains), ui-monospace, monospace;
-  font-size: 0.58rem;
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
-  white-space: nowrap;
-  transition: color 180ms ease;
-}
-
-.masthead-primary-link::after {
-  position: absolute;
-  right: 0;
-  bottom: 0.3rem;
-  left: 0;
-  height: 1px;
-  content: "";
-  background: var(--theme-highlight);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 180ms ease;
-}
-
-.masthead-primary-link:hover,
-.masthead-primary-link.is-active {
-  color: var(--color-text-primary);
-}
-
-.masthead-primary-link:hover::after,
-.masthead-primary-link.is-active::after {
-  transform: scaleX(1);
-}
-
 :root[data-theme="ethereal"] .site-masthead,
 :root[data-theme="ethereal"] .homepage-opening,
 :root[data-theme="ethereal"] .homepage-index-card,
@@ -368,14 +315,8 @@ body > main {
   width: min(86vw, 320px);
   flex-direction: column;
   padding: 1.35rem 1rem 1.5rem;
-  border-right: 1px solid var(--color-border);
-  background: color-mix(in srgb, var(--color-bg-primary) 94%, transparent);
-  backdrop-filter: blur(20px);
-  box-shadow: 14px 0 44px color-mix(
-    in srgb,
-    var(--theme-shadow-color) var(--theme-shadow-navigation-strength),
-    transparent
-  );
+  border-right: 3px double var(--color-border);
+  background: var(--color-bg-primary);
   animation: copy-enter 220ms ease-out both;
 }
 
@@ -429,60 +370,27 @@ body > main {
   display: block;
   border: 0;
   background: color-mix(in srgb, var(--color-bg-primary) 72%, transparent);
-  backdrop-filter: blur(3px);
 }
 
 .homepage-opening {
-  position: relative;
-  isolation: isolate;
   display: grid;
   grid-template-columns: minmax(0, 1.35fr) minmax(17rem, 0.65fr);
   align-items: center;
   gap: clamp(2rem, 5vw, 5rem);
-  overflow: hidden;
   margin-bottom: clamp(3rem, 6vw, 5rem);
   padding: clamp(1.75rem, 5vw, 4.5rem);
-  border: 1px solid color-mix(in srgb, var(--color-border) 58%, transparent);
-  border-radius: 1rem;
-  background:
-    radial-gradient(ellipse at 82% 18%, color-mix(in srgb, var(--theme-highlight) 30%, transparent), transparent 42%),
-    radial-gradient(ellipse at 90% 100%, color-mix(in srgb, var(--theme-accent-secondary) 14%, transparent), transparent 38%),
-    linear-gradient(132deg, color-mix(in srgb, var(--color-bg-elevated) 64%, transparent), color-mix(in srgb, var(--color-bg-primary) 92%, transparent));
+  border: 3px double color-mix(in srgb, var(--color-ornament) 70%, var(--color-border));
+  border-left: 4px double var(--theme-accent-secondary);
+  background: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--color-bg-surface) 38%, var(--color-bg-primary))
+      var(--theme-panel-opacity, 100%),
+    transparent
+  );
   box-shadow: var(--theme-shadow-soft);
 }
 
-.homepage-opening::before {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  content: "";
-  background-image:
-    linear-gradient(to right, color-mix(in srgb, var(--color-border) 18%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in srgb, var(--color-border) 18%, transparent) 1px, transparent 1px);
-  background-size: 52px 52px;
-  mask-image: radial-gradient(ellipse at 78% 50%, #000 0%, transparent 72%);
-  pointer-events: none;
-}
-
-.homepage-opening::after {
-  position: absolute;
-  z-index: -1;
-  top: -55%;
-  right: -14%;
-  width: min(52vw, 40rem);
-  aspect-ratio: 1;
-  border: 1px solid color-mix(in srgb, var(--theme-highlight) 42%, transparent);
-  border-radius: 50%;
-  box-shadow:
-    0 0 0 2rem color-mix(in srgb, var(--theme-highlight) 9%, transparent),
-    0 0 0 4rem color-mix(in srgb, var(--theme-highlight) 6%, transparent);
-  content: "";
-  pointer-events: none;
-}
-
 .homepage-opening-copy {
-  position: relative;
-  z-index: 1;
   max-width: 54rem;
   animation: copy-enter 650ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
@@ -496,50 +404,15 @@ body > main {
 }
 
 .homepage-index-card {
-  position: relative;
-  isolation: isolate;
   display: flex;
   min-height: 23rem;
   flex-direction: column;
   justify-content: space-between;
-  overflow: hidden;
   padding: clamp(1.5rem, 3vw, 2.25rem);
-  border: 1px solid color-mix(in srgb, var(--color-border) 66%, transparent);
-  border-radius: 0.85rem;
-  background:
-    radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--theme-highlight) 22%, transparent), transparent 58%),
-    linear-gradient(150deg, color-mix(in srgb, var(--color-bg-elevated) 72%, transparent), color-mix(in srgb, var(--color-bg-primary) 90%, transparent));
+  border: 3px double color-mix(in srgb, var(--color-ornament) 70%, var(--color-border));
+  border-left: 4px double var(--theme-accent-tertiary);
+  background: color-mix(in srgb, var(--color-bg-elevated) var(--theme-panel-opacity, 100%), transparent);
   box-shadow: var(--theme-shadow-soft);
-  backdrop-filter: blur(16px);
-}
-
-.homepage-index-card-orbit {
-  position: absolute;
-  z-index: -1;
-  top: -7rem;
-  right: -7rem;
-  width: 18rem;
-  aspect-ratio: 1;
-  border: 1px solid color-mix(in srgb, var(--theme-highlight) 58%, transparent);
-  border-radius: 50%;
-  box-shadow:
-    0 0 0 1.75rem color-mix(in srgb, var(--theme-highlight) 9%, transparent),
-    0 0 0 3.5rem color-mix(in srgb, var(--theme-highlight) 5%, transparent);
-  pointer-events: none;
-}
-
-.homepage-index-card-orbit::after {
-  position: absolute;
-  inset: 2.25rem;
-  border: 1px solid color-mix(in srgb, var(--theme-accent-primary) 38%, transparent);
-  border-radius: 50%;
-  content: "";
-}
-
-.homepage-index-card-heading,
-.homepage-index-card-metrics {
-  position: relative;
-  z-index: 1;
 }
 
 .homepage-index-card-heading {
@@ -555,21 +428,18 @@ body > main {
   height: 2rem;
   place-items: center;
   border: 1px solid color-mix(in srgb, var(--color-border) 70%, transparent);
-  border-radius: 50%;
-  color: var(--color-text-secondary);
-  font-family: var(--font-jetbrains), ui-monospace, monospace;
-  font-size: 0.58rem;
+  color: var(--color-ornament);
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 0.9rem;
+  font-style: italic;
 }
 
 .homepage-index-card-total {
-  position: relative;
-  z-index: 1;
   margin: 1.25rem 0 1.75rem;
   color: var(--color-text-primary);
   font-family: var(--font-cormorant), Georgia, serif;
-  font-size: clamp(4.5rem, 12vw, 9.5rem);
-  letter-spacing: -0.08em;
-  line-height: 0.75;
+  font-size: clamp(5rem, 10vw, 8rem);
+  line-height: 0.9;
 }
 
 .homepage-index-card-metrics {
@@ -595,46 +465,25 @@ body > main {
 
 .homepage-index-card-metrics > div > span:last-child {
   color: var(--color-text-muted);
-  font-family: var(--font-jetbrains), ui-monospace, monospace;
-  font-size: 0.55rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-size: 0.75rem;
+  font-variant: small-caps;
+  letter-spacing: 0.07em;
 }
 
 .edition-empty-state {
-  position: relative;
-  isolation: isolate;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 2rem;
-  overflow: hidden;
   min-height: 12rem;
   padding: clamp(1.5rem, 4vw, 3rem);
-  border: 1px solid color-mix(in srgb, var(--color-border) 62%, transparent);
-  border-radius: 0.85rem;
-  background:
-    radial-gradient(ellipse at 96% 8%, color-mix(in srgb, var(--theme-highlight) 25%, transparent), transparent 44%),
-    linear-gradient(115deg, color-mix(in srgb, var(--color-bg-surface) 82%, transparent), color-mix(in srgb, var(--color-bg-elevated) 70%, transparent));
-}
-
-.edition-empty-state-mark {
-  position: absolute;
-  z-index: -1;
-  top: 50%;
-  right: 12%;
-  color: color-mix(in srgb, var(--color-text-primary) 7%, transparent);
-  font-family: var(--font-cormorant), Georgia, serif;
-  font-size: clamp(10rem, 23vw, 17rem);
-  line-height: 0.7;
-  pointer-events: none;
-  transform: translateY(-52%);
-  user-select: none;
+  border: 3px double color-mix(in srgb, var(--color-ornament) 70%, var(--color-border));
+  border-left: 4px double var(--theme-accent-secondary);
+  background: color-mix(in srgb, var(--color-bg-surface) var(--theme-panel-opacity, 100%), transparent);
 }
 
 .edition-empty-state-link {
-  position: relative;
-  z-index: 1;
   display: inline-flex;
   align-items: center;
   justify-self: end;
@@ -642,10 +491,10 @@ body > main {
   padding: 0.75rem 0;
   border-bottom: 1px solid var(--color-accent);
   color: var(--color-text-primary);
-  font-family: var(--font-jetbrains), ui-monospace, monospace;
-  font-size: 0.62rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-size: 0.78rem;
+  font-variant: small-caps;
+  letter-spacing: 0.1em;
   transition: gap 180ms ease, color 180ms ease;
 }
 
@@ -656,22 +505,27 @@ body > main {
 
 .edition-feature {
   overflow: hidden;
-  border-radius: 0.85rem;
-  transition: border-color 220ms ease, transform 300ms cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 300ms ease;
+  transition: border-color 220ms ease;
+}
+
+:root[data-theme="visceral"] .edition-feature {
+  background-color: color-mix(in srgb, var(--color-bg-surface) var(--theme-panel-opacity), transparent);
+}
+
+:root[data-theme="visceral"] .edition-feature .bg-elevated {
+  background-color: color-mix(in srgb, var(--color-bg-elevated) var(--theme-panel-opacity), transparent);
 }
 
 .edition-feature:hover {
-  transform: translateY(-5px);
-  box-shadow: var(--theme-shadow-lifted);
+  border-color: var(--color-ornament);
 }
 
 .edition-feature-image {
-  transition: transform 650ms cubic-bezier(0.2, 0.7, 0.2, 1), filter 450ms ease;
+  transition: filter 450ms ease;
 }
 
 .edition-feature:hover .edition-feature-image {
-  transform: scale(1.035);
-  filter: saturate(1.12);
+  filter: saturate(1.05);
 }
 
 .division-atlas {
@@ -759,18 +613,7 @@ body > main {
   justify-content: space-between;
   overflow: hidden;
   padding: clamp(1.5rem, 5vw, 4rem);
-  background:
-    radial-gradient(ellipse at 82% 72%, color-mix(in srgb, var(--theme-accent-primary) 26%, transparent), transparent 47%),
-    radial-gradient(ellipse at 18% 18%, color-mix(in srgb, var(--theme-accent-tertiary) 12%, transparent), transparent 38%),
-    linear-gradient(
-      135deg,
-      color-mix(
-        in srgb,
-        var(--color-bg-elevated) var(--theme-feature-panel-opacity, 82%),
-        transparent
-      ),
-      transparent 70%
-    );
+  background: color-mix(in srgb, var(--color-bg-elevated) var(--theme-panel-opacity, 100%), transparent);
 }
 
 .division-atlas-coordinate {
@@ -808,18 +651,6 @@ body > main {
 }
 .division-atlas-cta:hover { gap: 2rem; color: var(--color-accent); }
 
-.division-atlas-mark {
-  position: absolute;
-  right: -0.02em;
-  bottom: -0.33em;
-  color: color-mix(in srgb, var(--color-text-primary) 5%, transparent);
-  font-family: var(--font-display), Georgia, serif;
-  font-size: clamp(18rem, 38vw, 34rem);
-  line-height: 0.8;
-  pointer-events: none;
-  user-select: none;
-}
-
 .reader-quote-stage {
   position: relative;
   display: flex;
@@ -829,13 +660,7 @@ body > main {
   overflow: hidden;
   padding: clamp(1.5rem, 4vw, 3.25rem);
   border-left: 1px solid var(--color-ornament);
-  background:
-    radial-gradient(ellipse at 86% 20%, color-mix(in srgb, var(--theme-accent-primary) 23%, transparent), transparent 46%),
-    color-mix(
-      in srgb,
-      var(--color-bg-elevated) var(--theme-quote-panel-opacity, 70%),
-      transparent
-    );
+  background: color-mix(in srgb, var(--color-bg-elevated) var(--theme-panel-opacity, 100%), transparent);
 }
 
 .reader-quote-main {
@@ -906,28 +731,40 @@ body > main {
 :root[data-theme="visceral"] .division-atlas-index,
 :root[data-theme="visceral"] .reader-feedback-form {
   color-scheme: light;
-  --color-bg-primary: #F1F4FF;
-  --color-bg-surface: #E3E9FF;
-  --color-bg-elevated: #CDD8FF;
-  --color-text-primary: #11152F;
-  --color-text-secondary: #27325A;
-  --color-text-muted: #46527A;
-  --color-accent: #0000B8;
-  --color-border: #6672A6;
-  --color-border-subtle: #AAB4D6;
-  --color-ornament: #0000B8;
-  --theme-accent-primary: #0000B8;
+  --color-bg-primary: #F3EBDD;
+  --color-bg-surface: #E7DCC8;
+  --color-bg-elevated: #DCCBAF;
+  --color-text-primary: #2A2118;
+  --color-text-secondary: #47362C;
+  --color-text-muted: #725F49;
+  --color-accent: #315583;
+  --color-border: #8A7354;
+  --color-border-subtle: #C1B295;
+  --color-ornament: #8E3E2C;
+  --theme-accent-primary: #8E3E2C;
   color: var(--color-text-primary);
 }
 
+:root[data-theme="visceral"] .edition-empty-state,
+:root[data-theme="visceral"] .edition-feature,
+:root[data-theme="visceral"] .division-atlas-feature,
+:root[data-theme="visceral"] .reader-quote-stage {
+  box-shadow: var(--theme-shadow-soft);
+}
+
 :root[data-theme="visceral"] .division-atlas-index {
-  background-color: var(--color-bg-primary);
+  background-color: color-mix(
+    in srgb,
+    var(--color-bg-primary) var(--theme-light-panel-opacity),
+    transparent
+  );
+  box-shadow: var(--theme-shadow-soft);
 }
 
 :root[data-theme="visceral"] .reader-feedback-form {
   border-right: 1px solid var(--color-border);
   border-left: 1px solid var(--color-border);
-  box-shadow: 0 14px 36px rgb(3 5 27 / 28%);
+  box-shadow: var(--theme-shadow-soft);
 }
 
 @media (max-width: 767px) {
@@ -935,11 +772,6 @@ body > main {
     grid-template-columns: 1fr;
     gap: 2rem;
     padding: 1.5rem;
-  }
-  .homepage-opening::after {
-    top: -34%;
-    right: -42%;
-    width: 90vw;
   }
   .homepage-index-card { min-height: 20rem; }
   .edition-empty-state { grid-template-columns: 1fr; gap: 1.25rem; }
@@ -965,7 +797,6 @@ body > main {
   .division-atlas-label { font-size: 0.98rem; }
   .division-atlas-arrow { display: none; }
   .division-atlas-feature { min-height: 25rem; }
-  .division-atlas-mark { font-size: 18rem; }
   .reader-quote-stage { min-height: 21rem; }
 }
 
@@ -980,7 +811,6 @@ body > main {
   .reader-quote-arrow:hover {
     transform: none;
   }
-  .masthead-primary-link::after,
   .edition-empty-state-link {
     transition-duration: 0.01ms;
   }

@@ -92,7 +92,7 @@ export function VisualArchiveGallery({
                         Short Film
                       </span>
                     )}
-                    <span className="relative flex h-12 w-12 items-center justify-center rounded-full border border-rule bg-elevated/90 text-ink">
+                    <span className="relative flex h-12 w-12 items-center justify-center border border-rule bg-elevated/90 text-ink">
                       <Play className="h-5 w-5" strokeWidth={1.5} />
                     </span>
                   </Link>
