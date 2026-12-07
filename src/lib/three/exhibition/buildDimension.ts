@@ -5,6 +5,11 @@ import {
   node,
   textSprite,
 } from "@/lib/three/exhibition/geometry3d";
+import {
+  TRIAD_SYSTEMS,
+  type TriadDefinition,
+  type TriadSystemId,
+} from "@/lib/three/exhibition/triads";
 
 export const R = 1.72;
 export const H = 2.86;
@@ -240,9 +245,28 @@ export function buildDimension(palette: ExhibitionPalette) {
   );
   group.add(new THREE.LineSegments(chGeo, chMat));
 
+  // ── integrated triad overlay loops (3 slots) ──
+  const triadSlots = ([0, 1, 2] as const).map((slotIdx) => {
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", bufAttr(3));
+    const mat = new THREE.LineBasicMaterial({
+      color: palette.triadColors[slotIdx],
+      transparent: true,
+      opacity: 0.95,
+      depthTest: false,
+    });
+    const loop = new THREE.LineLoop(geo, mat);
+    loop.visible = false;
+    loop.renderOrder = 15;
+    group.add(loop);
+    return { geo, mat, loop };
+  });
+
   let w = 0;
   let target = 0;
   let active = -1;
+  let activeSystem: TriadSystemId = "none";
+  let activeTriadId = "all";
 
   group.userData.setWarp = (t: number) => {
     target = THREE.MathUtils.clamp(Number(t) || 0, 0, 1);
@@ -252,6 +276,13 @@ export function buildDimension(palette: ExhibitionPalette) {
     points.forEach((p, j) => {
       p.node.userData.target = j === active ? 1 : 0;
     });
+  };
+  group.userData.setTriadHighlight = (
+    systemId: TriadSystemId,
+    triadId: string
+  ) => {
+    activeSystem = systemId;
+    activeTriadId = triadId || "all";
   };
 
   const tmp = new THREE.Vector3();
@@ -326,13 +357,86 @@ export function buildDimension(palette: ExhibitionPalette) {
     spkGeo.computeBoundingSphere();
     chGeo.computeBoundingSphere();
 
+    // Triad overlay geometry & vertex highlight state
+    const systemObj =
+      activeSystem === "none"
+        ? null
+        : TRIAD_SYSTEMS.find((s) => s.id === activeSystem) ?? null;
+    const isolatingOne = Boolean(systemObj && activeTriadId !== "all");
+    const dimFactor = isolatingOne ? 0.35 : systemObj ? 0.65 : 1;
+
     diamondMats.forEach(({ mat, base }) => {
-      mat.opacity = base * (1 - e);
+      mat.opacity = base * (1 - e) * dimFactor;
     });
     enneaMats.forEach(({ mat, base }) => {
-      mat.opacity = base * e;
+      mat.opacity = base * e * dimFactor;
     });
     glassMesh.visible = e < 0.985;
+
+    const numberToTriad = new Map<number, TriadDefinition>();
+    if (systemObj) {
+      systemObj.triads.forEach((triad, idx) => {
+        const slot = triadSlots[idx];
+        const isTriadVisible =
+          activeTriadId === "all" || activeTriadId === triad.id;
+        slot.loop.visible = isTriadVisible;
+
+        if (isTriadVisible) {
+          const posAttr = slot.geo.attributes.position as THREE.BufferAttribute;
+          triad.numbers.forEach((num, vertexIdx) => {
+            const pt = byNumber.get(num)!.node.position;
+            posAttr.setXYZ(vertexIdx, pt.x, pt.y, pt.z);
+            numberToTriad.set(num, triad);
+          });
+          posAttr.needsUpdate = true;
+          slot.geo.computeBoundingSphere();
+          slot.mat.opacity = isolatingOne ? 1 : 0.88;
+        }
+      });
+    } else {
+      triadSlots.forEach((slot) => {
+        slot.loop.visible = false;
+      });
+    }
+
+    points.forEach((entry) => {
+      const mat = entry.node.material;
+      const halo = entry.node.userData.halo as THREE.Mesh | undefined;
+      const matchedTriad = numberToTriad.get(entry.n);
+
+      if (mat instanceof THREE.MeshBasicMaterial) {
+        if (matchedTriad) {
+          const colorNum = palette.triadColors[matchedTriad.slot];
+          mat.color.setHex(colorNum);
+          mat.opacity = 1;
+          entry.node.userData.highlightScale = isolatingOne ? 1.7 : 1.35;
+          entry.node.userData.highlightHalo = isolatingOne ? 0.38 : 0.16;
+          if (halo && halo.material instanceof THREE.MeshBasicMaterial) {
+            halo.material.color.setHex(colorNum);
+          }
+          entry.label.material.opacity = 1;
+        } else if (systemObj) {
+          const baseColor =
+            (entry.node.userData.baseColor as number | undefined) ?? palette.ink;
+          mat.color.setHex(baseColor);
+          mat.opacity = 0.25;
+          entry.node.userData.highlightScale = 0.85;
+          entry.node.userData.highlightHalo = 0;
+          entry.label.material.opacity = 0.3;
+        } else {
+          const baseColor =
+            (entry.node.userData.baseColor as number | undefined) ?? palette.ink;
+          mat.color.setHex(baseColor);
+          mat.opacity = 1;
+          entry.node.userData.highlightScale = 1;
+          entry.node.userData.highlightHalo = 0;
+          if (halo && halo.material instanceof THREE.MeshBasicMaterial) {
+            halo.material.color.setHex(palette.gold);
+          }
+          entry.label.material.opacity = 1;
+        }
+      }
+    });
   };
 
   group.userData.update(0.016);

@@ -179,12 +179,14 @@ export function ImmersiveReader({
               <span className="hidden sm:inline">Atelier</span>
             </button>
 
-            <BookmarkButton
-              publicationId={publicationId}
-              slug={slug}
-              initialBookmarked={isBookmarked}
-              isSignedIn={isSignedIn}
-            />
+            {isSignedIn && (
+              <BookmarkButton
+                publicationId={publicationId}
+                slug={slug}
+                initialBookmarked={isBookmarked}
+                isSignedIn={isSignedIn}
+              />
+            )}
           </div>
         </div>
       </div>

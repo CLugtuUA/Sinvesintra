@@ -14,6 +14,10 @@ import {
   type ExhibitionPalette,
   hexToNumber,
 } from "@/lib/three/exhibition/geometry3d";
+import {
+  getTriadSlotColors,
+  type TriadSystemId,
+} from "@/lib/three/exhibition/triads";
 
 export type ExhibitionFigureKind =
   | "whole"
@@ -39,6 +43,8 @@ interface ExhibitionModelCanvasProps {
   kind: ExhibitionFigureKind;
   spin: boolean;
   warp?: number;
+  triadSystem?: TriadSystemId;
+  highlightedTriadId?: string;
   resetSignal?: number;
 }
 
@@ -46,21 +52,29 @@ export function ExhibitionModelCanvas({
   kind,
   spin,
   warp = 0,
+  triadSystem = "none",
+  highlightedTriadId = "all",
   resetSignal = 0,
 }: ExhibitionModelCanvasProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const warpRef = useRef(warp);
+  const triadRef = useRef({ systemId: triadSystem, triadId: highlightedTriadId });
   const { state, resolvedTokens } = useAppearance();
 
   useEffect(() => {
     warpRef.current = warp;
   }, [warp]);
 
+  useEffect(() => {
+    triadRef.current = { systemId: triadSystem, triadId: highlightedTriadId };
+  }, [triadSystem, highlightedTriadId]);
+
   const palette = useMemo<ExhibitionPalette>(() => {
     const isEsoteric = state.environment === "esoteric";
     const inkCss = resolvedTokens.textPrimary;
     const goldCss = isEsoteric ? resolvedTokens.accent : resolvedTokens.ornament;
     const dustCss = isEsoteric ? "#939ab5" : "#6c738f";
+    const slotCss = getTriadSlotColors(state.environment);
 
     return {
       ink: hexToNumber(inkCss, isEsoteric ? 0xeae2d3 : 0x141414),
@@ -73,6 +87,11 @@ export function ExhibitionModelCanvas({
       glassCool: isEsoteric ? 0x8ca0c2 : 0xb8c6db,
       centerDiscBg: isEsoteric ? "#4f493e" : "#808080",
       centerDiscText: "#ffffff",
+      triadColors: [
+        hexToNumber(slotCss[0], 0x7a2e22),
+        hexToNumber(slotCss[1], 0x9a6b16),
+        hexToNumber(slotCss[2], 0x2f557f),
+      ],
     };
   }, [state.environment, resolvedTokens.textPrimary, resolvedTokens.accent, resolvedTokens.ornament]);
 
@@ -186,6 +205,10 @@ export function ExhibitionModelCanvas({
       const dt = Math.min(0.05, (t - prev) / 1000);
       prev = t;
       model.userData.setWarp?.(warpRef.current);
+      model.userData.setTriadHighlight?.(
+        triadRef.current.systemId,
+        triadRef.current.triadId
+      );
       model.userData.update?.(dt);
       controls.update();
       ray.setFromCamera(mouse, camera);
@@ -195,12 +218,14 @@ export function ExhibitionModelCanvas({
       nodes.forEach((n) => {
         const on = n === hovered;
         const halo = n.userData.halo as THREE.Mesh | undefined;
+        const baseScale = (n.userData.highlightScale as number | undefined) ?? 1;
+        const baseHalo = (n.userData.highlightHalo as number | undefined) ?? 0;
+        const targetScale = on ? Math.max(1.5, baseScale * 1.18) : baseScale;
+        const targetHalo = on ? 0.45 + 0.2 * Math.sin(t / 220) : baseHalo;
         if (halo && halo.material instanceof THREE.MeshBasicMaterial) {
-          halo.material.opacity +=
-            ((on ? 0.45 + 0.2 * Math.sin(t / 220) : 0) - halo.material.opacity) *
-            0.15;
+          halo.material.opacity += (targetHalo - halo.material.opacity) * 0.15;
         }
-        n.scale.setScalar(n.scale.x + ((on ? 1.5 : 1) - n.scale.x) * 0.15);
+        n.scale.setScalar(n.scale.x + (targetScale - n.scale.x) * 0.15);
       });
       renderer.render(scene, camera);
     };

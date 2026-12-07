@@ -87,12 +87,14 @@ export default async function PublicationDetailPage({
               <span>Immersive Reader</span>
             </Link>
           )}
-          <BookmarkButton
-            publicationId={publication.id}
-            slug={publication.slug}
-            initialBookmarked={isBookmarked}
-            isSignedIn={Boolean(authCtx.user)}
-          />
+          {Boolean(authCtx.user) && (
+            <BookmarkButton
+              publicationId={publication.id}
+              slug={publication.slug}
+              initialBookmarked={isBookmarked}
+              isSignedIn={Boolean(authCtx.user)}
+            />
+          )}
         </div>
       </div>
 
@@ -255,7 +257,9 @@ export default async function PublicationDetailPage({
             className={
               layoutTemplate === "monograph" && rendered.headings.length > 0
                 ? "lg:col-span-9"
-                : "lg:col-span-8"
+                : authCtx.user
+                  ? "lg:col-span-8"
+                  : "lg:col-span-10 lg:col-start-2"
             }
           >
             <div className="text-[18px]">{rendered.nodes}</div>
@@ -308,30 +312,34 @@ export default async function PublicationDetailPage({
             )}
           </div>
 
-          {/* Right Marginalia & Reader Notes Sidebar */}
-          {!(layoutTemplate === "monograph" && rendered.headings.length > 0) && (
-            <aside className="space-y-6 lg:col-span-4">
-              <ReaderNotesPanel
-                publicationId={publication.id}
-                slug={publication.slug}
-                isSignedIn={Boolean(authCtx.user)}
-                initialNotes={readerNotes}
-              />
-            </aside>
-          )}
+          {/* Right Marginalia & Reader Notes Sidebar (signed-in only) */}
+          {Boolean(authCtx.user) &&
+            !(layoutTemplate === "monograph" && rendered.headings.length > 0) && (
+              <aside className="space-y-6 lg:col-span-4">
+                <ReaderNotesPanel
+                  publicationId={publication.id}
+                  slug={publication.slug}
+                  isSignedIn={Boolean(authCtx.user)}
+                  initialNotes={readerNotes}
+                />
+              </aside>
+            )}
         </div>
       )}
 
-      {hasAccess && layoutTemplate === "monograph" && rendered.headings.length > 0 && (
-        <div className="mt-12">
-          <ReaderNotesPanel
-            publicationId={publication.id}
-            slug={publication.slug}
-            isSignedIn={Boolean(authCtx.user)}
-            initialNotes={readerNotes}
-          />
-        </div>
-      )}
+      {hasAccess &&
+        Boolean(authCtx.user) &&
+        layoutTemplate === "monograph" &&
+        rendered.headings.length > 0 && (
+          <div className="mt-12">
+            <ReaderNotesPanel
+              publicationId={publication.id}
+              slug={publication.slug}
+              isSignedIn={Boolean(authCtx.user)}
+              initialNotes={readerNotes}
+            />
+          </div>
+        )}
     </div>
   );
 }

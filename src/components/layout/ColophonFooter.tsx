@@ -66,25 +66,20 @@ export function ColophonFooter() {
             </ul>
           </div>
 
-          <div className="md:col-span-3">
-            <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-ink-muted">
-              Reading &amp; Library
-            </p>
-            <ul className="mt-3 space-y-2 font-serif text-sm text-ink-secondary">
-              <li>
-                <Link href="/account" className="hover:text-accent">
-                  Reader Library &amp; Notes
-                </Link>
-              </li>
-              {isAdmin && (
+          {isAdmin && (
+            <div className="md:col-span-3">
+              <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-ink-muted">
+                Governance
+              </p>
+              <ul className="mt-3 space-y-2 font-serif text-sm text-ink-secondary">
                 <li>
                   <Link href="/admin" className="text-accent hover:underline">
                     Administrative Pressroom
                   </Link>
                 </li>
-              )}
-            </ul>
-          </div>
+              </ul>
+            </div>
+          )}
         </div>
 
         <div className="mt-10 flex flex-col justify-between gap-3 border-t border-rule-subtle pt-6 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-muted sm:flex-row">

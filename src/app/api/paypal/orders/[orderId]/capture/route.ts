@@ -30,8 +30,33 @@ export async function POST(
     return NextResponse.json({ error: "Order record not found." }, { status: 404 });
   }
 
+  async function issueSignedDownloadForOrder(orderId: string): Promise<string | null> {
+    const { data: item } = await admin!
+      .from("order_items")
+      .select("product_id, bookstore_products(asset_storage_path)")
+      .eq("order_id", orderId)
+      .limit(1)
+      .maybeSingle();
+
+    const prod = item?.bookstore_products as unknown as {
+      asset_storage_path: string | null;
+    } | null;
+    if (!prod?.asset_storage_path) return null;
+
+    const { data: signed } = await admin!.storage
+      .from("digital-editions")
+      .createSignedUrl(prod.asset_storage_path, 300, { download: true });
+
+    return signed?.signedUrl ?? null;
+  }
+
   if (localOrder.status === "paid") {
-    return NextResponse.json({ status: "COMPLETED", orderId: localOrder.id });
+    const downloadUrl = await issueSignedDownloadForOrder(localOrder.id);
+    return NextResponse.json({
+      status: "COMPLETED",
+      orderId: localOrder.id,
+      downloadUrl,
+    });
   }
 
   try {
@@ -72,7 +97,12 @@ export async function POST(
       rawPayload: result,
     });
 
-    return NextResponse.json({ status: "COMPLETED", orderId: localOrder.id });
+    const downloadUrl = await issueSignedDownloadForOrder(localOrder.id);
+    return NextResponse.json({
+      status: "COMPLETED",
+      orderId: localOrder.id,
+      downloadUrl,
+    });
   } catch (err) {
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Capture failed." },

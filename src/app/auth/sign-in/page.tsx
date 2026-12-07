@@ -1,7 +1,6 @@
 "use client";
 
 import React, { Suspense, useState } from "react";
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { OrnamentRule } from "@/components/layout/OrnamentRule";
@@ -9,7 +8,7 @@ import { OrnamentRule } from "@/components/layout/OrnamentRule";
 function SignInForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const nextPath = searchParams.get("next") || "/account";
+  const nextPath = searchParams.get("next") || "/admin";
 
   const [mode, setMode] = useState<"password" | "magic">("password");
   const [email, setEmail] = useState("");
@@ -65,14 +64,14 @@ function SignInForm() {
     <div className="mx-auto max-w-lg px-4 py-14 sm:px-8">
       <div className="archival-frame p-8 sm:p-10">
         <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-ornament">
-          Reader Authentication
+          Pressroom Authentication
         </p>
         <h1 className="mt-2 font-display text-3xl font-medium text-ink sm:text-4xl">
-          Enter the Sanctuary
+          Administrative Sign In
         </h1>
         <p className="mt-3 font-serif text-sm leading-relaxed text-ink-secondary">
-          Sign in to access saved bookmarks, private reading notes, digital editions, or
-          administrative governance.
+          Sign in with the authorized administrator account to access the pressroom
+          dashboard.
         </p>
 
         <OrnamentRule className="my-6" />
@@ -172,16 +171,6 @@ function SignInForm() {
                 : "Send Verification Link"}
           </button>
         </form>
-
-        <div className="mt-6 border-t border-rule-subtle pt-5 text-center font-serif text-sm text-ink-secondary">
-          New reader?{" "}
-          <Link
-            href={`/auth/sign-up?next=${encodeURIComponent(nextPath)}`}
-            className="text-accent underline-offset-4 hover:underline"
-          >
-            Register an account
-          </Link>
-        </div>
       </div>
     </div>
   );

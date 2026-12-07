@@ -81,12 +81,6 @@ export function Masthead() {
               <span>Atelier</span>
             </button>
 
-            <Link
-              href="/account"
-              className="hidden font-mono text-[10px] uppercase tracking-wider text-ink-secondary hover:text-accent sm:inline-block"
-            >
-              Reader
-            </Link>
             {isAdmin && (
               <Link
                 href="/admin"
@@ -179,15 +173,6 @@ export function Masthead() {
                   </li>
                 );
               })}
-              <li>
-                <Link
-                  href="/account"
-                  onClick={() => setMobileOpen(false)}
-                  className="block border border-rule-subtle px-3 py-2 font-mono text-xs uppercase tracking-[0.16em] text-ink-secondary hover:border-rule hover:text-ink"
-                >
-                  Reader Account
-                </Link>
-              </li>
               {isAdmin && (
                 <li>
                   <Link

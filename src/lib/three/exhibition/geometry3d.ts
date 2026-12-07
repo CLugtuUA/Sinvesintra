@@ -11,6 +11,7 @@ export interface ExhibitionPalette {
   glassCool: number;
   centerDiscBg: string;
   centerDiscText: string;
+  triadColors: [number, number, number];
 }
 
 export function hexToNumber(hex: string, fallback: number): number {
@@ -30,6 +31,7 @@ export const DEFAULT_EXHIBITION_PALETTE: ExhibitionPalette = {
   glassCool: 0xb8c6db,
   centerDiscBg: "#808080",
   centerDiscText: "#ffffff",
+  triadColors: [0x7a2e22, 0x9a6b16, 0x2f557f],
 };
 
 export function lines(
@@ -78,10 +80,11 @@ export function node(
 ) {
   const m = new THREE.Mesh(
     new THREE.SphereGeometry(size, 20, 20),
-    new THREE.MeshBasicMaterial({ color })
+    new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 1 })
   );
   m.position.copy(pos);
   m.userData.node = true;
+  m.userData.baseColor = color;
   const halo = new THREE.Mesh(
     new THREE.SphereGeometry(size * 2.6, 20, 20),
     new THREE.MeshBasicMaterial({

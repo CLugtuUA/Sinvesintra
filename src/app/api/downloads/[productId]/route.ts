@@ -14,24 +14,6 @@ export async function GET(
     return NextResponse.json({ error: "Storage service unavailable." }, { status: 503 });
   }
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    const signInUrl = new URL("/auth/sign-in", request.url);
-    signInUrl.searchParams.set("next", "/account");
-    return NextResponse.redirect(signInUrl);
-  }
-
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("role")
-    .eq("id", user.id)
-    .maybeSingle();
-
-  const isAdmin = profile?.role === "admin";
-
   const { data: product } = await admin
     .from("bookstore_products")
     .select("id, asset_storage_path, price_cents, status")
@@ -42,22 +24,42 @@ export async function GET(
     return NextResponse.json({ error: "Edition asset not found." }, { status: 404 });
   }
 
-  let entitled = isAdmin || (product.status === "published" && product.price_cents === 0);
+  let entitled = product.status === "published" && product.price_cents === 0;
 
   if (!entitled) {
-    const { data: entitlement } = await admin
-      .from("entitlements")
-      .select("id, download_count")
-      .eq("product_id", product.id)
-      .eq("user_id", user.id)
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) {
+      const signInUrl = new URL("/auth/sign-in", request.url);
+      signInUrl.searchParams.set("next", "/bookstore");
+      return NextResponse.redirect(signInUrl);
+    }
+
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("role")
+      .eq("id", user.id)
       .maybeSingle();
 
-    if (entitlement) {
+    if (profile?.role === "admin") {
       entitled = true;
-      await admin
+    } else {
+      const { data: entitlement } = await admin
         .from("entitlements")
-        .update({ download_count: entitlement.download_count + 1 })
-        .eq("id", entitlement.id);
+        .select("id, download_count")
+        .eq("product_id", product.id)
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+      if (entitlement) {
+        entitled = true;
+        await admin
+          .from("entitlements")
+          .update({ download_count: entitlement.download_count + 1 })
+          .eq("id", entitlement.id);
+      }
     }
   }
 

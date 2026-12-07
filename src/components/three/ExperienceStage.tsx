@@ -13,6 +13,11 @@ import {
 import { SinvesintraApparatus } from "@/components/three/SinvesintraApparatus";
 import { UploadedGlbModel } from "@/components/three/UploadedGlbModel";
 import { getPublicStorageUrl } from "@/lib/supabase/storage";
+import {
+  getTriadSlotColors,
+  TRIAD_SYSTEMS,
+  type TriadSystemId,
+} from "@/lib/three/exhibition/triads";
 import type { SceneModel } from "@/types/database";
 
 type ActiveMode =
@@ -149,6 +154,8 @@ export function ExperienceStage({
 
   const [isPlaying, setIsPlaying] = useState(true);
   const [warp, setWarp] = useState(0);
+  const [triadSystem, setTriadSystem] = useState<TriadSystemId>("none");
+  const [highlightedTriadId, setHighlightedTriadId] = useState<string>("all");
   const [resetSignal, setResetSignal] = useState(0);
   const [speed, setSpeed] = useState(0.65);
   const [expansion, setExpansion] = useState(1.0);
@@ -172,6 +179,18 @@ export function ExperienceStage({
         ? EXHIBITION_FIGURES.find((f) => f.id === mode.figure) ?? EXHIBITION_FIGURES[0]
         : null,
     [mode]
+  );
+
+  const triadSlotColors = useMemo(
+    () => getTriadSlotColors(state.environment),
+    [state.environment]
+  );
+  const selectedTriadSystemObj = useMemo(
+    () =>
+      triadSystem === "none"
+        ? null
+        : TRIAD_SYSTEMS.find((s) => s.id === triadSystem) ?? null,
+    [triadSystem]
   );
 
   const glbUrl = useMemo(() => {
@@ -291,6 +310,8 @@ export function ExperienceStage({
                   kind={mode.figure}
                   spin={isPlaying}
                   warp={warp}
+                  triadSystem={mode.figure === "dimension" ? triadSystem : "none"}
+                  highlightedTriadId={highlightedTriadId}
                   resetSignal={resetSignal}
                 />
               ) : (
@@ -419,28 +440,117 @@ export function ExperienceStage({
               )}
             </div>
 
-            {/* Dimension Diamond <-> Enneagram Morph Slider */}
+            {/* Dimension Diamond <-> Enneagram Morph & Integrated Triads */}
             {mode.kind === "exhibition" && mode.figure === "dimension" && (
-              <div className="space-y-2 border-t border-rule-subtle pt-4">
-                <div className="flex justify-between font-mono text-[10px] uppercase tracking-wider text-ink-muted">
-                  <span>Diamond</span>
-                  <span>{(warp * 100).toFixed(0)}%</span>
-                  <span>Enneagram</span>
+              <div className="space-y-4 border-t border-rule-subtle pt-4">
+                <div className="space-y-2">
+                  <div className="flex justify-between font-mono text-[10px] uppercase tracking-wider text-ink-muted">
+                    <span>Diamond</span>
+                    <span>{(warp * 100).toFixed(0)}%</span>
+                    <span>Enneagram</span>
+                  </div>
+                  <input
+                    type="range"
+                    min={0}
+                    max={1}
+                    step={0.005}
+                    value={warp}
+                    onChange={(e) => setWarp(Number(e.target.value))}
+                    aria-label="Warp the diamond into the enneagram"
+                    className="w-full accent-[var(--color-accent)]"
+                  />
+                  <p className="font-serif text-xs text-ink-muted">
+                    Click any numbered vertex node in the viewport to extend or inspect
+                    its axis.
+                  </p>
                 </div>
-                <input
-                  type="range"
-                  min={0}
-                  max={1}
-                  step={0.005}
-                  value={warp}
-                  onChange={(e) => setWarp(Number(e.target.value))}
-                  aria-label="Warp the diamond into the enneagram"
-                  className="w-full accent-[var(--color-accent)]"
-                />
-                <p className="font-serif text-xs text-ink-muted">
-                  Click any numbered vertex node in the viewport to extend or inspect
-                  its axis.
-                </p>
+
+                {/* Integrated Triad Groupings */}
+                <div className="border-t border-rule-subtle pt-4">
+                  <p className="mb-2 font-mono text-[10px] uppercase tracking-[0.18em] text-ink-muted">
+                    Triad Groupings
+                  </p>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setTriadSystem("none");
+                        setHighlightedTriadId("all");
+                      }}
+                      className={`border px-2.5 py-1.5 text-left font-mono text-[10px] uppercase tracking-wider ${
+                        triadSystem === "none"
+                          ? "border-accent bg-surface text-accent"
+                          : "border-rule-subtle bg-ground text-ink-secondary hover:border-rule"
+                      }`}
+                    >
+                      Off
+                    </button>
+                    {TRIAD_SYSTEMS.map((sys) => (
+                      <button
+                        key={sys.id}
+                        type="button"
+                        onClick={() => {
+                          setTriadSystem(sys.id);
+                          setHighlightedTriadId("all");
+                        }}
+                        className={`border px-2.5 py-1.5 text-left font-mono text-[10px] uppercase tracking-wider ${
+                          triadSystem === sys.id
+                            ? "border-accent bg-surface text-accent"
+                            : "border-rule-subtle bg-ground text-ink-secondary hover:border-rule"
+                        }`}
+                      >
+                        {sys.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  {selectedTriadSystemObj && (
+                    <div className="mt-3 space-y-1.5 border-t border-rule-subtle pt-3">
+                      <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-ornament">
+                        Highlight Triad · {selectedTriadSystemObj.label}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => setHighlightedTriadId("all")}
+                        className={`block w-full border px-3 py-1.5 text-left font-mono text-[10px] uppercase tracking-wider ${
+                          highlightedTriadId === "all"
+                            ? "border-accent bg-accent text-accent-contrast"
+                            : "border-rule-subtle bg-ground text-ink-secondary hover:border-rule"
+                        }`}
+                      >
+                        Show All Three Triads
+                      </button>
+                      <div className="grid grid-cols-3 gap-1.5">
+                        {selectedTriadSystemObj.triads.map((triad) => {
+                          const active = highlightedTriadId === triad.id;
+                          const swatchColor = triadSlotColors[triad.slot];
+                          return (
+                            <button
+                              key={triad.id}
+                              type="button"
+                              onClick={() =>
+                                setHighlightedTriadId((prev) =>
+                                  prev === triad.id ? "all" : triad.id
+                                )
+                              }
+                              className={`flex items-center justify-center gap-1.5 border px-2 py-1.5 font-mono text-[10px] tracking-wider ${
+                                active
+                                  ? "border-accent bg-surface text-ink"
+                                  : "border-rule-subtle bg-ground text-ink-secondary hover:border-rule"
+                              }`}
+                            >
+                              <span
+                                className="h-2 w-2 shrink-0"
+                                style={{ backgroundColor: swatchColor }}
+                              />
+                              <span>{triad.label}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+                </div>
               </div>
             )}
 
@@ -537,6 +647,8 @@ export function ExperienceStage({
             onClick={() => {
               setIsPlaying(true);
               setWarp(0);
+              setTriadSystem("none");
+              setHighlightedTriadId("all");
               setResetSignal((s) => s + 1);
               setSpeed(0.65);
               setExpansion(1.0);
