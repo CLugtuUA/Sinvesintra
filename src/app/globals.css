@@ -2,42 +2,44 @@
 
 :root {
   color-scheme: dark;
-  --color-bg-primary: #090811;
-  --color-bg-surface: #130D16;
-  --color-bg-elevated: #24121D;
-  --color-text-primary: #F3EDE5;
-  --color-text-secondary: #C9BBB8;
-  --color-text-muted: #9D8F98;
+  --color-bg-primary: #130910;
+  --color-bg-surface: #2B101A;
+  --color-bg-elevated: #4A1723;
+  --color-text-primary: #FFF1E5;
+  --color-text-secondary: #FFD0A8;
+  --color-text-muted: #D58D6A;
   --color-accent: var(--theme-highlight);
-  --color-accent-contrast: #090811;
-  --color-border: #402735;
-  --color-border-subtle: #2A202E;
-  --color-ornament: #C9A765;
-  --theme-accent-primary: #711A31;
-  --theme-accent-secondary: #A91F3A;
-  --theme-accent-tertiary: #2D48A8;
-  --theme-highlight: #79A9D8;
+  --color-accent-contrast: #16070C;
+  --color-border: #9D2940;
+  --color-border-subtle: #511824;
+  --color-ornament: #FFC04A;
+  --theme-accent-primary: #B50E2E;
+  --theme-accent-secondary: #FF3B36;
+  --theme-accent-tertiary: #FF7A1A;
+  --theme-highlight: #FFD23F;
   --theme-shadow-color: #000000;
   --theme-shadow-soft:
-    0 8px 18px rgb(0 0 0 / 58%),
-    0 20px 46px rgb(0 0 0 / 84%);
+    0 8px 18px rgb(0 0 0 / 40%),
+    0 20px 46px rgb(0 0 0 / 68%);
   --theme-shadow-lifted:
-    0 12px 24px rgb(0 0 0 / 70%),
-    0 30px 64px rgb(0 0 0 / 92%),
-    0 0 28px color-mix(in srgb, var(--theme-accent-secondary) 24%, transparent);
-  --theme-shadow-navigation-strength: 82%;
+    0 12px 24px rgb(0 0 0 / 52%),
+    0 30px 64px rgb(0 0 0 / 80%),
+    0 0 28px color-mix(in srgb, var(--theme-accent-secondary) 30%, transparent);
+  --theme-shadow-navigation-strength: 68%;
 }
 
 :root[data-theme="ethereal"] {
   color-scheme: light;
-  --theme-shadow-color: #09040D;
+  --theme-shadow-color: #17243A;
   --theme-shadow-soft:
-    0 5px 12px rgb(0 0 0 / 34%),
-    0 20px 42px rgb(0 0 0 / 48%);
+    0 3px 8px rgb(23 36 58 / 14%),
+    0 10px 22px rgb(23 36 58 / 20%),
+    0 28px 56px rgb(23 36 58 / 28%);
   --theme-shadow-lifted:
-    0 12px 24px rgb(0 0 0 / 48%),
-    0 30px 64px rgb(0 0 0 / 66%);
-  --theme-shadow-navigation-strength: 78%;
+    0 8px 16px rgb(23 36 58 / 20%),
+    0 20px 40px rgb(23 36 58 / 30%),
+    0 42px 80px rgb(23 36 58 / 38%);
+  --theme-shadow-navigation-strength: 68%;
 }
 
 @theme inline {
@@ -167,19 +169,18 @@ body::before {
   background-image: url("/images/site-background.png.png");
   background-position: center center;
   background-repeat: no-repeat;
-  background-size: min(88vw, 72vh, 820px) auto;
+  background-size: cover;
   opacity: 0.2;
   mix-blend-mode: screen;
 }
 
 :root[data-theme="ethereal"] body::before {
-  mix-blend-mode: multiply;
-  opacity: 0.11;
+  mix-blend-mode: luminosity;
+  opacity: 0.08;
 }
 
 @media (max-width: 640px) {
   body::before {
-    background-size: min(88vw, 84vh, 500px) auto;
     opacity: 0.16;
   }
 }
