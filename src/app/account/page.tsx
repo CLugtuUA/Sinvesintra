@@ -2,11 +2,64 @@ import React from "react";
 import Link from "next/link";
 import { ReaderAccountClient } from "@/components/account/ReaderAccountClient";
 import { requireAuthenticatedUser } from "@/lib/supabase/auth";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 
 export default async function AccountPage() {
   const ctx = await requireAuthenticatedUser("/account");
+
+  let bookmarks: Array<{ id: string; slug: string; title: string }> = [];
+  let notes: Array<{
+    id: string;
+    anchor_ref: string;
+    body: string;
+    publication_slug: string | null;
+    publication_title: string | null;
+  }> = [];
+
+  if (ctx.isConfigured && ctx.schemaReady && ctx.user) {
+    const supabase = await createSupabaseServerClient();
+    if (supabase) {
+      const [bmRes, notesRes] = await Promise.all([
+        supabase
+          .from("bookmarks")
+          .select("publications(id, slug, title)")
+          .eq("user_id", ctx.user.id)
+          .order("created_at", { ascending: false }),
+        supabase
+          .from("reader_notes")
+          .select("id, anchor_ref, body, publications(slug, title)")
+          .eq("user_id", ctx.user.id)
+          .order("created_at", { ascending: false }),
+      ]);
+
+      bookmarks = (bmRes.data ?? [])
+        .map(
+          (row) =>
+            row.publications as unknown as {
+              id: string;
+              slug: string;
+              title: string;
+            } | null
+        )
+        .filter((p): p is { id: string; slug: string; title: string } => Boolean(p));
+
+      notes = (notesRes.data ?? []).map((row) => {
+        const pub = row.publications as unknown as {
+          slug: string;
+          title: string;
+        } | null;
+        return {
+          id: row.id,
+          anchor_ref: row.anchor_ref,
+          body: row.body,
+          publication_slug: pub?.slug ?? null,
+          publication_title: pub?.title ?? null,
+        };
+      });
+    }
+  }
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-8 sm:py-16">
@@ -44,6 +97,8 @@ export default async function AccountPage() {
           email={ctx.user?.email ?? ""}
           profile={ctx.profile}
           schemaReady={ctx.schemaReady}
+          bookmarks={bookmarks}
+          notes={notes}
         />
       )}
     </div>

@@ -3,6 +3,8 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { EmptyArchiveNotice } from "@/components/layout/EmptyArchiveNotice";
 import { OrnamentRule } from "@/components/layout/OrnamentRule";
+import { PublicationEntryRow } from "@/components/publications/PublicationEntryRow";
+import { getPublishedPublications } from "@/lib/editorial/queries";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
@@ -106,7 +108,8 @@ async function getHomepageData() {
 }
 
 export default async function HomePage() {
-  const { counts, prospectusHeading, prospectusSummary } = await getHomepageData();
+  const [{ counts, prospectusHeading, prospectusSummary }, recentPublications] =
+    await Promise.all([getHomepageData(), getPublishedPublications({ limit: 5 })]);
   const isEmpty =
     counts.publications === 0 && counts.collections === 0 && counts.visualWorks === 0;
 
@@ -178,8 +181,8 @@ export default async function HomePage() {
         </aside>
       </section>
 
-      {/* Empty Archive State Notice */}
-      {isEmpty && (
+      {/* Empty Archive State Notice or Recent Publications */}
+      {isEmpty ? (
         <section className="py-14">
           <EmptyArchiveNotice
             code="Catalog Status · Empty"
@@ -187,7 +190,34 @@ export default async function HomePage() {
             description="No essays, monographs, categories, or collections have been published yet. Use the Administrative Dashboard to define publication types, categories, collections, and editions."
           />
         </section>
-      )}
+      ) : recentPublications.length > 0 ? (
+        <section className="py-14" aria-labelledby="recent-works-heading">
+          <div className="mb-6 flex items-baseline justify-between">
+            <div>
+              <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-ornament">
+                Recent Catalog
+              </p>
+              <h2
+                id="recent-works-heading"
+                className="mt-1 font-display text-3xl font-medium text-ink"
+              >
+                Published Works
+              </h2>
+            </div>
+            <Link
+              href="/archive"
+              className="font-mono text-[11px] uppercase tracking-[0.16em] text-accent hover:underline"
+            >
+              View Complete Archive
+            </Link>
+          </div>
+          <div className="border-t border-rule">
+            {recentPublications.map((pub, idx) => (
+              <PublicationEntryRow key={pub.id} publication={pub} index={idx} />
+            ))}
+          </div>
+        </section>
+      ) : null}
 
       <OrnamentRule className="my-4" />
 

@@ -6,16 +6,34 @@ import { useAppearance } from "@/components/appearance/AppearanceProvider";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import type { Profile } from "@/types/database";
 
+interface BookmarkedPublicationItem {
+  id: string;
+  slug: string;
+  title: string;
+}
+
+interface ReaderNoteSummary {
+  id: string;
+  anchor_ref: string;
+  body: string;
+  publication_slug: string | null;
+  publication_title: string | null;
+}
+
 interface ReaderAccountClientProps {
   email: string;
   profile: Profile | null;
   schemaReady: boolean;
+  bookmarks?: BookmarkedPublicationItem[];
+  notes?: ReaderNoteSummary[];
 }
 
 export function ReaderAccountClient({
   email,
   profile,
   schemaReady,
+  bookmarks = [],
+  notes = [],
 }: ReaderAccountClientProps) {
   const { state, setEnvironment, setTokenOverride, setReaderMeasure, setReaderScale } =
     useAppearance();
@@ -274,11 +292,26 @@ export function ReaderAccountClient({
             Bookmarks
           </p>
           <h3 className="mt-2 font-display text-xl font-medium text-ink">
-            Saved Reading
+            Saved Reading ({bookmarks.length})
           </h3>
-          <p className="mt-2 font-serif text-sm text-ink-muted">
-            No bookmarked publications yet.
-          </p>
+          {bookmarks.length === 0 ? (
+            <p className="mt-2 font-serif text-sm text-ink-muted">
+              No bookmarked publications yet.
+            </p>
+          ) : (
+            <ul className="mt-3 space-y-2 border-t border-rule-subtle pt-3">
+              {bookmarks.map((b) => (
+                <li key={b.id}>
+                  <Link
+                    href={`/publications/${b.slug}`}
+                    className="font-serif text-sm text-ink hover:text-accent"
+                  >
+                    {b.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
 
         <section className="border border-rule bg-ground p-6">
@@ -286,11 +319,31 @@ export function ReaderAccountClient({
             Marginalia
           </p>
           <h3 className="mt-2 font-display text-xl font-medium text-ink">
-            Private Notes
+            Private Notes ({notes.length})
           </h3>
-          <p className="mt-2 font-serif text-sm text-ink-muted">
-            No reader annotations recorded yet.
-          </p>
+          {notes.length === 0 ? (
+            <p className="mt-2 font-serif text-sm text-ink-muted">
+              No reader annotations recorded yet.
+            </p>
+          ) : (
+            <ul className="mt-3 space-y-2.5 border-t border-rule-subtle pt-3">
+              {notes.map((n) => (
+                <li key={n.id} className="border-b border-rule-subtle pb-2 last:border-0">
+                  {n.publication_slug && (
+                    <Link
+                      href={`/publications/${n.publication_slug}`}
+                      className="font-mono text-[10px] uppercase tracking-wider text-ornament hover:text-accent"
+                    >
+                      {n.publication_title ?? n.publication_slug}
+                    </Link>
+                  )}
+                  <p className="mt-1 line-clamp-2 font-serif text-xs text-ink-secondary">
+                    {n.body}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
       </div>
 

@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import { Cormorant_Garamond, JetBrains_Mono, Newsreader } from "next/font/google";
 import { AppearanceProvider } from "@/components/appearance/AppearanceProvider";
 import { AtelierCustomizerDrawer } from "@/components/appearance/AtelierCustomizerDrawer";
-import { ColophonFooter } from "@/components/layout/ColophonFooter";
-import { Masthead } from "@/components/layout/Masthead";
+import { ChromeFrame } from "@/components/layout/ChromeFrame";
 import { APPEARANCE_STORAGE_KEY } from "@/lib/theme/tokens";
 import "./globals.css";
 
@@ -101,9 +100,7 @@ export default function RootLayout({
       </head>
       <body className="flex min-h-screen flex-col bg-ground text-ink antialiased">
         <AppearanceProvider>
-          <Masthead />
-          <main className="flex-1">{children}</main>
-          <ColophonFooter />
+          <ChromeFrame>{children}</ChromeFrame>
           <AtelierCustomizerDrawer />
         </AppearanceProvider>
       </body>

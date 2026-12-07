@@ -2,6 +2,8 @@ import React from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { EmptyArchiveNotice } from "@/components/layout/EmptyArchiveNotice";
+import { PublicationEntryRow } from "@/components/publications/PublicationEntryRow";
+import { getPublishedPublications } from "@/lib/editorial/queries";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { Category } from "@/types/database";
 
@@ -27,6 +29,7 @@ export default async function CategoryDetailPage({
   }
 
   const category = categoryData as Category;
+  const publications = await getPublishedPublications({ categorySlug: slug });
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-12 sm:px-8 sm:py-16">
@@ -51,13 +54,21 @@ export default async function CategoryDetailPage({
         )}
       </header>
 
-      <EmptyArchiveNotice
-        code="Category Index"
-        title="No published works in this category yet."
-        description="Publications assigned to this category will appear here once authored in Stage 4."
-        adminHref="/admin/publications"
-        adminLabel="Open Publications CMS"
-      />
+      {publications.length === 0 ? (
+        <EmptyArchiveNotice
+          code="Category Index"
+          title="No published works in this category yet."
+          description="Publications assigned to this category will appear here once authored and published."
+          adminHref="/admin/publications"
+          adminLabel="Open Publications Studio"
+        />
+      ) : (
+        <div className="border-t border-rule">
+          {publications.map((pub, idx) => (
+            <PublicationEntryRow key={pub.id} publication={pub} index={idx} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }

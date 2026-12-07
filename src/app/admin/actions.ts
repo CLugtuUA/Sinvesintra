@@ -1,7 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { estimateReadingTimeMinutes } from "@/lib/editorial/markdown";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { publicationSchema } from "@/lib/validators/publication";
 import {
   categorySchema,
   collectionSchema,
@@ -24,7 +26,7 @@ async function requireAdminClient() {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return { error: "Authentication required." as const, supabase: null };
+    return { error: "Authentication required." as const, supabase: null, userId: null };
   }
 
   const { data: profile, error: profileErr } = await supabase
@@ -34,10 +36,10 @@ async function requireAdminClient() {
     .maybeSingle();
 
   if (profileErr || profile?.role !== "admin") {
-    return { error: "Administrator privileges required." as const, supabase: null };
+    return { error: "Administrator privileges required." as const, supabase: null, userId: null };
   }
 
-  return { error: null, supabase };
+  return { error: null, supabase, userId: user.id };
 }
 
 // ---------------------------------------------------------------------------
@@ -254,4 +256,135 @@ export async function updateSiteSettingsAction(
   revalidatePath("/");
   revalidatePath("/admin/appearance");
   return { ok: true, data: null, message: "Site defaults saved." };
+}
+
+// ---------------------------------------------------------------------------
+// Publications
+// ---------------------------------------------------------------------------
+export async function upsertPublicationAction(
+  payload: unknown
+): Promise<ActionResult<{ id: string }>> {
+  const auth = await requireAdminClient();
+  if (auth.error || !auth.supabase || !auth.userId) {
+    return { ok: false, error: auth.error ?? "Unauthorized" };
+  }
+
+  const parsed = publicationSchema.safeParse(payload);
+  if (!parsed.success) {
+    return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid publication" };
+  }
+
+  const { id, category_ids, collection_ids, ...fields } = parsed.data;
+  const readingTime =
+    fields.reading_time_minutes ?? estimateReadingTimeMinutes(fields.content_markdown);
+
+  let publishedAt: string | null = null;
+  if (fields.status === "published") {
+    if (id) {
+      const { data: existing } = await auth.supabase
+        .from("publications")
+        .select("published_at")
+        .eq("id", id)
+        .maybeSingle();
+      publishedAt = existing?.published_at ?? new Date().toISOString();
+    } else {
+      publishedAt = new Date().toISOString();
+    }
+  }
+
+  const record = {
+    title: fields.title,
+    slug: fields.slug,
+    subtitle: fields.subtitle,
+    abstract: fields.abstract,
+    content_markdown: fields.content_markdown,
+    footnotes: fields.footnotes,
+    bibliography: fields.bibliography,
+    custom_fields: fields.custom_fields,
+    publication_type_id: fields.publication_type_id || null,
+    cover_image_path: fields.cover_image_path || null,
+    status: fields.status,
+    access_level: fields.access_level,
+    reading_time_minutes: readingTime,
+    featured: fields.featured,
+    author_id: auth.userId,
+    published_at: publishedAt,
+  };
+
+  const query = id
+    ? auth.supabase.from("publications").update(record).eq("id", id).select("id").single()
+    : auth.supabase.from("publications").insert(record).select("id").single();
+
+  const { data: savedPub, error: pubError } = await query;
+  if (pubError || !savedPub) {
+    return { ok: false, error: pubError?.message ?? "Failed to save publication." };
+  }
+
+  // Sync categories
+  await auth.supabase
+    .from("publication_categories")
+    .delete()
+    .eq("publication_id", savedPub.id);
+
+  if (category_ids.length > 0) {
+    const { error: catErr } = await auth.supabase
+      .from("publication_categories")
+      .insert(
+        category_ids.map((category_id) => ({
+          publication_id: savedPub.id,
+          category_id,
+        }))
+      );
+    if (catErr) return { ok: false, error: catErr.message };
+  }
+
+  // Sync collections
+  await auth.supabase
+    .from("collection_items")
+    .delete()
+    .eq("publication_id", savedPub.id);
+
+  if (collection_ids.length > 0) {
+    const { error: colErr } = await auth.supabase.from("collection_items").insert(
+      collection_ids.map((collection_id, index) => ({
+        collection_id,
+        publication_id: savedPub.id,
+        sort_order: index,
+      }))
+    );
+    if (colErr) return { ok: false, error: colErr.message };
+  }
+
+  revalidatePath("/");
+  revalidatePath("/archive");
+  revalidatePath("/collections");
+  revalidatePath("/admin");
+  revalidatePath("/admin/publications");
+  revalidatePath(`/publications/${fields.slug}`);
+  revalidatePath(`/publications/${fields.slug}/read`);
+
+  return {
+    ok: true,
+    data: { id: savedPub.id },
+    message: id ? "Publication updated." : "Publication created.",
+  };
+}
+
+export async function deletePublicationAction(id: string): Promise<ActionResult> {
+  const auth = await requireAdminClient();
+  if (auth.error || !auth.supabase) {
+    return { ok: false, error: auth.error ?? "Unauthorized" };
+  }
+
+  const { error } = await auth.supabase.from("publications").delete().eq("id", id);
+  if (error) {
+    return { ok: false, error: error.message };
+  }
+
+  revalidatePath("/");
+  revalidatePath("/archive");
+  revalidatePath("/collections");
+  revalidatePath("/admin");
+  revalidatePath("/admin/publications");
+  return { ok: true, data: null, message: "Publication deleted." };
 }

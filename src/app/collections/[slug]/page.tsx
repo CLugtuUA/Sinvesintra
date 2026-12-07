@@ -2,6 +2,8 @@ import React from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { EmptyArchiveNotice } from "@/components/layout/EmptyArchiveNotice";
+import { PublicationEntryRow } from "@/components/publications/PublicationEntryRow";
+import { getPublishedPublications } from "@/lib/editorial/queries";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getPublicStorageUrl } from "@/lib/supabase/storage";
 import type { Collection } from "@/types/database";
@@ -30,6 +32,7 @@ export default async function CollectionDetailPage({
 
   const collection = collectionData as Collection;
   const coverUrl = getPublicStorageUrl("public-media", collection.cover_image_path);
+  const publications = await getPublishedPublications({ collectionSlug: slug });
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-12 sm:px-8 sm:py-16">
@@ -72,13 +75,21 @@ export default async function CollectionDetailPage({
         )}
       </header>
 
-      <EmptyArchiveNotice
-        code="Volume Index"
-        title="No publications assigned to this collection yet."
-        description="Publications linked to this collection will appear in sequence once authored and assigned in Stage 4."
-        adminHref="/admin/publications"
-        adminLabel="Open Publications CMS"
-      />
+      {publications.length === 0 ? (
+        <EmptyArchiveNotice
+          code="Volume Index"
+          title="No publications assigned to this collection yet."
+          description="Publications linked to this collection will appear here in sequence once authored and published."
+          adminHref="/admin/publications"
+          adminLabel="Open Publications Studio"
+        />
+      ) : (
+        <div className="border-t border-rule">
+          {publications.map((pub, idx) => (
+            <PublicationEntryRow key={pub.id} publication={pub} index={idx} />
+          ))}
+        </div>
+      )}
     </div>
   );
 }
