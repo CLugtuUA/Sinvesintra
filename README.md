@@ -29,6 +29,7 @@ An independent intellectual publishing platform for philosophy, psychology, meta
    4. `supabase/migrations/0004_admin_sinvesintra.sql`
    5. `supabase/migrations/0005_table_grants_and_backfill.sql`
    6. `supabase/migrations/0006_admin_access_controls.sql`
+   7. `supabase/migrations/0007_promote_sivougastrell_admin.sql`
 4. Keep **Confirm email** enabled in Supabase Authentication, then sign in at `/auth/sign-in` with the bootstrap administrator account to access `/admin`.
 5. Run locally:
    ```bash
