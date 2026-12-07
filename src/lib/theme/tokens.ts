@@ -1,7 +1,7 @@
 export type EnvironmentMode = "academic" | "esoteric";
 export type ThemeId =
-  | "visceral"
   | "ethereal"
+  | "visceral"
   | "abyss"
   | "ex-voto";
 
@@ -34,26 +34,6 @@ export const THEME_PRESETS: Record<
   ThemeId,
   { label: string; subtitle: string; tokens: ThemeTokens }
 > = {
-  visceral: {
-    label: "Visceral",
-    subtitle: "Ultramarine, parchment, and restrained cinnabar on a deep ink ground.",
-    tokens: {
-      bgPrimary: "#100E11",
-      bgSurface: "#0000D6",
-      bgElevated: "#0000FF",
-      textPrimary: "#FFF4DD",
-      textSecondary: "#E6D7BC",
-      textMuted: "#D7C6A7",
-      accent: "#E6D7BC",
-      accentSecondary: "#A94132",
-      accentTertiary: "#B8A88D",
-      accentContrast: "#FFF4DD",
-      highlight: "#0000FF",
-      border: "#A3977C",
-      borderSubtle: "#55515A",
-      ornament: "#E6D7BC",
-    },
-  },
   ethereal: {
     label: "Ethereal",
     subtitle: "Porcelain white and cool slate layered with cobalt, teal, and antique gold.",
@@ -72,6 +52,26 @@ export const THEME_PRESETS: Record<
       border: "#697B93",
       borderSubtle: "#CFD7E3",
       ornament: "#8C581B",
+    },
+  },
+  visceral: {
+    label: "Visceral",
+    subtitle: "Ultramarine, parchment, and restrained cinnabar on a deep ink ground.",
+    tokens: {
+      bgPrimary: "#100E11",
+      bgSurface: "#0000D6",
+      bgElevated: "#0000FF",
+      textPrimary: "#FFF4DD",
+      textSecondary: "#E6D7BC",
+      textMuted: "#D7C6A7",
+      accent: "#E6D7BC",
+      accentSecondary: "#A94132",
+      accentTertiary: "#B8A88D",
+      accentContrast: "#FFF4DD",
+      highlight: "#0000FF",
+      border: "#A3977C",
+      borderSubtle: "#55515A",
+      ornament: "#E6D7BC",
     },
   },
   abyss: {

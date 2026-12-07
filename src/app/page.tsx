@@ -6,6 +6,7 @@ import { ReaderFeedbackSection } from "@/components/feedback/ReaderFeedbackSecti
 import { DonationWidget } from "@/components/donations/DonationWidget";
 import { DivisionAtlas } from "@/components/home/DivisionAtlas";
 import { PublicationEntryRow } from "@/components/publications/PublicationEntryRow";
+import { NewsletterSignupForm } from "@/components/newsletter/NewsletterSignupForm";
 import { getPublicStorageUrl } from "@/lib/supabase/storage";
 import { formatPriceCents } from "@/lib/utils/currency";
 import { getPublishedPublications } from "@/lib/editorial/queries";
@@ -13,7 +14,6 @@ import { getPayPalConfig } from "@/lib/paypal/server";
 import { getPayMongoConfig } from "@/lib/paymongo/server";
 import {
   getCachedApprovedFeedback,
-  getCachedCategories,
   getCachedFeaturedEditions,
   getCachedHomepageCounts,
   getCachedSiteConfig,
@@ -24,10 +24,9 @@ export const dynamic = "force-dynamic";
 export default async function HomePage() {
   const paypalConfig = getPayPalConfig();
   const paymongoConfig = getPayMongoConfig();
-  const [siteConfig, counts, categories, recentPublications, approvedFeedback, editions] = await Promise.all([
+  const [siteConfig, counts, recentPublications, approvedFeedback, editions] = await Promise.all([
     getCachedSiteConfig(),
     getCachedHomepageCounts(),
-    getCachedCategories(),
     getPublishedPublications({ limit: 5 }),
     getCachedApprovedFeedback(),
     getCachedFeaturedEditions(),
@@ -129,6 +128,59 @@ export default async function HomePage() {
         </aside>
       </section>
 
+      <section className="pt-10 sm:pt-14" aria-labelledby="disciplines-home-heading">
+        <div className="mb-7 max-w-3xl">
+          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-ornament">
+            {copy.home_categories_kicker}
+          </p>
+          <h2 id="disciplines-home-heading" className="mt-2 font-display text-3xl font-medium text-ink sm:text-4xl">
+            {copy.divisions_heading}
+          </h2>
+          <p className="mt-3 font-serif text-sm leading-relaxed text-ink-secondary">
+            {copy.divisions_subtext}
+          </p>
+        </div>
+        <div className="discipline-grid">
+          {platformDivisions.map((division) => (
+            <Link
+              key={division.href}
+              href={division.href}
+              className="discipline-grid-item"
+            >
+              <span className="discipline-grid-numeral" aria-hidden="true">
+                {division.numeral}
+              </span>
+              <h3 className="font-display text-2xl font-medium text-ink">{division.title}</h3>
+              <p className="mt-3 font-serif text-sm leading-relaxed text-ink-secondary">
+                {division.summary}
+              </p>
+              <span className="discipline-grid-link">
+                {copy.home_division_action}
+                <ArrowRight className="h-3.5 w-3.5" />
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <section className="pt-14 sm:pt-20" aria-labelledby="divisions-heading">
+        <div className="mb-7 max-w-3xl">
+          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-ornament">
+            {copy.divisions_kicker}
+          </p>
+          <h2
+            id="divisions-heading"
+            className="mt-1 font-display text-3xl font-medium text-ink sm:text-4xl"
+          >
+            {copy.divisions_heading}
+          </h2>
+          <p className="mt-3 font-serif text-sm text-ink-muted">
+            {copy.divisions_subtext}
+          </p>
+        </div>
+        <DivisionAtlas entries={platformDivisions} actionLabel={copy.home_division_action} />
+      </section>
+
       {/* Featured editions */}
       <section id="editions" className="scroll-mt-24 pb-10 sm:pb-14" aria-labelledby="editions-heading">
         <div className="mb-7 max-w-3xl">
@@ -201,53 +253,6 @@ export default async function HomePage() {
         )}
       </section>
 
-      <section className="pt-10 sm:pt-14" aria-labelledby="divisions-heading">
-        <div className="mb-7 ml-auto max-w-3xl text-left sm:text-right">
-          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-ornament">
-            {copy.divisions_kicker}
-          </p>
-          <h2
-            id="divisions-heading"
-            className="mt-1 font-display text-3xl font-medium uppercase tracking-[0.08em] text-ink"
-          >
-            {copy.divisions_heading}
-          </h2>
-          <p className="mt-3 font-serif text-sm text-ink-muted">
-            {copy.divisions_subtext}
-          </p>
-        </div>
-        <DivisionAtlas entries={platformDivisions} actionLabel={copy.home_division_action} />
-      </section>
-
-      <ReaderFeedbackSection
-        entries={approvedFeedback}
-        copy={{
-          kicker: copy.home_feedback_kicker,
-          heading: copy.home_feedback_heading,
-          summary: copy.home_feedback_summary,
-        }}
-      />
-
-      {/* Database-Driven Categories Index (when categories exist) */}
-      {categories.length > 0 && (
-        <section className="border-b border-rule py-8" aria-label="Disciplines and categories">
-          <p className="mb-4 font-mono text-[10px] uppercase tracking-[0.2em] text-ornament">
-            {copy.home_categories_kicker}
-          </p>
-          <div className="flex flex-wrap justify-start gap-2">
-            {categories.map((cat) => (
-              <Link
-                key={cat.id}
-                href={`/categories/${cat.slug}`}
-                className="border border-rule bg-elevated px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-wider text-ink transition-colors hover:border-accent hover:text-accent"
-              >
-                {cat.name}
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
-
       {/* Empty Archive State Notice or Recent Publications */}
       {recentPublications.length > 0 && (
         <section className="py-12 sm:py-16" aria-labelledby="recent-works-heading">
@@ -269,6 +274,19 @@ export default async function HomePage() {
           </div>
         </section>
       )}
+
+      <section className="border-y border-rule py-12 sm:py-16" aria-label="Newsletter registration">
+        <NewsletterSignupForm />
+      </section>
+
+      <ReaderFeedbackSection
+        entries={approvedFeedback}
+        copy={{
+          kicker: copy.home_feedback_kicker,
+          heading: copy.home_feedback_heading,
+          summary: copy.home_feedback_summary,
+        }}
+      />
 
       {siteConfig.sections.showSupportSection && (
         <section
