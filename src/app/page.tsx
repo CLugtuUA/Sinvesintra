@@ -162,14 +162,14 @@ export default async function HomePage() {
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <Link
-              href="/bookstore"
+              href="/archive"
               className="inline-flex items-center gap-2 border border-accent bg-accent px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.18em] text-accent-contrast transition-opacity hover:opacity-90"
             >
               <span>{copy.primary_cta_label}</span>
               <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.5} />
             </Link>
             <Link
-              href="/archive"
+              href="/experience"
               className="inline-flex items-center gap-2 border border-rule bg-elevated px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.18em] text-ink transition-colors hover:border-accent"
             >
               <span>{copy.secondary_cta_label}</span>

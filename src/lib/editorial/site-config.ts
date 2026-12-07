@@ -109,8 +109,8 @@ export const DEFAULT_SITE_COPY: SiteCopyConfig = {
     "Independent scholarship, presented with care.",
   prospectus_summary:
     "An independent publication for essays and monographs in philosophy, psychology, intellectual history, and visual culture. Each edition brings careful research into conversation with clear, accessible writing.",
-  primary_cta_label: "Browse Editions",
-  secondary_cta_label: "Explore the Archive",
+  primary_cta_label: "Inspect Archive",
+  secondary_cta_label: "Enter 3D Exhibition",
   registry_title: "Archive Registry",
   registry_note:
     "All catalog totals reflect live database records governed through the administrative pressroom.",
