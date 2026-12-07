@@ -16,14 +16,43 @@ export const visualWorkSchema = z.object({
   title: z.string().trim().min(1, "Title is required").max(240),
   slug: z.string().trim().regex(slugPattern, "Slug must be lowercase alphanumeric with hyphens"),
   series_id: z.string().uuid().nullable().optional(),
+  media_type: z.enum(["image", "video"]).default("image"),
   medium: z.string().trim().max(200).default(""),
   year_label: z.string().trim().max(80).default(""),
   dimensions: z.string().trim().max(120).default(""),
-  image_path: z.string().trim().min(1, "An archival image plate is required"),
+  image_path: z.string().trim().nullable().optional(),
+  video_path: z
+    .string()
+    .trim()
+    .nullable()
+    .optional()
+    .refine((path) => !path || !/^https?:\/\//i.test(path), "Upload videos to private visual storage"),
+  video_price_cents: z.coerce.number().int().min(0).max(10_000_000).default(0),
+  video_currency: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^[A-Z]{3}$/, "Currency must be a 3-letter ISO code")
+    .default("USD"),
   caption: z.string().trim().max(2000).default(""),
   linked_publication_id: z.string().uuid().nullable().optional(),
   status: z.enum(["draft", "published", "archived"]),
   sort_order: z.coerce.number().int().min(0).max(10000).default(0),
+}).superRefine((work, context) => {
+  if (work.media_type === "image" && !work.image_path) {
+    context.addIssue({
+      code: "custom",
+      path: ["image_path"],
+      message: "An archival image plate is required.",
+    });
+  }
+  if (work.media_type === "video" && !work.video_path) {
+    context.addIssue({
+      code: "custom",
+      path: ["video_path"],
+      message: "Upload a video file before saving.",
+    });
+  }
 });
 
 export const sceneAnnotationSchema = z.object({

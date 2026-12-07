@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { PayPalButtons, PayPalScriptProvider } from "@paypal/react-paypal-js";
-import { Download } from "lucide-react";
+import { Download, Play } from "lucide-react";
 
 interface PayPalCheckoutWidgetProps {
   productId: string;
@@ -12,6 +12,7 @@ interface PayPalCheckoutWidgetProps {
   priceCents: number;
   currency: string;
   hasAsset: boolean;
+  isVideo: boolean;
   isSignedIn: boolean;
   hasEntitlement: boolean;
   paypalClientId: string;
@@ -24,6 +25,7 @@ export function PayPalCheckoutWidget({
   priceCents,
   currency,
   hasAsset,
+  isVideo,
   isSignedIn,
   hasEntitlement,
   paypalClientId,
@@ -41,9 +43,23 @@ export function PayPalCheckoutWidget({
     return (
       <div className="space-y-3 border border-ornament bg-surface p-5">
         <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-ornament">
-          {priceCents === 0 ? "Open Edition" : "Edition Unlocked"}
+          {isVideo
+            ? priceCents === 0
+              ? "Open Film"
+              : "Film Unlocked"
+            : priceCents === 0
+              ? "Open Edition"
+              : "Edition Unlocked"}
         </p>
-        {hasAsset ? (
+        {isVideo ? (
+          <Link
+            href={`/visual-archive/${slug}`}
+            className="inline-flex w-full items-center justify-center gap-2 border border-accent bg-accent px-5 py-3 font-mono text-[11px] uppercase tracking-[0.18em] text-accent-contrast hover:opacity-90"
+          >
+            <Play className="h-4 w-4" strokeWidth={1.5} />
+            <span>Watch Film</span>
+          </Link>
+        ) : hasAsset ? (
           <a
             href={href}
             className="inline-flex w-full items-center justify-center gap-2 border border-accent bg-accent px-5 py-3 font-mono text-[11px] uppercase tracking-[0.18em] text-accent-contrast hover:opacity-90"
@@ -142,7 +158,11 @@ export function PayPalCheckoutWidget({
               if (captureData.downloadUrl) {
                 setDownloadUrl(captureData.downloadUrl);
               }
-              setStatusMessage("Payment confirmed. Your digital edition is ready.");
+              setStatusMessage(
+                isVideo
+                  ? "Payment confirmed. Your film is ready to watch."
+                  : "Payment confirmed. Your digital edition is ready."
+              );
               router.refresh();
             }}
             onError={(err) => {

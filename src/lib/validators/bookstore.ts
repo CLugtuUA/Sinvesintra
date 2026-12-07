@@ -14,7 +14,7 @@ export const bookstoreProductSchema = z.object({
     .toUpperCase()
     .regex(/^[A-Z]{3}$/, "Currency must be a 3-letter ISO code")
     .default("USD"),
-  product_type: z.enum(["ebook_pdf", "ebook_epub", "bundle", "monograph"]),
+  product_type: z.enum(["ebook_pdf", "ebook_epub", "bundle", "monograph", "video"]),
   asset_storage_path: z.string().trim().nullable().optional(),
   preview_image_path: z.string().trim().nullable().optional(),
   linked_publication_id: z.string().uuid().nullable().optional(),

@@ -2,6 +2,7 @@
 
 import React, { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { Upload } from "tus-js-client";
 import {
   deleteVisualSeriesAction,
   deleteVisualWorkAction,
@@ -9,8 +10,10 @@ import {
   upsertVisualWorkAction,
 } from "@/app/admin/actions";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { getSupabasePublicEnv } from "@/lib/supabase/env";
 import { getPublicStorageUrl } from "@/lib/supabase/storage";
 import { toSlug } from "@/lib/utils/slug";
+import { paypalDecimalToCents } from "@/lib/utils/currency";
 import type {
   ContentStatus,
   Publication,
@@ -20,8 +23,13 @@ import type {
 
 interface VisualArchiveManagerProps {
   initialSeries: VisualSeries[];
-  initialWorks: VisualWork[];
+  initialWorks: AdminVisualWork[];
   publications: Array<Pick<Publication, "id" | "title">>;
+}
+
+interface AdminVisualWork extends VisualWork {
+  video_price_cents: number;
+  video_currency: string;
 }
 
 const EMPTY_SERIES = {
@@ -38,10 +46,15 @@ const EMPTY_WORK = {
   title: "",
   slug: "",
   series_id: "",
+  media_type: "image" as "image" | "video",
   medium: "",
   year_label: "",
   dimensions: "",
   image_path: "",
+  video_path: "",
+  video_access: "free" as "free" | "paid",
+  video_price: "0.00",
+  video_currency: "USD",
   caption: "",
   linked_publication_id: "",
   status: "draft" as ContentStatus,
@@ -63,6 +76,7 @@ export function VisualArchiveManager({
   const [workForm, setWorkForm] = useState(EMPTY_WORK);
   const [workSlugTouched, setWorkSlugTouched] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
 
   const [feedback, setFeedback] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -96,6 +110,91 @@ export function VisualArchiveManager({
     }
   }
 
+  async function handleVideoUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!["video/mp4", "video/webm"].includes(file.type)) {
+      setError("Upload an MP4 or WebM video file.");
+      return;
+    }
+
+    setUploading(true);
+    setUploadProgress(0);
+    setError(null);
+    try {
+      const supabase = createSupabaseBrowserClient();
+      const {
+        data: { session },
+        error: sessionError,
+      } = await supabase.auth.getSession();
+      const env = getSupabasePublicEnv();
+      if (sessionError) throw new Error(sessionError.message);
+      if (!session?.access_token) throw new Error("Sign in again before uploading a film.");
+      if (!env.isConfigured) throw new Error("Supabase Storage is not configured.");
+
+      const storageOrigin = new URL(env.url);
+      if (storageOrigin.hostname.endsWith(".supabase.co")) {
+        storageOrigin.hostname = storageOrigin.hostname.replace(
+          /\.supabase\.co$/,
+          ".storage.supabase.co"
+        );
+      }
+
+      const extension = file.type === "video/webm" ? "webm" : "mp4";
+      const fileSlug = workForm.slug || toSlug(file.name.replace(/\.[^.]+$/, ""));
+      const filePath = `films/${fileSlug}-${file.lastModified}.${extension}`;
+      const uploadEndpoint = `${storageOrigin.origin}/storage/v1/upload/resumable`;
+
+      await new Promise<void>((resolve, reject) => {
+        const upload = new Upload(file, {
+          endpoint: uploadEndpoint,
+          headers: {
+            authorization: `Bearer ${session.access_token}`,
+            apikey: env.anonKey,
+            "x-upsert": "true",
+          },
+          metadata: {
+            bucketName: "visual-videos",
+            objectName: filePath,
+            contentType: file.type,
+            cacheControl: "3600",
+          },
+          chunkSize: 6 * 1024 * 1024,
+          retryDelays: [0, 3000, 5000, 10000, 20000],
+          uploadDataDuringCreation: true,
+          removeFingerprintOnSuccess: true,
+          onProgress: (sent, total) => {
+            setUploadProgress(total > 0 ? Math.round((sent / total) * 100) : 0);
+          },
+          onError: reject,
+          onSuccess: () => resolve(),
+        });
+
+        void upload
+          .findPreviousUploads()
+          .then((previousUploads) => {
+            if (previousUploads.length > 0) {
+              upload.resumeFromPreviousUpload(previousUploads[0]);
+            }
+            upload.start();
+          })
+          .catch(reject);
+      });
+
+      setWorkForm((previous) => ({
+        ...previous,
+        media_type: "video",
+        video_path: filePath,
+      }));
+      setFeedback("Film uploaded to private visual-videos storage.");
+    } catch (uploadError) {
+      setError(uploadError instanceof Error ? uploadError.message : "Film upload failed.");
+    } finally {
+      setUploading(false);
+      setUploadProgress(0);
+    }
+  }
+
   function handleSeriesSubmit(e: React.FormEvent) {
     e.preventDefault();
     setFeedback(null);
@@ -117,17 +216,33 @@ export function VisualArchiveManager({
     e.preventDefault();
     setFeedback(null);
     setError(null);
+    const videoPriceCents =
+      workForm.media_type === "video" && workForm.video_access === "paid"
+        ? paypalDecimalToCents(workForm.video_price)
+        : 0;
+    if (
+      workForm.media_type === "video" &&
+      workForm.video_access === "paid" &&
+      (videoPriceCents === null || videoPriceCents < 1)
+    ) {
+      setError("Enter a valid price for a paid film.");
+      return;
+    }
+
     startTransition(async () => {
       const res = await upsertVisualWorkAction({
         ...workForm,
         series_id: workForm.series_id || null,
+        image_path: workForm.image_path || null,
+        video_path: workForm.video_path || null,
+        video_price_cents: videoPriceCents ?? 0,
         linked_publication_id: workForm.linked_publication_id || null,
       });
       if (!res.ok) {
         setError(res.error);
         return;
       }
-      setFeedback(res.message ?? "Plate saved.");
+      setFeedback(res.message ?? "Visual work saved.");
       setWorkForm(EMPTY_WORK);
       setWorkSlugTouched(false);
       router.refresh();
@@ -147,7 +262,7 @@ export function VisualArchiveManager({
               : "bg-ground text-ink-secondary hover:bg-surface"
           }`}
         >
-          Visual Plates ({initialWorks.length})
+          Visual Works ({initialWorks.length})
         </button>
         <button
           type="button"
@@ -363,7 +478,7 @@ export function VisualArchiveManager({
           >
             <div className="flex items-center justify-between border-b border-rule-subtle pb-3">
               <h2 className="font-display text-2xl font-medium text-ink">
-                {workForm.id ? "Edit Visual Plate" : "Catalog Visual Plate"}
+                {workForm.id ? "Edit Visual Work" : "Catalog Visual Work"}
               </h2>
               {workForm.id && (
                 <button
@@ -374,7 +489,7 @@ export function VisualArchiveManager({
                   }}
                   className="font-mono text-[11px] uppercase tracking-wider text-accent hover:underline"
                 >
-                  New Plate
+                  New Work
                 </button>
               )}
             </div>
@@ -417,7 +532,26 @@ export function VisualArchiveManager({
 
             <div>
               <label className="block font-mono text-[11px] uppercase tracking-wider text-ink-muted">
-                Image Plate (public-media)
+                Media Type
+              </label>
+              <select
+                value={workForm.media_type}
+                onChange={(e) =>
+                  setWorkForm((prev) => ({
+                    ...prev,
+                    media_type: e.target.value as "image" | "video",
+                  }))
+                }
+                className="mt-1.5 w-full border border-rule bg-ground px-3 py-2 font-mono text-xs text-ink"
+              >
+                <option value="image">Image</option>
+                <option value="video">Video / Short Film</option>
+              </select>
+            </div>
+
+            <div>
+              <label className="block font-mono text-[11px] uppercase tracking-wider text-ink-muted">
+                Poster / Image Plate (public-media)
               </label>
               <input
                 type="file"
@@ -428,8 +562,8 @@ export function VisualArchiveManager({
               />
               <input
                 type="text"
-                required
-                placeholder="Storage path or URL"
+                required={workForm.media_type === "image"}
+                placeholder="Poster storage path or URL (optional for video)"
                 value={workForm.image_path}
                 onChange={(e) =>
                   setWorkForm((prev) => ({ ...prev, image_path: e.target.value }))
@@ -437,6 +571,94 @@ export function VisualArchiveManager({
                 className="mt-2 w-full border border-rule bg-ground px-3 py-1.5 font-mono text-xs text-ink"
               />
             </div>
+
+            {workForm.media_type === "video" && (
+              <div className="space-y-3 border border-rule-subtle bg-surface p-4">
+                <label className="block font-mono text-[11px] uppercase tracking-wider text-ink-muted">
+                  Film File (MP4 or WebM, private resumable upload)
+                </label>
+                <input
+                  type="file"
+                  accept="video/mp4,video/webm"
+                  disabled={uploading}
+                  onChange={handleVideoUpload}
+                  className="block w-full font-mono text-xs text-ink-secondary"
+                />
+                {uploading && (
+                  <div>
+                    <div className="mb-1 flex justify-between font-mono text-[10px] uppercase text-ink-muted">
+                      <span>Uploading film</span>
+                      <span>{uploadProgress}%</span>
+                    </div>
+                    <progress
+                      value={uploadProgress}
+                      max={100}
+                      className="h-2 w-full accent-accent"
+                    />
+                  </div>
+                )}
+                <p className="font-serif text-xs text-ink-muted">
+                  {workForm.video_path || "No video uploaded yet. Supabase project storage limits apply."}
+                </p>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block font-mono text-[10px] uppercase tracking-wider text-ink-muted">
+                      Access
+                    </label>
+                    <select
+                      value={workForm.video_access}
+                      onChange={(e) =>
+                        setWorkForm((prev) => ({
+                          ...prev,
+                          video_access: e.target.value as "free" | "paid",
+                          video_price:
+                            e.target.value === "free" ? "0.00" : prev.video_price,
+                        }))
+                      }
+                      className="mt-1 w-full border border-rule bg-ground px-2.5 py-2 font-mono text-xs text-ink"
+                    >
+                      <option value="free">Free</option>
+                      <option value="paid">Paid</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block font-mono text-[10px] uppercase tracking-wider text-ink-muted">
+                      Currency
+                    </label>
+                    <input
+                      type="text"
+                      maxLength={3}
+                      required
+                      value={workForm.video_currency}
+                      onChange={(e) =>
+                        setWorkForm((prev) => ({
+                          ...prev,
+                          video_currency: e.target.value.toUpperCase().slice(0, 3),
+                        }))
+                      }
+                      className="mt-1 w-full border border-rule bg-ground px-2.5 py-2 font-mono text-xs text-ink"
+                    />
+                  </div>
+                </div>
+                {workForm.video_access === "paid" && (
+                  <label className="block font-mono text-[10px] uppercase tracking-wider text-ink-muted">
+                    Price
+                    <input
+                      type="number"
+                      min="0.01"
+                      max="100000"
+                      step="0.01"
+                      required
+                      value={workForm.video_price}
+                      onChange={(e) =>
+                        setWorkForm((prev) => ({ ...prev, video_price: e.target.value }))
+                      }
+                      className="mt-1 w-full border border-rule bg-ground px-2.5 py-2 font-mono text-xs text-ink"
+                    />
+                  </label>
+                )}
+              </div>
+            )}
 
             <div className="grid grid-cols-2 gap-4">
               <div>
@@ -556,14 +778,14 @@ export function VisualArchiveManager({
               disabled={isPending || uploading}
               className="w-full border border-accent bg-accent px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.18em] text-accent-contrast disabled:opacity-60"
             >
-              {isPending ? "Saving..." : workForm.id ? "Update Plate" : "Catalog Plate"}
+              {isPending ? "Saving..." : workForm.id ? "Update Work" : "Catalog Work"}
             </button>
           </form>
 
           <section className="space-y-4 xl:col-span-7">
             {initialWorks.length === 0 ? (
               <div className="border border-rule bg-surface p-6 font-serif text-sm text-ink-muted">
-                No visual plates archived yet.
+                No visual works archived yet.
               </div>
             ) : (
               <div className="divide-y divide-rule border border-rule bg-ground">
@@ -589,6 +811,9 @@ export function VisualArchiveManager({
                               {work.title}
                             </h3>
                             <span className="border border-rule-subtle bg-surface px-2 py-0.5 font-mono text-[10px] uppercase text-ornament">
+                              {work.media_type === "video" ? "Film" : "Image"}
+                            </span>
+                            <span className="border border-rule-subtle bg-surface px-2 py-0.5 font-mono text-[10px] uppercase text-ornament">
                               {work.status}
                             </span>
                           </div>
@@ -598,6 +823,12 @@ export function VisualArchiveManager({
                               : ""}
                             {[work.medium, work.year_label].filter(Boolean).join(" · ") ||
                               work.slug}
+                            {work.media_type === "video" &&
+                              ` · ${
+                                work.video_price_cents > 0
+                                  ? `${(work.video_price_cents / 100).toFixed(2)} ${work.video_currency}`
+                                  : "Free"
+                              }`}
                           </p>
                         </div>
                       </div>
@@ -610,10 +841,16 @@ export function VisualArchiveManager({
                               title: work.title,
                               slug: work.slug,
                               series_id: work.series_id ?? "",
+                              media_type: work.media_type,
                               medium: work.medium,
                               year_label: work.year_label,
                               dimensions: work.dimensions,
-                              image_path: work.image_path,
+                              image_path: work.image_path ?? "",
+                              video_path: work.video_path ?? "",
+                              video_access:
+                                work.video_price_cents > 0 ? "paid" : "free",
+                              video_price: (work.video_price_cents / 100).toFixed(2),
+                              video_currency: work.video_currency,
                               caption: work.caption,
                               linked_publication_id: work.linked_publication_id ?? "",
                               status: work.status,
@@ -629,7 +866,11 @@ export function VisualArchiveManager({
                           type="button"
                           onClick={() =>
                             startTransition(async () => {
-                              await deleteVisualWorkAction(work.id);
+                              const result = await deleteVisualWorkAction(work.id);
+                              if (!result.ok) {
+                                setError(result.error);
+                                return;
+                              }
                               router.refresh();
                             })
                           }

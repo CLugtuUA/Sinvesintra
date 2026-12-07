@@ -301,11 +301,11 @@ export function ReaderAccountClient({
             Library
           </p>
           <h3 className="mt-2 font-display text-xl font-medium text-ink">
-            Digital Editions ({editions.length})
+            Library ({editions.length})
           </h3>
           {editions.length === 0 ? (
             <p className="mt-2 font-serif text-sm text-ink-muted">
-              No purchased digital editions yet.
+              No purchased editions or films yet.
             </p>
           ) : (
             <ul className="mt-3 space-y-2.5 border-t border-rule-subtle pt-3">
@@ -320,14 +320,21 @@ export function ReaderAccountClient({
                   >
                     {ed.title}
                   </Link>
-                  {ed.hasAsset && (
+                  {ed.productType === "video" ? (
+                    <Link
+                      href={`/visual-archive/${ed.slug}`}
+                      className="border border-rule px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-accent hover:border-accent"
+                    >
+                      Watch Film
+                    </Link>
+                  ) : ed.hasAsset ? (
                     <a
                       href={`/api/downloads/${ed.productId}`}
                       className="border border-rule px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-accent hover:border-accent"
                     >
                       Download
                     </a>
-                  )}
+                  ) : null}
                 </li>
               ))}
             </ul>

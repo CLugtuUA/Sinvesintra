@@ -32,6 +32,10 @@ const getCachedVisualArchive = unstable_cache(
           .order("created_at", { ascending: false }),
       ]);
 
+      if (seriesRes.error || worksRes.error) {
+        throw new Error(seriesRes.error?.message ?? worksRes.error?.message);
+      }
+
       const series = (seriesRes.data as VisualSeries[] | null) ?? [];
       const rawWorks = (worksRes.data ?? []) as Array<
         VisualWork & {
@@ -39,9 +43,30 @@ const getCachedVisualArchive = unstable_cache(
           publications: { slug: string; title: string; status: string } | null;
         }
       >;
+      const videoProductIds = rawWorks.flatMap((work) =>
+        work.video_product_id ? [work.video_product_id] : []
+      );
+      const videoProducts =
+        videoProductIds.length > 0
+          ? await supabase
+              .from("bookstore_products")
+              .select("id, price_cents, currency")
+              .in("id", videoProductIds)
+              .eq("product_type", "video")
+              .eq("status", "published")
+          : null;
+
+      if (videoProducts?.error) {
+        throw new Error(videoProducts.error.message);
+      }
+      const productById = new Map(
+        (videoProducts?.data ?? []).map((product) => [product.id, product])
+      );
 
       const works: EnrichedVisualWork[] = rawWorks.map((w) => ({
         ...w,
+        video_price_cents: productById.get(w.video_product_id ?? "")?.price_cents ?? 0,
+        video_currency: productById.get(w.video_product_id ?? "")?.currency ?? "USD",
         series_title:
           w.visual_series?.status === "published" ? w.visual_series.title : null,
         series_slug:
@@ -53,7 +78,8 @@ const getCachedVisualArchive = unstable_cache(
       }));
 
       return { series, works };
-    } catch {
+    } catch (error) {
+      console.error("Unable to load public visual archive.", error);
       return { series: [], works: [] };
     }
   },
@@ -96,8 +122,8 @@ export default async function VisualArchivePage({
       {works.length === 0 ? (
         <EmptyArchiveNotice
           code="Division III · Empty"
-          title="No visual plates archived."
-          description="Visual works and series uploaded in the Administrative Dashboard will be presented here for inspection."
+          title="No visual works archived."
+          description="Images and short films uploaded in the Administrative Dashboard will be presented here for inspection."
           adminHref="/admin/visual-archive"
           adminLabel="Manage Visual Archive"
         />

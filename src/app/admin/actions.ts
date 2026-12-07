@@ -511,19 +511,26 @@ export async function upsertVisualWorkAction(
     return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid visual work" };
   }
 
-  const { id, ...fields } = parsed.data;
-  const record = {
-    ...fields,
-    series_id: fields.series_id || null,
-    linked_publication_id: fields.linked_publication_id || null,
-  };
+  const { data, error } = await auth.supabase.rpc("save_visual_work", {
+    p_id: parsed.data.id ?? null,
+    p_title: parsed.data.title,
+    p_slug: parsed.data.slug,
+    p_series_id: parsed.data.series_id || null,
+    p_media_type: parsed.data.media_type,
+    p_medium: parsed.data.medium,
+    p_year_label: parsed.data.year_label,
+    p_dimensions: parsed.data.dimensions,
+    p_image_path: parsed.data.image_path || null,
+    p_video_path: parsed.data.video_path || null,
+    p_video_price_cents: parsed.data.video_price_cents,
+    p_video_currency: parsed.data.video_currency,
+    p_caption: parsed.data.caption,
+    p_linked_publication_id: parsed.data.linked_publication_id || null,
+    p_status: parsed.data.status,
+    p_sort_order: parsed.data.sort_order,
+  });
 
-  const query = id
-    ? auth.supabase.from("visual_works").update(record).eq("id", id).select("id").single()
-    : auth.supabase.from("visual_works").insert(record).select("id").single();
-
-  const { data, error } = await query;
-  if (error || !data) {
+  if (error || !data?.[0]?.id) {
     return { ok: false, error: error?.message ?? "Failed to save visual work." };
   }
 
@@ -532,10 +539,12 @@ export async function upsertVisualWorkAction(
   revalidatePath("/visual-archive");
   revalidatePath("/admin");
   revalidatePath("/admin/visual-archive");
+  revalidatePath(`/visual-archive/${parsed.data.slug}`);
+  revalidatePath(`/bookstore/${parsed.data.slug}`);
   return {
     ok: true,
-    data: { id: data.id },
-    message: id ? "Visual plate updated." : "Visual plate cataloged.",
+    data: { id: data[0].id },
+    message: parsed.data.id ? "Visual work updated." : "Visual work cataloged.",
   };
 }
 
@@ -545,7 +554,7 @@ export async function deleteVisualWorkAction(id: string): Promise<ActionResult> 
     return { ok: false, error: auth.error ?? "Unauthorized" };
   }
 
-  const { error } = await auth.supabase.from("visual_works").delete().eq("id", id);
+  const { error } = await auth.supabase.rpc("delete_visual_work", { p_id: id });
   if (error) return { ok: false, error: error.message };
 
   revalidateTag("catalog", "max");
@@ -553,7 +562,7 @@ export async function deleteVisualWorkAction(id: string): Promise<ActionResult> 
   revalidatePath("/visual-archive");
   revalidatePath("/admin");
   revalidatePath("/admin/visual-archive");
-  return { ok: true, data: null, message: "Visual plate removed." };
+  return { ok: true, data: null, message: "Visual work removed." };
 }
 
 // ---------------------------------------------------------------------------

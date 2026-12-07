@@ -60,11 +60,12 @@ export async function POST(
 
     const { data: product, error: productError } = await db
       .from("bookstore_products")
-      .select("asset_storage_path")
+      .select("asset_storage_path, product_type")
       .eq("id", item.product_id)
       .maybeSingle();
 
     if (productError) throw new Error(productError.message);
+    if (product?.product_type === "video") return null;
     if (!product?.asset_storage_path) return null;
 
     const { data: signed, error: signedError } = await db.storage

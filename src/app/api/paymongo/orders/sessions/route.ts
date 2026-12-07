@@ -56,7 +56,7 @@ export async function POST(request: Request) {
 
   const { data: product, error: productError } = await admin
     .from("bookstore_products")
-    .select("id, slug, title, price_cents, currency, status")
+    .select("id, slug, title, price_cents, currency, status, product_type")
     .eq("id", parsed.data.productId)
     .eq("status", "published")
     .maybeSingle();
@@ -84,8 +84,14 @@ export async function POST(request: Request) {
       amountCents: product.price_cents,
       itemName: product.title,
       referenceNumber: parsed.data.requestId,
-      successUrl: `${config.siteUrl}/payment/return?status=success`,
-      cancelUrl: `${config.siteUrl}/payment/return?status=cancelled`,
+      successUrl:
+        product.product_type === "video"
+          ? `${config.siteUrl}/visual-archive/${encodeURIComponent(product.slug)}?payment=success`
+          : `${config.siteUrl}/payment/return?status=success`,
+      cancelUrl:
+        product.product_type === "video"
+          ? `${config.siteUrl}/visual-archive/${encodeURIComponent(product.slug)}?payment=cancelled`
+          : `${config.siteUrl}/payment/return?status=cancelled`,
     });
 
     const { error: orderError } = await admin.rpc("record_paymongo_order", {

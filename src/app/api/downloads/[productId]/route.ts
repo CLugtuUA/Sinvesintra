@@ -16,11 +16,11 @@ export async function GET(
 
   const { data: product } = await admin
     .from("bookstore_products")
-    .select("id, asset_storage_path, price_cents, status")
+    .select("id, asset_storage_path, price_cents, status, product_type")
     .eq("id", productId)
     .maybeSingle();
 
-  if (!product || !product.asset_storage_path) {
+  if (!product || product.product_type === "video" || !product.asset_storage_path) {
     return NextResponse.json({ error: "Edition asset not found." }, { status: 404 });
   }
 

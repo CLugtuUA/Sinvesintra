@@ -118,10 +118,13 @@ export interface VisualWork {
   slug: string;
   title: string;
   series_id: string | null;
+  media_type: "image" | "video";
   medium: string;
   year_label: string;
   dimensions: string;
-  image_path: string;
+  image_path: string | null;
+  video_path: string | null;
+  video_product_id: string | null;
   caption: string;
   metadata: Record<string, unknown>;
   linked_publication_id: string | null;
@@ -153,7 +156,7 @@ export interface BookstoreProduct {
   description: string;
   price_cents: number;
   currency: string;
-  product_type: "ebook_pdf" | "ebook_epub" | "bundle" | "monograph";
+  product_type: "ebook_pdf" | "ebook_epub" | "bundle" | "monograph" | "video";
   asset_storage_path: string | null;
   preview_image_path: string | null;
   linked_publication_id: string | null;

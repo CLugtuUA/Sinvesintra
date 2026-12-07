@@ -26,13 +26,25 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const supabase = await createSupabaseServerClient();
     if (!supabase) return staticRoutes;
 
-    const [pubs, cols, cats, types, prods] = await Promise.all([
+    const [pubs, cols, cats, types, prods, films] = await Promise.all([
       supabase.from("publications").select("slug, updated_at").eq("status", "published"),
       supabase.from("collections").select("slug, updated_at").eq("status", "published"),
       supabase.from("categories").select("slug, updated_at"),
       supabase.from("publication_types").select("slug, updated_at"),
-      supabase.from("bookstore_products").select("slug, updated_at").eq("status", "published"),
+      supabase
+        .from("bookstore_products")
+        .select("slug, updated_at")
+        .eq("status", "published")
+        .neq("product_type", "video"),
+      supabase
+        .from("visual_works")
+        .select("slug, updated_at")
+        .eq("status", "published")
+        .eq("media_type", "video"),
     ]);
+    if (films.error) {
+      throw new Error(`Unable to load films for sitemap: ${films.error.message}`);
+    }
 
     const dynamicEntries: MetadataRoute.Sitemap = [
       ...(pubs.data ?? []).map((p) => ({
@@ -55,10 +67,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         url: `${siteUrl}/bookstore/${p.slug}`,
         lastModified: p.updated_at,
       })),
+      ...(films.data ?? []).map((film) => ({
+        url: `${siteUrl}/visual-archive/${film.slug}`,
+        lastModified: film.updated_at,
+      })),
     ];
 
     return [...staticRoutes, ...dynamicEntries];
-  } catch {
+  } catch (error) {
+    console.error("Unable to generate dynamic sitemap entries.", error);
     return staticRoutes;
   }
 }

@@ -101,6 +101,7 @@ export default async function BookstoreEditionPage({
               priceCents={product.price_cents}
               currency={product.currency}
               hasAsset={Boolean(product.asset_storage_path)}
+              isVideo={product.product_type === "video"}
               isSignedIn={Boolean(authCtx.user)}
               hasEntitlement={hasEntitlement}
               paypalClientId={paypalConfig.isConfigured ? paypalConfig.clientId : ""}

@@ -2,8 +2,9 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Maximize2, X, ZoomIn, ZoomOut } from "lucide-react";
+import { Maximize2, Play, X, ZoomIn, ZoomOut } from "lucide-react";
 import { getPublicStorageUrl } from "@/lib/supabase/storage";
+import { formatPriceCents } from "@/lib/utils/currency";
 import type { VisualSeries, VisualWork } from "@/types/database";
 
 export interface EnrichedVisualWork extends VisualWork {
@@ -11,6 +12,8 @@ export interface EnrichedVisualWork extends VisualWork {
   series_slug: string | null;
   linked_publication_slug: string | null;
   linked_publication_title: string | null;
+  video_price_cents: number;
+  video_currency: string;
 }
 
 export function VisualArchiveGallery({
@@ -37,7 +40,7 @@ export function VisualArchiveGallery({
                 : "border-rule bg-ground text-ink-secondary hover:border-accent"
             }`}
           >
-            All Plates
+            All Works
           </Link>
           {series.map((s) => (
             <Link
@@ -65,11 +68,35 @@ export function VisualArchiveGallery({
             >
               <div>
                 <div className="mb-3 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.18em] text-ornament">
-                  <span>Plate {String(idx + 1).padStart(2, "0")}</span>
+                  <span>
+                    {work.media_type === "video" ? "Film" : "Plate"}{" "}
+                    {String(idx + 1).padStart(2, "0")}
+                  </span>
                   {work.year_label && <span>{work.year_label}</span>}
                 </div>
 
-                {url && (
+                {work.media_type === "video" ? (
+                  <Link
+                    href={`/visual-archive/${work.slug}`}
+                    className="group relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden border border-rule bg-surface"
+                  >
+                    {url ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={url}
+                        alt=""
+                        className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                      />
+                    ) : (
+                      <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-muted">
+                        Short Film
+                      </span>
+                    )}
+                    <span className="relative flex h-12 w-12 items-center justify-center rounded-full border border-rule bg-elevated/90 text-ink">
+                      <Play className="h-5 w-5" strokeWidth={1.5} />
+                    </span>
+                  </Link>
+                ) : url ? (
                   <button
                     type="button"
                     onClick={() => {
@@ -88,11 +115,18 @@ export function VisualArchiveGallery({
                       <Maximize2 className="h-3.5 w-3.5" strokeWidth={1.5} />
                     </span>
                   </button>
-                )}
+                ) : null}
 
                 <h2 className="mt-4 font-display text-2xl font-medium text-ink">
                   {work.title}
                 </h2>
+                {work.media_type === "video" && (
+                  <p className="mt-1 font-mono text-[11px] uppercase tracking-wider text-ornament">
+                    {work.video_price_cents > 0
+                      ? formatPriceCents(work.video_price_cents, work.video_currency)
+                      : "Free to watch"}
+                  </p>
+                )}
                 {(work.medium || work.dimensions) && (
                   <p className="mt-1 font-mono text-[11px] text-ink-muted">
                     {[work.medium, work.dimensions].filter(Boolean).join(" · ")}
@@ -114,6 +148,14 @@ export function VisualArchiveGallery({
                     Related Text: {work.linked_publication_title ?? "Open Folio"}
                   </Link>
                 </div>
+              )}
+              {work.media_type === "video" && (
+                <Link
+                  href={`/visual-archive/${work.slug}`}
+                  className="mt-4 inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-wider text-accent hover:underline"
+                >
+                  Watch Film <Play className="h-3.5 w-3.5" />
+                </Link>
               )}
             </article>
           );

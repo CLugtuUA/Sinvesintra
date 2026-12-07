@@ -36,6 +36,7 @@ An independent intellectual publishing platform for philosophy, psychology, meta
    10. `supabase/migrations/0010_payment_hardening.sql`
    11. `supabase/migrations/0011_donations.sql`
    12. `supabase/migrations/0012_paymongo_gcash.sql`
+   13. `supabase/migrations/0013_visual_archive_films.sql`
 4. Keep **Confirm email** enabled in Supabase Authentication, then sign in at `/auth/sign-in` with the bootstrap administrator account to access `/admin`.
 5. Run locally:
    ```bash
@@ -59,6 +60,9 @@ Paid bookstore checkout requires a signed-in reader account. Donations accept gu
 
 ## Custom 3D Models
 Visit `/admin/3d-scenes` to upload a `.glb` or `.gltf` asset to the `3d-models` bucket and toggle it active on `/experience`, or leave the built-in procedural Polyhedral Armillary active.
+
+## Visual Archive Films
+Use `/admin/visual-archive` to catalog images and short films. Films accept MP4 and WebM and upload resumably in chunks to the private `visual-videos` bucket; configure Supabase Storage's per-file limit and project capacity for the film sizes you plan to host. Published films can be free or paid. Paid films use the existing reader sign-in, PayPal, and PHP-only GCash checkout, and playback is restricted to the purchaser's account. Apply `0013_visual_archive_films.sql` after the payment migrations.
 
 ## Administrator Access
 Use `/admin/access` to set or change the current administrator's password and approve additional administrator email addresses. Approved addresses are granted the administrator role when their account is created or when they next sign in. The dashboard does not send invitations; the email owner must authenticate through the configured Supabase provider.

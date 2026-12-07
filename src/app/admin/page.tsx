@@ -55,7 +55,7 @@ export default async function AdminOverviewPage() {
           Editorial &amp; Catalog Control
         </h1>
         <p className="mt-2 font-serif text-sm text-ink-secondary">
-          Manage all database-driven taxonomies, publications, visual plates, 3D scenes,
+          Manage all database-driven taxonomies, publications, visual works and films, 3D scenes,
           and PayPal bookstore editions.
         </p>
       </header>

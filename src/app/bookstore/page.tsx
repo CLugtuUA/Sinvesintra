@@ -20,6 +20,7 @@ const getCachedBookstoreProducts = unstable_cache(
         .from("bookstore_products")
         .select("*")
         .eq("status", "published")
+        .neq("product_type", "video")
         .order("created_at", { ascending: false });
       return (data as BookstoreProduct[] | null) ?? [];
     } catch {
