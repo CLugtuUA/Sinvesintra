@@ -3,6 +3,9 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { EmptyArchiveNotice } from "@/components/layout/EmptyArchiveNotice";
 import { OrnamentRule } from "@/components/layout/OrnamentRule";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+
+export const dynamic = "force-dynamic";
 
 const PLATFORM_DIVISIONS = [
   {
@@ -49,7 +52,41 @@ const PLATFORM_DIVISIONS = [
   },
 ];
 
-export default function HomePage() {
+async function getRegistryCounts() {
+  try {
+    const supabase = await createSupabaseServerClient();
+    if (!supabase) return { publications: 0, collections: 0, visualWorks: 0 };
+
+    const [pubs, cols, visuals] = await Promise.all([
+      supabase
+        .from("publications")
+        .select("*", { count: "exact", head: true })
+        .eq("status", "published"),
+      supabase
+        .from("collections")
+        .select("*", { count: "exact", head: true })
+        .eq("status", "published"),
+      supabase
+        .from("visual_works")
+        .select("*", { count: "exact", head: true })
+        .eq("status", "published"),
+    ]);
+
+    return {
+      publications: pubs.error ? 0 : (pubs.count ?? 0),
+      collections: cols.error ? 0 : (cols.count ?? 0),
+      visualWorks: visuals.error ? 0 : (visuals.count ?? 0),
+    };
+  } catch {
+    return { publications: 0, collections: 0, visualWorks: 0 };
+  }
+}
+
+export default async function HomePage() {
+  const counts = await getRegistryCounts();
+  const isEmpty =
+    counts.publications === 0 && counts.collections === 0 && counts.visualWorks === 0;
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-8 sm:py-16">
       {/* Opening Folio Header */}
@@ -92,38 +129,42 @@ export default function HomePage() {
             <dl className="mt-5 space-y-4 border-t border-rule-subtle pt-4 font-mono text-xs">
               <div className="flex items-baseline justify-between border-b border-rule-subtle pb-3">
                 <dt className="text-ink-muted">Published Works</dt>
-                <dd className="text-ink">0</dd>
+                <dd className="text-ink">{counts.publications}</dd>
               </div>
               <div className="flex items-baseline justify-between border-b border-rule-subtle pb-3">
                 <dt className="text-ink-muted">Collections</dt>
-                <dd className="text-ink">0</dd>
+                <dd className="text-ink">{counts.collections}</dd>
               </div>
               <div className="flex items-baseline justify-between border-b border-rule-subtle pb-3">
                 <dt className="text-ink-muted">Visual Plates</dt>
-                <dd className="text-ink">0</dd>
+                <dd className="text-ink">{counts.visualWorks}</dd>
               </div>
               <div className="flex items-baseline justify-between">
                 <dt className="text-ink-muted">Catalog State</dt>
-                <dd className="text-accent">Awaiting Authoring</dd>
+                <dd className="text-accent">
+                  {isEmpty ? "Awaiting Authoring" : "Active Catalog"}
+                </dd>
               </div>
             </dl>
           </div>
 
           <p className="mt-6 font-serif text-xs leading-relaxed text-ink-muted">
-            Per foundational specification, the catalog begins empty with zero synthetic
-            entries.
+            All catalog totals reflect live database records governed through the
+            administrative pressroom.
           </p>
         </aside>
       </section>
 
       {/* Empty Archive State Notice */}
-      <section className="py-14">
-        <EmptyArchiveNotice
-          code="Catalog Status · Empty"
-          title="The publication archive awaits its inaugural entry."
-          description="No essays, monographs, categories, or collections have been published yet. Use the Administrative Dashboard to define publication types, categories, collections, and editions."
-        />
-      </section>
+      {isEmpty && (
+        <section className="py-14">
+          <EmptyArchiveNotice
+            code="Catalog Status · Empty"
+            title="The publication archive awaits its inaugural entry."
+            description="No essays, monographs, categories, or collections have been published yet. Use the Administrative Dashboard to define publication types, categories, collections, and editions."
+          />
+        </section>
+      )}
 
       <OrnamentRule className="my-4" />
 
@@ -181,4 +222,3 @@ export default function HomePage() {
     </div>
   );
 }
-
