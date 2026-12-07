@@ -78,11 +78,11 @@ export default async function HomePage() {
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-8 sm:py-16">
       {/* Works for sale lead the page */}
       <section id="editions" className="scroll-mt-24 pb-10 sm:pb-14" aria-labelledby="editions-heading">
-        <div className="mx-auto mb-7 max-w-3xl text-center">
+        <div className="mb-7 max-w-3xl">
           <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-ornament">
             {copy.home_editions_kicker}
           </p>
-          <h2 id="editions-heading" className="mt-2 font-display text-3xl font-medium text-ink sm:text-4xl">
+          <h2 id="editions-heading" className="mt-2 font-display text-3xl font-medium uppercase tracking-[0.06em] text-ink sm:text-4xl">
             {copy.home_editions_heading}
           </h2>
           <p className="mt-3 font-serif text-sm leading-relaxed text-ink-secondary">
@@ -133,7 +133,7 @@ export default async function HomePage() {
             })}
           </div>
         ) : (
-          <div className="mx-auto max-w-3xl border border-rule bg-surface px-6 py-8 text-center">
+          <div className="mx-auto max-w-3xl border border-rule bg-surface px-6 py-8 text-left">
             <p className="font-display text-xl text-ink">{copy.home_editions_empty_heading}</p>
             <p className="mt-2 font-serif text-sm leading-relaxed text-ink-secondary">
               {copy.home_editions_empty_summary}
@@ -145,22 +145,22 @@ export default async function HomePage() {
         )}
       </section>
 
-      {/* Centered editorial introduction */}
-      <section className="homepage-opening relative overflow-hidden border-b border-rule px-4 pb-14 pt-8 text-center sm:px-10 sm:pb-16 sm:pt-12">
-        <div className="pointer-events-none absolute left-1/2 top-0 h-48 w-48 -translate-x-1/2 rounded-full border border-rule-subtle opacity-30" aria-hidden="true" />
-        <div className="pointer-events-none absolute left-1/2 top-6 h-36 w-36 -translate-x-1/2 rounded-full border border-rule-subtle opacity-30" aria-hidden="true" />
-        <div className="relative mx-auto max-w-4xl">
+      {/* Left-aligned editorial introduction */}
+      <section className="homepage-opening relative overflow-hidden border-b border-rule px-4 pb-14 pt-8 text-left sm:px-10 sm:pb-16 sm:pt-12">
+        <div className="pointer-events-none absolute right-[9%] top-0 hidden h-48 w-48 rounded-full border border-rule-subtle opacity-30 sm:block" aria-hidden="true" />
+        <div className="pointer-events-none absolute right-[13%] top-6 hidden h-36 w-36 rounded-full border border-rule-subtle opacity-30 sm:block" aria-hidden="true" />
+        <div className="relative max-w-4xl">
           <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-ornament">
             {copy.prospectus_kicker}
           </p>
-          <h1 className="mx-auto mt-5 max-w-4xl font-display text-4xl font-medium leading-[1.08] tracking-tight text-ink sm:text-6xl">
+          <h1 className="mt-5 max-w-4xl font-display text-4xl font-medium leading-[1.08] tracking-tight text-ink sm:text-6xl">
             {copy.prospectus_heading}
           </h1>
-          <OrnamentRule className="mx-auto my-6 max-w-xs" />
-          <p className="mx-auto max-w-3xl font-serif text-lg leading-relaxed text-ink-secondary sm:text-xl">
+          <OrnamentRule className="my-6 max-w-xs" />
+          <p className="max-w-3xl font-serif text-lg leading-relaxed text-ink-secondary sm:text-xl">
             {copy.prospectus_summary}
           </p>
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <div className="mt-8 flex flex-wrap items-center justify-start gap-3">
             <Link
               href="/archive"
               className="inline-flex items-center gap-2 border border-accent bg-accent px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.18em] text-accent-contrast transition-opacity hover:opacity-90"
@@ -179,13 +179,13 @@ export default async function HomePage() {
       </section>
 
       <section className="pt-10 sm:pt-14" aria-labelledby="divisions-heading">
-        <div className="mx-auto mb-7 max-w-3xl text-center">
+        <div className="mb-7 ml-auto max-w-3xl text-left sm:text-right">
           <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-ornament">
             {copy.divisions_kicker}
           </p>
           <h2
             id="divisions-heading"
-            className="mt-1 font-display text-3xl font-medium text-ink"
+            className="mt-1 font-display text-3xl font-medium uppercase tracking-[0.08em] text-ink"
           >
             {copy.divisions_heading}
           </h2>
@@ -201,8 +201,17 @@ export default async function HomePage() {
           { label: copy.home_stat_publications, value: counts.publications },
           { label: copy.home_stat_collections, value: counts.collections },
           { label: copy.home_stat_visuals, value: counts.visualWorks },
-        ].map((item) => (
-          <div key={item.label} className="border-r border-rule py-4 last:border-r-0">
+        ].map((item, index) => (
+          <div
+            key={item.label}
+            className={`border-r border-rule py-4 last:border-r-0 ${
+              index === 0
+                ? "text-center sm:pl-4 sm:text-left"
+                : index === 2
+                  ? "text-center sm:pr-4 sm:text-right"
+                  : "text-center"
+            }`}
+          >
             <p className="font-display text-2xl text-ink">{item.value}</p>
             <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.16em] text-ink-muted sm:text-[10px]">
               {item.label}
@@ -222,11 +231,11 @@ export default async function HomePage() {
 
       {/* Database-Driven Categories Index (when categories exist) */}
       {categories.length > 0 && (
-        <section className="border-b border-rule py-8 text-center" aria-label="Disciplines and categories">
+        <section className="border-b border-rule py-8" aria-label="Disciplines and categories">
           <p className="mb-4 font-mono text-[10px] uppercase tracking-[0.2em] text-ornament">
             {copy.home_categories_kicker}
           </p>
-          <div className="flex flex-wrap justify-center gap-2">
+          <div className="flex flex-wrap justify-start gap-2">
             {categories.map((cat) => (
               <Link
                 key={cat.id}
@@ -243,7 +252,7 @@ export default async function HomePage() {
       {/* Empty Archive State Notice or Recent Publications */}
       {recentPublications.length > 0 && (
         <section className="py-12 sm:py-16" aria-labelledby="recent-works-heading">
-          <div className="mb-7 text-center">
+          <div className="mb-7 max-w-3xl">
             <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-ornament">
               {copy.home_recent_kicker}
             </p>
@@ -256,7 +265,7 @@ export default async function HomePage() {
           </div>
           <div className="border-t border-rule">
             {recentPublications.map((pub, idx) => (
-              <PublicationEntryRow key={pub.id} publication={pub} index={idx} centered />
+              <PublicationEntryRow key={pub.id} publication={pub} index={idx} />
             ))}
           </div>
         </section>
@@ -265,31 +274,37 @@ export default async function HomePage() {
       {siteConfig.sections.showSupportSection && (
         <section
           id="support"
-          className="scroll-mt-24 border-t border-rule py-12 text-center sm:py-16"
+          className="scroll-mt-24 border-t border-rule py-12 sm:py-16"
           aria-labelledby="support-heading"
         >
-          {copy.home_support_kicker && (
-            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-ornament">
-              {copy.home_support_kicker}
-            </p>
-          )}
-          <h2
-            id="support-heading"
-            className="mt-2 font-display text-3xl font-medium text-ink sm:text-4xl"
-          >
-            {copy.home_support_heading}
-          </h2>
-          {copy.home_support_summary && (
-            <p className="mx-auto mt-3 max-w-2xl font-serif text-sm leading-relaxed text-ink-secondary">
-              {copy.home_support_summary}
-            </p>
-          )}
-          <div className="mt-7">
-            <DonationWidget
-              paypalClientId={paypalConfig.isConfigured ? paypalConfig.clientId : ""}
-              paymongoConfigured={paymongoConfig.isCheckoutConfigured}
-              copy={copy}
-            />
+          <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
+            <div className="text-left lg:col-span-6 lg:pt-4 lg:text-right">
+              {copy.home_support_kicker && (
+                <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-ornament">
+                  {copy.home_support_kicker}
+                </p>
+              )}
+              <h2
+                id="support-heading"
+                className="mt-2 font-display text-3xl font-medium text-ink sm:text-4xl"
+              >
+                {copy.home_support_heading}
+              </h2>
+              {copy.home_support_summary && (
+                <p className="mt-3 max-w-2xl font-serif text-sm leading-relaxed text-ink-secondary lg:ml-auto">
+                  {copy.home_support_summary}
+                </p>
+              )}
+            </div>
+            <div className="lg:col-span-6">
+              <div className="mt-7 lg:mt-0">
+                <DonationWidget
+                  paypalClientId={paypalConfig.isConfigured ? paypalConfig.clientId : ""}
+                  paymongoConfigured={paymongoConfig.isCheckoutConfigured}
+                  copy={copy}
+                />
+              </div>
+            </div>
           </div>
         </section>
       )}

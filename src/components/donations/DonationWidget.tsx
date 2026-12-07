@@ -60,7 +60,7 @@ export function DonationWidget({
   }
 
   return (
-    <div className="mx-auto max-w-xl space-y-5 border border-rule bg-surface p-5 text-left sm:p-7">
+    <div className="mx-auto max-w-xl space-y-5 border border-rule bg-surface p-5 text-left sm:p-7 lg:ml-auto lg:mr-0">
       <div>
         <div className="mb-4">
           <label

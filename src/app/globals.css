@@ -3,19 +3,19 @@
 :root {
   color-scheme: dark;
   --color-bg-primary: #08091C;
-  --color-bg-surface: #11143A;
-  --color-bg-elevated: #20265B;
-  --color-text-primary: #F4F3FF;
-  --color-text-secondary: #D3D4FF;
-  --color-text-muted: #A2A5E8;
+  --color-bg-surface: #0000D6;
+  --color-bg-elevated: #0000FF;
+  --color-text-primary: #FFFFFF;
+  --color-text-secondary: #E2E8FF;
+  --color-text-muted: #C5D2FF;
   --color-accent: var(--theme-highlight);
   --color-accent-contrast: #FFFFFF;
-  --color-border: #7B3B76;
-  --color-border-subtle: #3A2D67;
-  --color-ornament: #AFC0FF;
-  --theme-accent-primary: #AFC0FF;
+  --color-border: #82A4FF;
+  --color-border-subtle: #3F63D2;
+  --color-ornament: #AFCFFF;
+  --theme-accent-primary: #AFCFFF;
   --theme-accent-secondary: #F52E50;
-  --theme-accent-tertiary: #8952FF;
+  --theme-accent-tertiary: #458AFF;
   --theme-highlight: #0000FF;
   --theme-shadow-color: #03051B;
   --theme-shadow-soft:
@@ -475,6 +475,7 @@ body > main {
   letter-spacing: 0.12em;
 }
 .division-atlas-label {
+  color: var(--color-ornament);
   font-family: var(--font-newsreader), Georgia, serif;
   font-size: 1.15rem;
 }
@@ -641,6 +642,33 @@ body > main {
     var(--color-bg-surface) var(--theme-feedback-panel-opacity, 86%),
     transparent
   );
+}
+
+:root[data-theme="visceral"] .division-atlas-index,
+:root[data-theme="visceral"] .reader-feedback-form {
+  color-scheme: light;
+  --color-bg-primary: #F1F4FF;
+  --color-bg-surface: #E3E9FF;
+  --color-bg-elevated: #CDD8FF;
+  --color-text-primary: #11152F;
+  --color-text-secondary: #27325A;
+  --color-text-muted: #46527A;
+  --color-accent: #0000B8;
+  --color-border: #6672A6;
+  --color-border-subtle: #AAB4D6;
+  --color-ornament: #0000B8;
+  --theme-accent-primary: #0000B8;
+  color: var(--color-text-primary);
+}
+
+:root[data-theme="visceral"] .division-atlas-index {
+  background-color: var(--color-bg-primary);
+}
+
+:root[data-theme="visceral"] .reader-feedback-form {
+  border-right: 1px solid var(--color-border);
+  border-left: 1px solid var(--color-border);
+  box-shadow: 0 14px 36px rgb(3 5 27 / 28%);
 }
 
 @media (max-width: 767px) {

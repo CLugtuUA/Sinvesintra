@@ -80,7 +80,7 @@ export function ReaderFeedbackSection({
 
   return (
     <section className="border-y border-rule py-12 sm:py-16" aria-labelledby="reader-feedback-heading">
-      <div className="mx-auto mb-8 max-w-3xl text-center">
+      <div className="mb-8 max-w-3xl text-left sm:ml-auto sm:text-right">
         <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-ornament">
           {copy.kicker}
         </p>
@@ -208,7 +208,7 @@ export function ReaderFeedbackSection({
           >
             {isSubmitting ? "Submitting…" : "Submit for Review"}
           </button>
-          <p className="text-center font-serif text-xs leading-relaxed text-ink-muted">
+          <p className="font-serif text-xs leading-relaxed text-ink-muted">
             Your note will appear here only after admin approval. Do not include private
             information.
           </p>
