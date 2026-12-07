@@ -117,6 +117,13 @@ export interface CachedSiteConfig {
   copy: SiteCopyConfig;
 }
 
+export interface ReaderFeedbackEntry {
+  id: string;
+  display_name: string;
+  message: string;
+  created_at: string;
+}
+
 export function mergeSiteCopy(raw: Record<string, unknown> | null | undefined): SiteCopyConfig {
   const merged = { ...DEFAULT_SITE_COPY };
   if (!raw || typeof raw !== "object") return merged;
@@ -229,4 +236,27 @@ export const getCachedHomepageCounts = unstable_cache(
   },
   ["sinvesintra-homepage-counts"],
   { revalidate: 60, tags: ["catalog"] }
+);
+
+export const getCachedApprovedFeedback = unstable_cache(
+  async (): Promise<ReaderFeedbackEntry[]> => {
+    try {
+      const supabase = createSupabasePublicClient();
+      if (!supabase) return [];
+
+      const { data, error } = await supabase
+        .from("reader_feedback")
+        .select("id, display_name, message, created_at")
+        .eq("status", "approved")
+        .order("created_at", { ascending: false })
+        .limit(6);
+
+      if (error) return [];
+      return (data as ReaderFeedbackEntry[] | null) ?? [];
+    } catch {
+      return [];
+    }
+  },
+  ["sinvesintra-approved-reader-feedback"],
+  { revalidate: 300, tags: ["reader-feedback"] }
 );

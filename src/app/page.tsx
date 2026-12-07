@@ -3,10 +3,12 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { EmptyArchiveNotice } from "@/components/layout/EmptyArchiveNotice";
 import { OrnamentRule } from "@/components/layout/OrnamentRule";
+import { ReaderFeedbackSection } from "@/components/feedback/ReaderFeedbackSection";
 import { PublicationEntryRow } from "@/components/publications/PublicationEntryRow";
 import { getPublishedPublications } from "@/lib/editorial/queries";
 import {
   getCachedCategories,
+  getCachedApprovedFeedback,
   getCachedHomepageCounts,
   getCachedSiteConfig,
 } from "@/lib/editorial/site-config";
@@ -14,11 +16,12 @@ import {
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const [siteConfig, counts, categories, recentPublications] = await Promise.all([
+  const [siteConfig, counts, categories, recentPublications, approvedFeedback] = await Promise.all([
     getCachedSiteConfig(),
     getCachedHomepageCounts(),
     getCachedCategories(),
     getPublishedPublications({ limit: 5 }),
+    getCachedApprovedFeedback(),
   ]);
 
   const { copy } = siteConfig;
@@ -186,6 +189,8 @@ export default async function HomePage() {
           </div>
         </section>
       ) : null}
+
+      <ReaderFeedbackSection entries={approvedFeedback} />
 
       <OrnamentRule className="my-4" />
 

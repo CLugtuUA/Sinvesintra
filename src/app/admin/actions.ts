@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath, revalidateTag } from "next/cache";
+import { z } from "zod";
 import { estimateReadingTimeMinutes } from "@/lib/editorial/markdown";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { bookstoreProductSchema } from "@/lib/validators/bookstore";
@@ -46,6 +47,50 @@ async function requireAdminClient() {
   }
 
   return { error: null, supabase, userId: user.id };
+}
+
+export async function moderateReaderFeedbackAction(
+  payload: unknown
+): Promise<ActionResult<{ id: string }>> {
+  const auth = await requireAdminClient();
+  if (auth.error || !auth.supabase || !auth.userId) {
+    return { ok: false, error: auth.error ?? "Unauthorized" };
+  }
+
+  const parsed = z
+    .object({
+      id: z.string().uuid(),
+      status: z.enum(["approved", "rejected"]),
+    })
+    .safeParse(payload);
+
+  if (!parsed.success) {
+    return { ok: false, error: "Invalid feedback moderation request." };
+  }
+
+  const { data, error } = await auth.supabase
+    .from("reader_feedback")
+    .update({
+      status: parsed.data.status,
+      moderated_at: new Date().toISOString(),
+      moderated_by: auth.userId,
+    })
+    .eq("id", parsed.data.id)
+    .select("id")
+    .maybeSingle();
+
+  if (error || !data) {
+    return { ok: false, error: error?.message ?? "Feedback entry was not found." };
+  }
+
+  revalidateTag("reader-feedback", "max");
+  revalidatePath("/");
+  revalidatePath("/admin/feedback");
+  return {
+    ok: true,
+    data: { id: data.id },
+    message: parsed.data.status === "approved" ? "Feedback approved." : "Feedback rejected.",
+  };
 }
 
 // ---------------------------------------------------------------------------

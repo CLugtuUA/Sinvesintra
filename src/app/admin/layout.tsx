@@ -55,6 +55,7 @@ export default async function AdminLayout({
             <li>supabase/migrations/0005_table_grants_and_backfill.sql</li>
             <li>supabase/migrations/0006_admin_access_controls.sql</li>
             <li>supabase/migrations/0007_promote_sivougastrell_admin.sql</li>
+            <li>supabase/migrations/0008_reader_feedback.sql</li>
           </ol>
         </div>
       </div>

@@ -30,6 +30,7 @@ An independent intellectual publishing platform for philosophy, psychology, meta
    5. `supabase/migrations/0005_table_grants_and_backfill.sql`
    6. `supabase/migrations/0006_admin_access_controls.sql`
    7. `supabase/migrations/0007_promote_sivougastrell_admin.sql`
+   8. `supabase/migrations/0008_reader_feedback.sql`
 4. Keep **Confirm email** enabled in Supabase Authentication, then sign in at `/auth/sign-in` with the bootstrap administrator account to access `/admin`.
 5. Run locally:
    ```bash
@@ -44,6 +45,8 @@ Visit `/admin/3d-scenes` to upload a `.glb` or `.gltf` asset to the `3d-models` 
 
 ## Administrator Access
 Use `/admin/access` to set or change the current administrator's password and approve additional administrator email addresses. Approved addresses are granted the administrator role when their account is created or when they next sign in. The dashboard does not send invitations; the email owner must authenticate through the configured Supabase provider.
+
+Readers and visitors can submit feedback from the homepage. Submissions remain private until approved in `/admin/feedback`; approved notes are shown on the homepage. Apply `0008_reader_feedback.sql` to enable submissions and moderation.
 
 For forgotten passwords, use **Forgot password?** on `/auth/sign-in`, then follow the email link to set a new password. Add `https://<your-domain>/auth/callback` to the Supabase Authentication redirect URL allowlist (and `http://localhost:3000/auth/callback` for local development).
 

@@ -14,6 +14,7 @@ const ADMIN_MODULES = [
   { href: "/admin/3d-scenes", label: "3D Exhibition" },
   { href: "/admin/bookstore", label: "Bookstore" },
   { href: "/admin/newsletter", label: "Newsletter" },
+  { href: "/admin/feedback", label: "Reader Feedback" },
   { href: "/admin/appearance", label: "Site Texts & Theme" },
   { href: "/admin/analytics", label: "Analytics" },
 ];
