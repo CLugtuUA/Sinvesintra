@@ -14,6 +14,8 @@ export default async function AdminBookstorePage() {
     id: string;
     customer_email: string;
     paypal_order_id: string | null;
+    paymongo_payment_id: string | null;
+    paymongo_checkout_session_id: string | null;
     amount_total_cents: number;
     currency: string;
     status: string;
@@ -31,7 +33,7 @@ export default async function AdminBookstorePage() {
       supabase
         .from("orders")
         .select(
-          "id, customer_email, paypal_order_id, amount_total_cents, currency, status, created_at"
+          "id, customer_email, paypal_order_id, paymongo_payment_id, paymongo_checkout_session_id, amount_total_cents, currency, status, created_at"
         )
         .order("created_at", { ascending: false })
         .limit(50),
@@ -49,8 +51,8 @@ export default async function AdminBookstorePage() {
     <div className="space-y-8">
       <AdminSectionHeader
         code="Commerce · Digital Bookstore"
-        title="Editions, Pricing &amp; PayPal Ledger"
-        description="Manage digital editions, pricing, private downloadable files in digital-editions storage, and inspect PayPal order settlements."
+        title="Editions, Pricing &amp; Payment Ledger"
+        description="Manage digital editions, pricing, private downloadable files in digital-editions storage, and inspect payment settlements."
       />
       <BookstoreManager
         initialProducts={products}

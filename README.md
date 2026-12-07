@@ -7,7 +7,7 @@ An independent intellectual publishing platform for philosophy, psychology, meta
 - **Styling**: Tailwind CSS v4 with live runtime CSS custom property tokens
 - **3D Apparatus**: Three.js + React Three Fiber + Drei (built-in procedural Polyhedral Armillary + `.glb`/`.gltf` mounting)
 - **Backend / Auth / Storage**: Supabase (PostgreSQL, SSR Auth, Row-Level Security, Storage)
-- **Payments**: PayPal Orders API v2 (`@paypal/paypal-server-sdk` + `@paypal/react-paypal-js`) with webhook verification and private signed downloads
+- **Payments**: PayPal Orders API v2 and PayMongo Hosted Checkout for GCash, with verified webhooks and private signed downloads
 - **Deployment**: Vercel
 
 ## Local Development
@@ -22,6 +22,7 @@ An independent intellectual publishing platform for philosophy, psychology, meta
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
    - `SUPABASE_SERVICE_ROLE_KEY`
    - `NEXT_PUBLIC_PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, `PAYPAL_WEBHOOK_ID`, `PAYPAL_ENVIRONMENT`
+   - `PAYMONGO_SECRET_KEY`, `PAYMONGO_WEBHOOK_SECRET` for GCash
 3. Apply SQL migrations in your Supabase SQL Editor in order:
    1. `supabase/migrations/0001_initial_schema.sql`
    2. `supabase/migrations/0002_rls_policies.sql`
@@ -34,6 +35,7 @@ An independent intellectual publishing platform for philosophy, psychology, meta
    9. `supabase/migrations/0009_six_editorial_themes.sql`
    10. `supabase/migrations/0010_payment_hardening.sql`
    11. `supabase/migrations/0011_donations.sql`
+   12. `supabase/migrations/0012_paymongo_gcash.sql`
 4. Keep **Confirm email** enabled in Supabase Authentication, then sign in at `/auth/sign-in` with the bootstrap administrator account to access `/admin`.
 5. Run locally:
    ```bash
@@ -48,7 +50,12 @@ Point your PayPal Developer App Webhook to `https://<your-domain>/api/webhooks/p
 
 Set the webhook ID as `PAYPAL_WEBHOOK_ID`. The site accepts one-time donations only. Keep the sale and subscription events configured if there are monthly agreements created before this change; their payments and status changes will continue to be recorded.
 
-Paid bookstore checkout requires a signed-in reader account. Donations accept guest checkout and custom one-time amounts from $1 to $1,000 USD. Donations are voluntary support and are not represented as tax-deductible. Previously created monthly agreements remain active until cancelled by the donor in PayPal. Apply migrations `0010_payment_hardening.sql` and `0011_donations.sql` before enabling these payment flows. Keep `PAYPAL_CLIENT_SECRET` and `SUPABASE_SERVICE_ROLE_KEY` server-only.
+## GCash Setup
+Add a PayMongo webhook pointing to `https://<your-domain>/api/webhooks/paymongo` and subscribe to `checkout_session.payment.paid`. Set its signing secret as `PAYMONGO_WEBHOOK_SECRET` and your PayMongo secret API key as `PAYMONGO_SECRET_KEY`. Use test keys and a test webhook secret while validating the integration.
+
+GCash checkout is offered for PHP-priced editions and PHP donations (PHP 1–100,000 per payment). PayPal remains available for bookstore products priced in other supported currencies and donations in other supported currencies. Payment completion is recorded only after the signed PayMongo webhook is verified. Keep both PayMongo variables server-only.
+
+Paid bookstore checkout requires a signed-in reader account. Donations accept guest checkout and custom one-time amounts from $1 to $1,000 USD through PayPal, or PHP 1 to PHP 1,000 through GCash. Donations are voluntary support and are not represented as tax-deductible. Previously created monthly agreements remain active until cancelled by the donor in PayPal. Apply migrations `0010_payment_hardening.sql`, `0011_donations.sql`, and `0012_paymongo_gcash.sql` before enabling these payment flows. Keep `PAYPAL_CLIENT_SECRET`, `PAYMONGO_SECRET_KEY`, `PAYMONGO_WEBHOOK_SECRET`, and `SUPABASE_SERVICE_ROLE_KEY` server-only.
 
 ## Custom 3D Models
 Visit `/admin/3d-scenes` to upload a `.glb` or `.gltf` asset to the `3d-models` bucket and toggle it active on `/experience`, or leave the built-in procedural Polyhedral Armillary active.

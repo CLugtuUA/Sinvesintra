@@ -20,6 +20,8 @@ interface AdminOrderRow {
   id: string;
   customer_email: string;
   paypal_order_id: string | null;
+  paymongo_payment_id: string | null;
+  paymongo_checkout_session_id: string | null;
   amount_total_cents: number;
   currency: string;
   status: string;
@@ -513,7 +515,7 @@ export function BookstoreManager({
                 <tr>
                   <th className="px-4 py-3">Date</th>
                   <th className="px-4 py-3">Reader Email</th>
-                  <th className="px-4 py-3">PayPal Order ID</th>
+                  <th className="px-4 py-3">Payment Reference</th>
                   <th className="px-4 py-3">Amount</th>
                   <th className="px-4 py-3">Status</th>
                 </tr>
@@ -526,7 +528,10 @@ export function BookstoreManager({
                     </td>
                     <td className="px-4 py-3 text-ink">{ord.customer_email}</td>
                     <td className="px-4 py-3 text-ink-muted">
-                      {ord.paypal_order_id ?? "—"}
+                      {ord.paymongo_payment_id ??
+                        ord.paypal_order_id ??
+                        ord.paymongo_checkout_session_id ??
+                        "—"}
                     </td>
                     <td className="px-4 py-3 text-ink">
                       {formatPriceCents(ord.amount_total_cents, ord.currency)}

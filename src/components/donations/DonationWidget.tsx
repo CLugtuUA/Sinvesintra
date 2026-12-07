@@ -23,22 +23,30 @@ type DonationCopy = Pick<
 
 interface DonationWidgetProps {
   paypalClientId: string;
+  paymongoConfigured: boolean;
   copy: DonationCopy;
 }
 
 export function DonationWidget({
   paypalClientId,
+  paymongoConfigured,
   copy,
 }: DonationWidgetProps) {
   const [amount, setAmount] = useState("");
   const [requestId, setRequestId] = useState("");
+  const [currency, setCurrency] = useState("USD");
   const [message, setMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [gcashLoading, setGcashLoading] = useState(false);
   const amountCents = paypalDecimalToCents(amount);
+  const validCurrency = /^[A-Z]{3}$/.test(currency);
   const validAmount =
-    amountCents !== null && amountCents >= 100 && amountCents <= 100000;
+    validCurrency &&
+    amountCents !== null &&
+    amountCents >= 100 &&
+    amountCents <= 100000;
 
-  if (!paypalClientId) {
+  if (!paypalClientId && !paymongoConfigured) {
     return (
       <div className="border border-rule bg-surface p-5 text-left">
         <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-accent">
@@ -54,9 +62,41 @@ export function DonationWidget({
   return (
     <div className="mx-auto max-w-xl space-y-5 border border-rule bg-surface p-5 text-left sm:p-7">
       <div>
+        <div className="mb-4">
+          <label
+            htmlFor="donation-currency"
+            className="mb-2 block font-mono text-[10px] uppercase tracking-[0.16em] text-ink-muted"
+          >
+            Currency
+          </label>
+          <input
+            id="donation-currency"
+            type="text"
+            value={currency}
+            onChange={(event) => {
+              setCurrency(event.target.value.toUpperCase().slice(0, 3));
+              setMessage(null);
+              setErrorMessage(null);
+              setRequestId("");
+            }}
+            maxLength={3}
+            autoComplete="off"
+            spellCheck={false}
+            aria-describedby="donation-currency-help"
+            className="w-full border border-rule bg-ground px-3 py-2 font-mono text-sm text-ink outline-none focus:border-accent"
+          />
+          <span
+            id="donation-currency-help"
+            className="mt-1 block font-serif text-xs text-ink-muted"
+          >
+            Use a three-letter PayPal currency code, or PHP to donate with GCash.
+          </span>
+        </div>
         <label className="block">
           <span className="mb-2 block font-mono text-[10px] uppercase tracking-[0.16em] text-ink-muted">
-            {copy.donation_amount_label}
+            {currency === "USD"
+              ? copy.donation_amount_label
+              : copy.donation_amount_label.replace(/\bUSD\b/g, currency)}
           </span>
           <input
             type="number"
@@ -67,6 +107,7 @@ export function DonationWidget({
             value={amount}
             onChange={(event) => {
               setAmount(event.target.value);
+              setRequestId("");
               setMessage(null);
               setErrorMessage(null);
             }}
@@ -78,7 +119,9 @@ export function DonationWidget({
             id="donation-amount-help"
             className="mt-1 block font-serif text-xs text-ink-muted"
           >
-            {copy.donation_amount_help}
+            {currency === "USD"
+              ? copy.donation_amount_help
+              : `Enter an amount from ${formatPriceCents(100, currency)} to ${formatPriceCents(100000, currency)}.`}
           </span>
         </label>
       </div>
@@ -87,73 +130,123 @@ export function DonationWidget({
         <div className="space-y-3">
           <p className="font-mono text-xs uppercase tracking-[0.12em] text-ornament">
             {copy.donation_amount_caption}:{" "}
-            {formatPriceCents(amountCents, "USD")}
+            {formatPriceCents(amountCents, currency)}
           </p>
-          <PayPalScriptProvider
-            options={{
-              clientId: paypalClientId,
-              currency: "USD",
-              intent: "capture",
-            }}
-          >
-            <PayPalButtons
-              forceReRender={[amountCents, requestId]}
-              style={{ layout: "vertical", shape: "rect", label: "pay" }}
-              createOrder={async () => {
-                setErrorMessage(null);
-                const currentRequestId = requestId || crypto.randomUUID();
-                setRequestId(currentRequestId);
-                const response = await fetch("/api/paypal/donations/orders", {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({
-                    amountCents,
-                    requestId: currentRequestId,
-                  }),
-                });
-                const data = (await response.json()) as {
-                  paypalOrderId?: string;
-                  error?: string;
-                };
-                if (!response.ok || !data.paypalOrderId) {
-                  throw new Error(data.error ?? copy.donation_checkout_error);
-                }
-                return data.paypalOrderId;
+          {currency !== "PHP" && paypalClientId && (
+            <PayPalScriptProvider
+              options={{
+                clientId: paypalClientId,
+                currency,
+                intent: "capture",
               }}
-              onApprove={async (data) => {
-                setErrorMessage(null);
-                if (!data.orderID) {
-                  setErrorMessage(copy.donation_missing_order);
-                  return;
-                }
+            >
+              <PayPalButtons
+                forceReRender={[amountCents, requestId]}
+                style={{ layout: "vertical", shape: "rect", label: "pay" }}
+                createOrder={async () => {
+                  setErrorMessage(null);
+                  const currentRequestId = requestId || crypto.randomUUID();
+                  setRequestId(currentRequestId);
+                  const response = await fetch("/api/paypal/donations/orders", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                      amountCents,
+                      requestId: currentRequestId,
+                      currency,
+                    }),
+                  });
+                  const data = (await response.json()) as {
+                    paypalOrderId?: string;
+                    error?: string;
+                  };
+                  if (!response.ok || !data.paypalOrderId) {
+                    throw new Error(data.error ?? copy.donation_checkout_error);
+                  }
+                  return data.paypalOrderId;
+                }}
+                onApprove={async (data) => {
+                  setErrorMessage(null);
+                  if (!data.orderID) {
+                    setErrorMessage(copy.donation_missing_order);
+                    return;
+                  }
 
-                const response = await fetch(
-                  `/api/paypal/donations/orders/${encodeURIComponent(data.orderID)}/capture`,
-                  { method: "POST" }
-                );
-                const captureData = (await response.json()) as {
-                  status?: string;
-                  error?: string;
-                };
-                if (!response.ok || captureData.status !== "COMPLETED") {
-                  setErrorMessage(captureData.error ?? copy.donation_capture_failed);
-                  return;
-                }
+                  const response = await fetch(
+                    `/api/paypal/donations/orders/${encodeURIComponent(data.orderID)}/capture`,
+                    { method: "POST" }
+                  );
+                  const captureData = (await response.json()) as {
+                    status?: string;
+                    error?: string;
+                  };
+                  if (!response.ok || captureData.status !== "COMPLETED") {
+                    setErrorMessage(captureData.error ?? copy.donation_capture_failed);
+                    return;
+                  }
 
-                setMessage(copy.donation_one_time_success);
-                setRequestId("");
+                  setMessage(copy.donation_one_time_success);
+                  setRequestId("");
+                }}
+                onCancel={() => setRequestId("")}
+                onError={() => {
+                  setErrorMessage(copy.donation_checkout_error);
+                }}
+              />
+            </PayPalScriptProvider>
+          )}
+          {currency === "PHP" && paymongoConfigured && (
+            <button
+              type="button"
+              disabled={gcashLoading}
+              onClick={async () => {
+                setGcashLoading(true);
+                setErrorMessage(null);
+                try {
+                  const currentRequestId = requestId || crypto.randomUUID();
+                  setRequestId(currentRequestId);
+                  const response = await fetch("/api/paymongo/donations/sessions", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ amountCents, requestId: currentRequestId }),
+                  });
+                  const data = (await response.json()) as {
+                    checkoutUrl?: string;
+                    error?: string;
+                  };
+                  if (!response.ok || !data.checkoutUrl) {
+                    throw new Error(data.error ?? copy.donation_checkout_error);
+                  }
+                  window.location.assign(data.checkoutUrl);
+                } catch {
+                  setErrorMessage(copy.donation_checkout_error);
+                  setGcashLoading(false);
+                }
               }}
-              onCancel={() => setRequestId("")}
-              onError={() => {
-                setErrorMessage(copy.donation_checkout_error);
-              }}
-            />
-          </PayPalScriptProvider>
+              className="w-full border border-ornament bg-elevated px-5 py-3 font-mono text-[11px] uppercase tracking-[0.18em] text-ink hover:border-accent disabled:cursor-wait disabled:opacity-60"
+            >
+              {gcashLoading ? "Connecting to GCash…" : "Donate with GCash"}
+            </button>
+          )}
+          {currency !== "PHP" && !paypalClientId && (
+            <p className="font-serif text-sm text-ink-secondary">
+              PayPal is not configured for donations.
+            </p>
+          )}
+          {currency === "PHP" && !paymongoConfigured && (
+            <p className="font-serif text-sm text-ink-secondary">
+              GCash checkout is not configured for PHP donations.
+            </p>
+          )}
         </div>
       ) : (
         amount && (
           <p className="font-serif text-sm text-accent" role="alert">
-            {copy.donation_invalid_amount}
+            {!validCurrency
+              ? "Enter a valid three-letter currency code."
+              : currency === "PHP"
+                ? "Enter a valid amount between PHP 1.00 and PHP 1,000.00."
+                : copy.donation_invalid_amount}
           </p>
         )
       )}

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PayPalCheckoutWidget } from "@/components/bookstore/PayPalCheckoutWidget";
 import { getPayPalConfig } from "@/lib/paypal/server";
+import { getPayMongoConfig } from "@/lib/paymongo/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { getAuthSessionContext } from "@/lib/supabase/auth";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -50,6 +51,7 @@ export default async function BookstoreEditionPage({
 
   const previewUrl = getPublicStorageUrl("public-media", product.preview_image_path);
   const paypalConfig = getPayPalConfig();
+  const paymongoConfig = getPayMongoConfig();
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-12 sm:px-8 sm:py-16">
@@ -101,7 +103,8 @@ export default async function BookstoreEditionPage({
               hasAsset={Boolean(product.asset_storage_path)}
               isSignedIn={Boolean(authCtx.user)}
               hasEntitlement={hasEntitlement}
-              paypalClientId={paypalConfig.clientId}
+              paypalClientId={paypalConfig.isConfigured ? paypalConfig.clientId : ""}
+              gcashConfigured={paymongoConfig.isCheckoutConfigured}
             />
           </div>
         </div>

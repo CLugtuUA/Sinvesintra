@@ -142,13 +142,13 @@ export const DEFAULT_SITE_COPY: SiteCopyConfig = {
   home_recent_heading: "Recent Publications",
   home_recent_link: "View complete archive",
   home_division_action: "Open Division",
-  home_support_kicker: "Independent publishing, sustained by readers",
-  home_support_heading: "Support my work",
-  home_support_summary:
+  home_support_kicker: "",
+  home_support_heading:
     "Help sustain an independent space for analytical writing, visual research, and open inquiry.",
-  donation_gateway_pending_heading: "PayPal support is not configured",
+  home_support_summary: "",
+  donation_gateway_pending_heading: "Payment support is not configured",
   donation_gateway_pending_summary:
-    "Add the PayPal server credentials to the deployment environment to enable contributions.",
+    "Add PayPal or PayMongo server credentials to the deployment environment to enable contributions.",
   donation_amount_label: "Contribution amount (USD)",
   donation_amount_placeholder: "10.00",
   donation_amount_help: "Enter any amount from $1.00 to $1,000.00.",
@@ -242,8 +242,21 @@ export function mergeSiteCopy(raw: Record<string, unknown> | null | undefined): 
     const val = raw[key];
     if (typeof val === "string" && val.trim().length > 0) {
       const trimmed = val.trim();
-      if (key === "home_support_heading" && trimmed === "Support Sinvesintra") {
+      if (
+        key === "home_support_kicker" &&
+        trimmed === "Independent publishing, sustained by readers"
+      ) {
+        merged[key] = "";
+      } else if (
+        key === "home_support_heading" &&
+        (trimmed === "Support my work" || trimmed === "Support Sinvesintra")
+      ) {
         merged[key] = DEFAULT_SITE_COPY.home_support_heading;
+      } else if (
+        key === "home_support_summary" &&
+        trimmed === "Help sustain an independent space for analytical writing, visual research, and open inquiry."
+      ) {
+        merged[key] = "";
       } else if (
         key === "donation_one_time_success" &&
         trimmed === "Thank you for supporting Sinvesintra."

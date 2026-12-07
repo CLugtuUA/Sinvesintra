@@ -15,6 +15,7 @@ interface PayPalCheckoutWidgetProps {
   isSignedIn: boolean;
   hasEntitlement: boolean;
   paypalClientId: string;
+  gcashConfigured: boolean;
 }
 
 export function PayPalCheckoutWidget({
@@ -26,12 +27,14 @@ export function PayPalCheckoutWidget({
   isSignedIn,
   hasEntitlement,
   paypalClientId,
+  gcashConfigured,
 }: PayPalCheckoutWidgetProps) {
   const router = useRouter();
   const [requestId, setRequestId] = useState(() => crypto.randomUUID());
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [downloadUrl, setDownloadUrl] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [gcashLoading, setGcashLoading] = useState(false);
 
   if (hasEntitlement || priceCents === 0 || downloadUrl) {
     const href = downloadUrl ?? `/api/downloads/${productId}`;
@@ -57,16 +60,14 @@ export function PayPalCheckoutWidget({
     );
   }
 
-  if (!paypalClientId) {
+  if (!paypalClientId && !gcashConfigured) {
     return (
       <div className="border border-rule bg-surface p-5">
         <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-accent">
-          PayPal Gateway Pending Configuration
+          Payment Gateway Pending Configuration
         </p>
         <p className="mt-2 font-serif text-sm text-ink-secondary">
-          Add <code className="font-mono text-xs">NEXT_PUBLIC_PAYPAL_CLIENT_ID</code>{" "}
-          and <code className="font-mono text-xs">PAYPAL_CLIENT_SECRET</code> in your
-          environment configuration to activate live PayPal checkout.
+          Configure PayPal or PayMongo on the server to activate online checkout.
         </p>
       </div>
     );
@@ -95,64 +96,115 @@ export function PayPalCheckoutWidget({
   return (
     <div className="space-y-4 border border-rule bg-surface p-5">
       <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-ornament">
-        Acquire Digital Edition via PayPal
+        Choose a payment method
       </p>
 
-      <PayPalScriptProvider
-        options={{
-          clientId: paypalClientId,
-          currency,
-          intent: "capture",
-        }}
-      >
-        <PayPalButtons
-          style={{ layout: "vertical", shape: "rect", label: "checkout" }}
-          createOrder={async () => {
-            setErrorMessage(null);
-            const res = await fetch("/api/paypal/orders", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ productId, requestId }),
-            });
-            const data = (await res.json()) as { paypalOrderId?: string; error?: string };
-            if (!res.ok || !data.paypalOrderId) {
-              throw new Error(data.error ?? "Unable to initialize PayPal order.");
-            }
-            return data.paypalOrderId;
+      {paypalClientId && (
+        <PayPalScriptProvider
+          options={{
+            clientId: paypalClientId,
+            currency,
+            intent: "capture",
           }}
-          onApprove={async (data) => {
-            setErrorMessage(null);
-            const res = await fetch(
-              `/api/paypal/orders/${encodeURIComponent(data.orderID)}/capture`,
-              { method: "POST" }
-            );
-            const captureData = (await res.json()) as {
-              status?: string;
-              downloadUrl?: string | null;
-              error?: string;
-            };
-            if (!res.ok || captureData.status !== "COMPLETED") {
-              setErrorMessage(
-                captureData.error ?? "Unable to verify payment capture."
+        >
+          <PayPalButtons
+            style={{ layout: "vertical", shape: "rect", label: "checkout" }}
+            createOrder={async () => {
+              setErrorMessage(null);
+              const res = await fetch("/api/paypal/orders", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ productId, requestId }),
+              });
+              const data = (await res.json()) as { paypalOrderId?: string; error?: string };
+              if (!res.ok || !data.paypalOrderId) {
+                throw new Error(data.error ?? "Unable to initialize PayPal order.");
+              }
+              return data.paypalOrderId;
+            }}
+            onApprove={async (data) => {
+              setErrorMessage(null);
+              const res = await fetch(
+                `/api/paypal/orders/${encodeURIComponent(data.orderID)}/capture`,
+                { method: "POST" }
               );
-              return;
+              const captureData = (await res.json()) as {
+                status?: string;
+                downloadUrl?: string | null;
+                error?: string;
+              };
+              if (!res.ok || captureData.status !== "COMPLETED") {
+                setErrorMessage(
+                  captureData.error ?? "Unable to verify payment capture."
+                );
+                return;
+              }
+              if (captureData.downloadUrl) {
+                setDownloadUrl(captureData.downloadUrl);
+              }
+              setStatusMessage("Payment confirmed. Your digital edition is ready.");
+              router.refresh();
+            }}
+            onError={(err) => {
+              setErrorMessage(
+                err instanceof Error ? err.message : "PayPal checkout encountered an error."
+              );
+            }}
+            onCancel={() => {
+              setRequestId(crypto.randomUUID());
+            }}
+          />
+        </PayPalScriptProvider>
+      )}
+
+      {gcashConfigured && currency === "PHP" && (
+        <button
+          type="button"
+          disabled={gcashLoading}
+          onClick={async () => {
+            setGcashLoading(true);
+            setErrorMessage(null);
+            try {
+              const response = await fetch("/api/paymongo/orders/sessions", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ productId, requestId }),
+              });
+              const data = (await response.json()) as {
+                checkoutUrl?: string;
+                error?: string;
+              };
+              if (!response.ok || !data.checkoutUrl) {
+                throw new Error(data.error ?? "Unable to initialize GCash checkout.");
+              }
+              window.location.assign(data.checkoutUrl);
+            } catch (error) {
+              setErrorMessage(
+                error instanceof Error ? error.message : "Unable to initialize GCash checkout."
+              );
+              setGcashLoading(false);
             }
-            if (captureData.downloadUrl) {
-              setDownloadUrl(captureData.downloadUrl);
-            }
-            setStatusMessage("Payment confirmed. Your digital edition is ready.");
-            router.refresh();
           }}
-          onError={(err) => {
-            setErrorMessage(
-              err instanceof Error ? err.message : "PayPal checkout encountered an error."
-            );
-          }}
-          onCancel={() => {
-            setRequestId(crypto.randomUUID());
-          }}
-        />
-      </PayPalScriptProvider>
+          className="w-full border border-ornament bg-elevated px-5 py-3 font-mono text-[11px] uppercase tracking-[0.18em] text-ink hover:border-accent disabled:cursor-wait disabled:opacity-60"
+        >
+          {gcashLoading ? "Connecting to GCash…" : "Pay with GCash"}
+        </button>
+      )}
+
+      {gcashConfigured && currency !== "PHP" && (
+        <p className="font-serif text-xs text-ink-muted">
+          GCash checkout is available for PHP-priced editions. PayPal supports this edition’s{" "}
+          {currency} price.
+        </p>
+      )}
+
+      {!paypalClientId && (!gcashConfigured || currency !== "PHP") && (
+        <p className="font-serif text-sm text-ink-secondary">
+          {gcashConfigured
+            ? "GCash checkout is available only for editions priced in PHP."
+            : "PayPal is not configured for checkout."}
+        </p>
+      )}
 
       {statusMessage && (
         <div className="border border-ornament bg-elevated px-3 py-2 font-serif text-sm text-ink">

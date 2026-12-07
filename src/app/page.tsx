@@ -10,6 +10,7 @@ import { getPublicStorageUrl } from "@/lib/supabase/storage";
 import { formatPriceCents } from "@/lib/utils/currency";
 import { getPublishedPublications } from "@/lib/editorial/queries";
 import { getPayPalConfig } from "@/lib/paypal/server";
+import { getPayMongoConfig } from "@/lib/paymongo/server";
 import {
   getCachedApprovedFeedback,
   getCachedCategories,
@@ -22,6 +23,7 @@ export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   const paypalConfig = getPayPalConfig();
+  const paymongoConfig = getPayMongoConfig();
   const [siteConfig, counts, categories, recentPublications, approvedFeedback, editions] = await Promise.all([
     getCachedSiteConfig(),
     getCachedHomepageCounts(),
@@ -266,21 +268,26 @@ export default async function HomePage() {
           className="scroll-mt-24 border-t border-rule py-12 text-center sm:py-16"
           aria-labelledby="support-heading"
         >
-          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-ornament">
-            {copy.home_support_kicker}
-          </p>
+          {copy.home_support_kicker && (
+            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-ornament">
+              {copy.home_support_kicker}
+            </p>
+          )}
           <h2
             id="support-heading"
             className="mt-2 font-display text-3xl font-medium text-ink sm:text-4xl"
           >
             {copy.home_support_heading}
           </h2>
-          <p className="mx-auto mt-3 max-w-2xl font-serif text-sm leading-relaxed text-ink-secondary">
-            {copy.home_support_summary}
-          </p>
+          {copy.home_support_summary && (
+            <p className="mx-auto mt-3 max-w-2xl font-serif text-sm leading-relaxed text-ink-secondary">
+              {copy.home_support_summary}
+            </p>
+          )}
           <div className="mt-7">
             <DonationWidget
               paypalClientId={paypalConfig.isConfigured ? paypalConfig.clientId : ""}
+              paymongoConfigured={paymongoConfig.isCheckoutConfigured}
               copy={copy}
             />
           </div>

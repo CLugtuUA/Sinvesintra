@@ -9,6 +9,7 @@ import { centsToPayPalDecimal } from "@/lib/utils/currency";
 const donationOrderBodySchema = z.object({
   amountCents: z.number().int().min(100).max(100000),
   requestId: z.string().uuid(),
+  currency: z.string().regex(/^[A-Z]{3}$/).default("USD"),
 });
 
 export async function POST(request: Request) {
@@ -52,7 +53,7 @@ export async function POST(request: Request) {
             referenceId: parsed.data.requestId,
             description: "Voluntary support for Sinvesintra",
             amount: {
-              currencyCode: "USD",
+              currencyCode: parsed.data.currency,
               value: centsToPayPalDecimal(parsed.data.amountCents),
             },
           },
@@ -74,7 +75,7 @@ export async function POST(request: Request) {
       p_paypal_order_id: paypalOrderId,
       p_user_id: user?.id ?? null,
       p_amount_cents: parsed.data.amountCents,
-      p_currency: "USD",
+      p_currency: parsed.data.currency,
     });
 
     if (donationError) {
