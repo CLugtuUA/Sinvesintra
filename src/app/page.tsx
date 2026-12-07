@@ -4,9 +4,9 @@ import { ArrowRight } from "lucide-react";
 import { OrnamentRule } from "@/components/layout/OrnamentRule";
 import { ReaderFeedbackSection } from "@/components/feedback/ReaderFeedbackSection";
 import { DonationWidget } from "@/components/donations/DonationWidget";
-import { DivisionAtlas } from "@/components/home/DivisionAtlas";
 import { PublicationEntryRow } from "@/components/publications/PublicationEntryRow";
 import { NewsletterSignupForm } from "@/components/newsletter/NewsletterSignupForm";
+import { ExhibitionModelCanvas } from "@/components/three/ExhibitionModelCanvas";
 import { getPublicStorageUrl } from "@/lib/supabase/storage";
 import { formatPriceCents } from "@/lib/utils/currency";
 import { getPublishedPublications } from "@/lib/editorial/queries";
@@ -74,7 +74,7 @@ export default async function HomePage() {
   ];
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-12 sm:px-8 sm:py-16">
+    <div className="mx-auto max-w-7xl px-4 py-3 sm:px-8 sm:py-4">
       <section className="homepage-opening" aria-labelledby="prospectus-heading">
         <div className="homepage-opening-copy">
           <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-ornament">
@@ -163,22 +163,29 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="pt-14 sm:pt-20" aria-labelledby="divisions-heading">
-        <div className="mb-7 max-w-3xl">
+      <section className="home-dimension-section" aria-labelledby="dimension-heading">
+        <div className="home-dimension-copy">
           <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-ornament">
-            {copy.divisions_kicker}
+            {copy.div_experience_title}
           </p>
           <h2
-            id="divisions-heading"
-            className="mt-1 font-display text-3xl font-medium text-ink sm:text-4xl"
+            id="dimension-heading"
+            className="mt-2 font-display text-3xl font-medium text-ink sm:text-4xl"
           >
-            {copy.divisions_heading}
+            II. Dimension
           </h2>
-          <p className="mt-3 font-serif text-sm text-ink-muted">
-            {copy.divisions_subtext}
+          <p className="mt-3 max-w-lg font-serif text-sm leading-relaxed text-ink-secondary">
+            {copy.div_experience_summary}
           </p>
+          <Link href="/experience" className="home-dimension-link">
+            <span>{copy.secondary_cta_label}</span>
+            <ArrowRight className="h-4 w-4" />
+          </Link>
         </div>
-        <DivisionAtlas entries={platformDivisions} actionLabel={copy.home_division_action} />
+        <div className="home-dimension-model">
+          <ExhibitionModelCanvas kind="dimension" spin zoom={1.05} />
+          <span className="home-dimension-hint">Drag to rotate</span>
+        </div>
       </section>
 
       {/* Featured editions */}

@@ -42,6 +42,7 @@ const VIEWS: Record<ExhibitionFigureKind, ViewConfig> = {
 interface ExhibitionModelCanvasProps {
   kind: ExhibitionFigureKind;
   spin: boolean;
+  zoom?: number;
   warp?: number;
   triadSystem?: TriadSystemId;
   highlightedTriadId?: string;
@@ -51,6 +52,7 @@ interface ExhibitionModelCanvasProps {
 export function ExhibitionModelCanvas({
   kind,
   spin,
+  zoom,
   warp = 0,
   triadSystem = "none",
   highlightedTriadId = "all",
@@ -138,7 +140,8 @@ export function ExhibitionModelCanvas({
       camera.updateProjectionMatrix();
       const t = Math.tan((camera.fov * Math.PI) / 360);
       const dist =
-        Math.max(view.ry / t, view.rx / (t * camera.aspect)) * (view.zoom ?? 1.12);
+        Math.max(view.ry / t, view.rx / (t * camera.aspect)) *
+        (zoom ?? view.zoom ?? 1.12);
       camera.position.copy(dir).multiplyScalar(dist);
       controls.target.set(0, 0, 0);
       controls.update();
@@ -259,7 +262,7 @@ export function ExhibitionModelCanvas({
         el.removeChild(renderer.domElement);
       }
     };
-  }, [kind, spin, palette, resetSignal]);
+  }, [kind, spin, zoom, palette, resetSignal]);
 
   return (
     <div
