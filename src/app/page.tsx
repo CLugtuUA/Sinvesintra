@@ -76,13 +76,67 @@ export default async function HomePage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-8 sm:py-16">
-      {/* Works for sale lead the page */}
+      <section className="homepage-opening" aria-labelledby="prospectus-heading">
+        <div className="homepage-opening-copy">
+          <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-ornament">
+            {copy.prospectus_kicker}
+          </p>
+          <h1
+            id="prospectus-heading"
+            className="mt-5 max-w-4xl font-display text-4xl font-medium leading-[1.08] tracking-tight text-ink sm:text-6xl"
+          >
+            {copy.prospectus_heading}
+          </h1>
+          <OrnamentRule className="my-6 max-w-sm" />
+          <p className="max-w-3xl font-serif text-lg leading-relaxed text-ink-secondary sm:text-xl">
+            {copy.prospectus_summary}
+          </p>
+          <div className="homepage-opening-actions">
+            <Link
+              href="/archive"
+              className="inline-flex items-center gap-2 border border-accent bg-accent px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.18em] text-accent-contrast transition-opacity hover:opacity-90"
+            >
+              <span>{copy.primary_cta_label}</span>
+              <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.5} />
+            </Link>
+            <Link
+              href="/experience"
+              className="inline-flex items-center gap-2 border border-rule bg-elevated px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.18em] text-ink transition-colors hover:border-accent"
+            >
+              <span>{copy.secondary_cta_label}</span>
+            </Link>
+          </div>
+        </div>
+
+        <aside className="homepage-index-card" aria-label="Catalog summary">
+          <div className="homepage-index-card-orbit" aria-hidden="true" />
+          <div className="homepage-index-card-heading">
+            <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-ink-muted">
+              {copy.home_stat_publications}
+            </span>
+            <span className="homepage-index-card-index" aria-hidden="true">01</span>
+          </div>
+          <p className="homepage-index-card-total">{counts.publications}</p>
+          <div className="homepage-index-card-metrics">
+            <div>
+              <span>{counts.collections}</span>
+              <span>{copy.home_stat_collections}</span>
+            </div>
+            <div>
+              <span>{counts.visualWorks}</span>
+              <span>{copy.home_stat_visuals}</span>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      {/* Featured editions */}
       <section id="editions" className="scroll-mt-24 pb-10 sm:pb-14" aria-labelledby="editions-heading">
         <div className="mb-7 max-w-3xl">
           <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-ornament">
             {copy.home_editions_kicker}
           </p>
-          <h2 id="editions-heading" className="mt-2 font-display text-3xl font-medium uppercase tracking-[0.06em] text-ink sm:text-4xl">
+          <h2 id="editions-heading" className="mt-2 font-display text-3xl font-medium text-ink sm:text-4xl">
             {copy.home_editions_heading}
           </h2>
           <p className="mt-3 font-serif text-sm leading-relaxed text-ink-secondary">
@@ -133,49 +187,20 @@ export default async function HomePage() {
             })}
           </div>
         ) : (
-          <div className="mx-auto max-w-3xl border border-rule bg-surface px-6 py-8 text-left">
-            <p className="font-display text-xl text-ink">{copy.home_editions_empty_heading}</p>
-            <p className="mt-2 font-serif text-sm leading-relaxed text-ink-secondary">
-              {copy.home_editions_empty_summary}
-            </p>
-            <Link href="/bookstore" className="mt-4 inline-block font-mono text-[10px] uppercase tracking-[0.16em] text-accent hover:underline">
-              {copy.home_editions_empty_link}
+          <div className="edition-empty-state">
+            <span className="edition-empty-state-mark" aria-hidden="true">00</span>
+            <div>
+              <p className="font-display text-xl text-ink">{copy.home_editions_empty_heading}</p>
+              <p className="mt-2 max-w-2xl font-serif text-sm leading-relaxed text-ink-secondary">
+                {copy.home_editions_empty_summary}
+              </p>
+            </div>
+            <Link href="/bookstore" className="edition-empty-state-link">
+              <span>{copy.home_editions_empty_link}</span>
+              <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
         )}
-      </section>
-
-      {/* Left-aligned editorial introduction */}
-      <section className="homepage-opening relative overflow-hidden border-b border-rule px-4 pb-14 pt-8 text-left sm:px-10 sm:pb-16 sm:pt-12">
-        <div className="pointer-events-none absolute right-[9%] top-0 hidden h-48 w-48 rounded-full border border-rule-subtle opacity-30 sm:block" aria-hidden="true" />
-        <div className="pointer-events-none absolute right-[13%] top-6 hidden h-36 w-36 rounded-full border border-rule-subtle opacity-30 sm:block" aria-hidden="true" />
-        <div className="relative max-w-4xl">
-          <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-ornament">
-            {copy.prospectus_kicker}
-          </p>
-          <h1 className="mt-5 max-w-4xl font-display text-4xl font-medium leading-[1.08] tracking-tight text-ink sm:text-6xl">
-            {copy.prospectus_heading}
-          </h1>
-          <OrnamentRule className="my-6 max-w-xs" />
-          <p className="max-w-3xl font-serif text-lg leading-relaxed text-ink-secondary sm:text-xl">
-            {copy.prospectus_summary}
-          </p>
-          <div className="mt-8 flex flex-wrap items-center justify-start gap-3">
-            <Link
-              href="/archive"
-              className="inline-flex items-center gap-2 border border-accent bg-accent px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.18em] text-accent-contrast transition-opacity hover:opacity-90"
-            >
-              <span>{copy.primary_cta_label}</span>
-              <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.5} />
-            </Link>
-            <Link
-              href="/experience"
-              className="inline-flex items-center gap-2 border border-rule bg-elevated px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.18em] text-ink transition-colors hover:border-accent"
-            >
-              <span>{copy.secondary_cta_label}</span>
-            </Link>
-          </div>
-        </div>
       </section>
 
       <section className="pt-10 sm:pt-14" aria-labelledby="divisions-heading">
@@ -195,30 +220,6 @@ export default async function HomePage() {
         </div>
         <DivisionAtlas entries={platformDivisions} actionLabel={copy.home_division_action} />
       </section>
-
-      <div className="grid grid-cols-3 border-b border-rule text-center" aria-label="Catalog summary">
-        {[
-          { label: copy.home_stat_publications, value: counts.publications },
-          { label: copy.home_stat_collections, value: counts.collections },
-          { label: copy.home_stat_visuals, value: counts.visualWorks },
-        ].map((item, index) => (
-          <div
-            key={item.label}
-            className={`border-r border-rule py-4 last:border-r-0 ${
-              index === 0
-                ? "text-center sm:pl-4 sm:text-left"
-                : index === 2
-                  ? "text-center sm:pr-4 sm:text-right"
-                  : "text-center"
-            }`}
-          >
-            <p className="font-display text-2xl text-ink">{item.value}</p>
-            <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.16em] text-ink-muted sm:text-[10px]">
-              {item.label}
-            </p>
-          </div>
-        ))}
-      </div>
 
       <ReaderFeedbackSection
         entries={approvedFeedback}

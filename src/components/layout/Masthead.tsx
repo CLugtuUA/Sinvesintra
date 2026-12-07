@@ -92,13 +92,13 @@ export function Masthead({ copy }: { copy: SiteCopyConfig }) {
 
       {/* Main Title & Navigation Row */}
       <div className="mx-auto max-w-7xl px-4 py-6 sm:px-8">
-        <div className="grid grid-cols-[2.5rem_minmax(0,1fr)_2.5rem] items-center gap-3">
+        <div className="grid grid-cols-[2.5rem_minmax(0,1fr)_2.5rem] items-center gap-3 xl:flex xl:justify-between">
           <button
             type="button"
             onClick={() => setNavigationOpen((prev) => !prev)}
             aria-label={navigationOpen ? "Close site navigation" : "Open site navigation"}
             aria-expanded={navigationOpen}
-            className="flex h-10 w-10 items-center justify-center border border-rule text-ink transition-colors hover:border-accent hover:text-accent"
+            className="flex h-10 w-10 items-center justify-center border border-rule text-ink transition-colors hover:border-accent hover:text-accent xl:hidden"
           >
             {navigationOpen ? (
               <X className="h-4 w-4" strokeWidth={1.5} />
@@ -107,16 +107,32 @@ export function Masthead({ copy }: { copy: SiteCopyConfig }) {
             )}
           </button>
 
-          <Link href="/" className="group inline-block min-w-0 text-center">
+          <Link href="/" className="group inline-block min-w-0 text-center xl:text-left">
             <span className="block font-mono text-[10px] uppercase tracking-[0.28em] text-ornament">
               {copy.masthead_kicker}
             </span>
-            <span className="mt-1 block font-display text-xl font-medium tracking-tight text-ink transition-colors group-hover:text-accent sm:text-3xl lg:text-4xl">
+            <span className="mt-1 block font-display text-xl font-medium tracking-tight text-ink transition-colors group-hover:text-accent sm:text-3xl xl:text-4xl">
               {copy.masthead_title}
             </span>
           </Link>
 
-          <span aria-hidden="true" />
+          <span aria-hidden="true" className="xl:hidden" />
+
+          <nav className="masthead-primary-nav hidden items-center gap-4 xl:flex" aria-label="Primary navigation">
+            {primaryNav.map((item) => {
+              const active = isActive(item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  className={`masthead-primary-link ${active ? "is-active" : ""}`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </nav>
         </div>
       </div>
 
