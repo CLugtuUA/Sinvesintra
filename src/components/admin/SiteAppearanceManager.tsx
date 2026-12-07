@@ -14,6 +14,8 @@ import {
 import {
   CUSTOMIZABLE_TOKEN_GROUPS,
   THEME_PRESETS,
+  DEFAULT_THEME_BY_ENVIRONMENT,
+  resolveThemeId,
   type EnvironmentMode,
   type ThemeId,
   type ThemeTokens,
@@ -156,7 +158,10 @@ export function SiteAppearanceManager({
   const [tab, setTab] = useState<"texts" | "atmosphere">("texts");
   const defaultEnv: EnvironmentMode = initialSettings?.default_environment ?? "academic";
   const [defaultTheme, setDefaultTheme] = useState<ThemeId>(
-    initialSettings?.default_theme ?? "ethereal"
+    resolveThemeId(
+      initialSettings?.default_theme,
+      DEFAULT_THEME_BY_ENVIRONMENT[defaultEnv]
+    )
   );
   const [tokenOverrides, setTokenOverrides] = useState<Record<string, string>>(
     initialSettings?.default_tokens ?? {}

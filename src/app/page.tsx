@@ -95,7 +95,7 @@ export default async function HomePage() {
             {editions.map((edition, index) => {
               const coverUrl = getPublicStorageUrl("public-media", edition.preview_image_path);
               return (
-                <article key={edition.id} data-psychedelic-card data-color-index={index % 4} className="edition-feature group flex h-full flex-col border border-rule bg-surface text-center transition-colors hover:border-ornament">
+                <article key={edition.id} className="edition-feature group flex h-full flex-col border border-rule bg-surface text-center transition-colors hover:border-ornament">
                   <Link href={`/bookstore/${edition.slug}`} className="flex h-full flex-col">
                     {coverUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
@@ -133,7 +133,7 @@ export default async function HomePage() {
             })}
           </div>
         ) : (
-          <div data-psychedelic-card data-color-index="1" className="mx-auto max-w-3xl border border-rule bg-surface px-6 py-8 text-center">
+          <div className="mx-auto max-w-3xl border border-rule bg-surface px-6 py-8 text-center">
             <p className="font-display text-xl text-ink">{copy.home_editions_empty_heading}</p>
             <p className="mt-2 font-serif text-sm leading-relaxed text-ink-secondary">
               {copy.home_editions_empty_summary}

@@ -39,13 +39,7 @@ export function DivisionAtlas({ entries, actionLabel }: { entries: DivisionEntry
         })}
       </nav>
 
-      <article
-        id="division-atlas-feature"
-        data-psychedelic-card
-        data-color-index={activeIndex % 4}
-        className="division-atlas-feature"
-        aria-live="polite"
-      >
+      <article id="division-atlas-feature" className="division-atlas-feature" aria-live="polite">
         <div className="division-atlas-coordinate" aria-hidden="true">
           <span>PRESS INDEX</span>
           <span>{String(activeIndex + 1).padStart(2, "0")} / {String(entries.length).padStart(2, "0")}</span>

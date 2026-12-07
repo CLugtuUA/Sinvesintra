@@ -38,12 +38,9 @@ export interface SiteSettings {
   default_environment: "academic" | "esoteric";
   default_theme:
     | "visceral"
-    | "transcendent"
-    | "abyss"
-    | "ex-voto"
-    | "phantasm"
     | "ethereal"
-    | "psychedelic";
+    | "abyss"
+    | "ex-voto";
   default_tokens: Record<string, string>;
   homepage_config: Record<string, unknown>;
   updated_at: string;

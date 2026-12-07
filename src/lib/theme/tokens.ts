@@ -2,11 +2,8 @@ export type EnvironmentMode = "academic" | "esoteric";
 export type ThemeId =
   | "visceral"
   | "ethereal"
-  | "transcendent"
   | "abyss"
-  | "ex-voto"
-  | "phantasm"
-  | "psychedelic";
+  | "ex-voto";
 
 export interface ThemeTokens {
   bgPrimary: string;
@@ -77,26 +74,6 @@ export const THEME_PRESETS: Record<
       ornament: "#60354F",
     },
   },
-  transcendent: {
-    label: "Transcendent",
-    subtitle: "Aubergine, violet, and ice-blue with a measured chartreuse signal.",
-    tokens: {
-      bgPrimary: "#0A0713",
-      bgSurface: "#171020",
-      bgElevated: "#261432",
-      textPrimary: "#F3EDF7",
-      textSecondary: "#C8B8D5",
-      textMuted: "#9989A8",
-      accent: "#32134D",
-      accentSecondary: "#8A42BE",
-      accentTertiary: "#C5E6F7",
-      accentContrast: "#0A0713",
-      highlight: "#EAF04B",
-      border: "#49345B",
-      borderSubtle: "#30243D",
-      ornament: "#D5B6FF",
-    },
-  },
   abyss: {
     label: "Abyss",
     subtitle: "Petrol and cyan depth offset by vermilion and aged amber.",
@@ -137,46 +114,6 @@ export const THEME_PRESETS: Record<
       ornament: "#9B7848",
     },
   },
-  phantasm: {
-    label: "Phantasm",
-    subtitle: "Mulberry, magenta, frosted blue, and selective acid green.",
-    tokens: {
-      bgPrimary: "#09050D",
-      bgSurface: "#170C1B",
-      bgElevated: "#27102A",
-      textPrimary: "#F3E9F2",
-      textSecondary: "#C5AFC5",
-      textMuted: "#947A98",
-      accent: "#47103C",
-      accentSecondary: "#C33899",
-      accentTertiary: "#B8E5EA",
-      accentContrast: "#09050D",
-      highlight: "#C2E346",
-      border: "#4A1A42",
-      borderSubtle: "#322036",
-      ornament: "#EF68D4",
-    },
-  },
-  psychedelic: {
-    label: "Psychedelic",
-    subtitle: "Hot magenta, electric cyan, laser lime, ultraviolet, and vivid orange.",
-    tokens: {
-      bgPrimary: "#0A0417",
-      bgSurface: "#170A2A",
-      bgElevated: "#260D3C",
-      textPrimary: "#FF4FE1",
-      textSecondary: "#24E8FF",
-      textMuted: "#B6FF00",
-      accent: "#FF5B00",
-      accentSecondary: "#8A2BFF",
-      accentTertiary: "#00FFC8",
-      accentContrast: "#12091C",
-      highlight: "#F8FF00",
-      border: "#D12EFF",
-      borderSubtle: "#53236F",
-      ornament: "#008CFF",
-    },
-  },
 };
 
 export const ENVIRONMENT_PRESETS: Record<
@@ -189,15 +126,15 @@ export const ENVIRONMENT_PRESETS: Record<
     tokens: THEME_PRESETS.ethereal.tokens,
   },
   esoteric: {
-    label: "Transcendent · Alternate",
-    subtitle: "A more atmospheric alternate palette.",
-    tokens: THEME_PRESETS.transcendent.tokens,
+    label: "Abyss · Alternate",
+    subtitle: "Petrol and cyan depth offset by vermilion and aged amber.",
+    tokens: THEME_PRESETS.abyss.tokens,
   },
 };
 
 export const DEFAULT_THEME_BY_ENVIRONMENT: Record<EnvironmentMode, ThemeId> = {
   academic: "ethereal",
-  esoteric: "transcendent",
+  esoteric: "abyss",
 };
 
 export const LEGACY_THEME_ID_MAP: Record<string, ThemeId> = {
