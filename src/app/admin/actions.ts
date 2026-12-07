@@ -626,3 +626,88 @@ export async function deleteBookstoreProductAction(id: string): Promise<ActionRe
   revalidatePath("/admin/bookstore");
   return { ok: true, data: null, message: "Digital edition removed." };
 }
+
+// ---------------------------------------------------------------------------
+// Newsletter Issues & Subscribers
+// ---------------------------------------------------------------------------
+export async function upsertNewsletterIssueAction(payload: {
+  id?: string;
+  subject: string;
+  body_markdown: string;
+  status: "draft" | "sent";
+}): Promise<ActionResult<{ id: string }>> {
+  const auth = await requireAdminClient();
+  if (auth.error || !auth.supabase) {
+    return { ok: false, error: auth.error ?? "Unauthorized" };
+  }
+
+  const subject = payload.subject?.trim();
+  if (!subject) {
+    return { ok: false, error: "Dispatch subject is required." };
+  }
+
+  const record = {
+    subject: subject.slice(0, 240),
+    body_markdown: payload.body_markdown ?? "",
+    status: payload.status === "sent" ? "sent" : "draft",
+    sent_at: payload.status === "sent" ? new Date().toISOString() : null,
+  };
+
+  const query = payload.id
+    ? auth.supabase
+        .from("newsletter_issues")
+        .update(record)
+        .eq("id", payload.id)
+        .select("id")
+        .single()
+    : auth.supabase.from("newsletter_issues").insert(record).select("id").single();
+
+  const { data, error } = await query;
+  if (error || !data) {
+    return { ok: false, error: error?.message ?? "Failed to save dispatch." };
+  }
+
+  revalidatePath("/newsletter");
+  revalidatePath("/admin/newsletter");
+  return {
+    ok: true,
+    data: { id: data.id },
+    message:
+      record.status === "sent"
+        ? "Dispatch archived and marked sent."
+        : "Dispatch draft saved.",
+  };
+}
+
+export async function deleteNewsletterIssueAction(id: string): Promise<ActionResult> {
+  const auth = await requireAdminClient();
+  if (auth.error || !auth.supabase) {
+    return { ok: false, error: auth.error ?? "Unauthorized" };
+  }
+
+  const { error } = await auth.supabase.from("newsletter_issues").delete().eq("id", id);
+  if (error) return { ok: false, error: error.message };
+
+  revalidatePath("/newsletter");
+  revalidatePath("/admin/newsletter");
+  return { ok: true, data: null, message: "Dispatch removed." };
+}
+
+export async function updateSubscriberStatusAction(
+  id: string,
+  status: "subscribed" | "unsubscribed"
+): Promise<ActionResult> {
+  const auth = await requireAdminClient();
+  if (auth.error || !auth.supabase) {
+    return { ok: false, error: auth.error ?? "Unauthorized" };
+  }
+
+  const { error } = await auth.supabase
+    .from("newsletter_subscribers")
+    .update({ status })
+    .eq("id", id);
+  if (error) return { ok: false, error: error.message };
+
+  revalidatePath("/admin/newsletter");
+  return { ok: true, data: null, message: "Subscriber status updated." };
+}

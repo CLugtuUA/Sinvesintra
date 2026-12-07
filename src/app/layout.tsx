@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, JetBrains_Mono, Newsreader } from "next/font/google";
+import { AnalyticsTracker } from "@/components/analytics/AnalyticsTracker";
 import { AppearanceProvider } from "@/components/appearance/AppearanceProvider";
 import { AtelierCustomizerDrawer } from "@/components/appearance/AtelierCustomizerDrawer";
 import { ChromeFrame } from "@/components/layout/ChromeFrame";
@@ -100,6 +101,7 @@ export default function RootLayout({
       </head>
       <body className="flex min-h-screen flex-col bg-ground text-ink antialiased">
         <AppearanceProvider>
+          <AnalyticsTracker />
           <ChromeFrame>{children}</ChromeFrame>
           <AtelierCustomizerDrawer />
         </AppearanceProvider>
