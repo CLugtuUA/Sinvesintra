@@ -7,7 +7,11 @@ import { ViewerSessionProvider } from "@/components/auth/ViewerSessionProvider";
 import { ChromeFrame } from "@/components/layout/ChromeFrame";
 import { getCachedSiteConfig } from "@/lib/editorial/site-config";
 import { getAuthSessionContext } from "@/lib/supabase/auth";
-import { APPEARANCE_STORAGE_KEY } from "@/lib/theme/tokens";
+import {
+  APPEARANCE_STORAGE_KEY,
+  THEME_PRESETS,
+  TOKEN_CSS_VAR_MAP,
+} from "@/lib/theme/tokens";
 import "./globals.css";
 
 const cormorant = Cormorant_Garamond({
@@ -50,6 +54,13 @@ function buildThemeInitScript(
   defaultTokens: Record<string, string>
 ) {
   const safeTokens = JSON.stringify(defaultTokens);
+  const presets = JSON.stringify(
+    Object.fromEntries(
+      Object.entries(THEME_PRESETS).map(([id, preset]) => [id, preset.tokens])
+    )
+  );
+  const tokenMap = JSON.stringify(TOKEN_CSS_VAR_MAP);
+  const defaultTheme = defaultEnv === "esoteric" ? "aureate" : "obsidian";
   return `
 (function() {
   try {
@@ -58,31 +69,15 @@ function buildThemeInitScript(
     var env = parsed && (parsed.environment === 'esoteric' || parsed.environment === 'academic')
       ? parsed.environment
       : '${defaultEnv}';
-    var presets = {
-      academic: {
-        bgPrimary: '#F6F3EC', bgSurface: '#EFEAE0', bgElevated: '#FAF8F3',
-        textPrimary: '#1A1815', textSecondary: '#453F37', textMuted: '#6F675C',
-        accent: '#7A2E22', accentContrast: '#FAF8F3',
-        border: '#C9C0B0', borderSubtle: '#E2DACB', ornament: '#8A6F4D'
-      },
-      esoteric: {
-        bgPrimary: '#0E0D0C', bgSurface: '#151311', bgElevated: '#1C1916',
-        textPrimary: '#EAE2D3', textSecondary: '#B9AF9E', textMuted: '#847A6B',
-        accent: '#C5A059', accentContrast: '#110F0D',
-        border: '#363028', borderSubtle: '#24201B', ornament: '#9E7E45'
-      }
-    };
-    var map = {
-      bgPrimary: '--color-bg-primary', bgSurface: '--color-bg-surface',
-      bgElevated: '--color-bg-elevated', textPrimary: '--color-text-primary',
-      textSecondary: '--color-text-secondary', textMuted: '--color-text-muted',
-      accent: '--color-accent', accentContrast: '--color-accent-contrast',
-      border: '--color-border', borderSubtle: '--color-border-subtle',
-      ornament: '--color-ornament'
-    };
+    var presets = ${presets};
+    var map = ${tokenMap};
+    var theme = parsed && Object.prototype.hasOwnProperty.call(presets, parsed.theme)
+      ? parsed.theme
+      : (parsed && parsed.environment === 'esoteric' ? 'aureate' : '${defaultTheme}');
     var root = document.documentElement;
     root.dataset.environment = env;
-    var base = presets[env];
+    root.dataset.theme = theme;
+    var base = presets[theme];
     var dbDefaults = ${safeTokens};
     var overrides = (parsed && parsed.overrides && typeof parsed.overrides === 'object') ? parsed.overrides : {};
     Object.keys(map).forEach(function(k) {
@@ -116,6 +111,7 @@ export default async function RootLayout({
     <html
       lang="en"
       data-environment={siteConfig.defaultEnvironment}
+      data-theme={siteConfig.defaultEnvironment === "esoteric" ? "aureate" : "obsidian"}
       suppressHydrationWarning
       className={`${cormorant.variable} ${newsreader.variable} ${jetbrainsMono.variable}`}
     >

@@ -6,8 +6,8 @@ import { useAppearance } from "@/components/appearance/AppearanceProvider";
 import { contrastRatio, formatContrastGrade } from "@/lib/theme/contrast";
 import {
   CUSTOMIZABLE_TOKEN_GROUPS,
-  ENVIRONMENT_PRESETS,
-  type EnvironmentMode,
+  THEME_PRESETS,
+  type ThemeId,
   type ThemeTokens,
 } from "@/lib/theme/tokens";
 
@@ -17,7 +17,7 @@ export function AtelierCustomizerDrawer() {
     resolvedTokens,
     isCustomizerOpen,
     setCustomizerOpen,
-    setEnvironment,
+    setTheme,
     setTokenOverride,
     resetOverrides,
     resetAll,
@@ -42,7 +42,7 @@ export function AtelierCustomizerDrawer() {
     contrastRatio(resolvedTokens.textPrimary, resolvedTokens.bgPrimary)
   );
   const accentGroundContrast = formatContrastGrade(
-    contrastRatio(resolvedTokens.accentContrast, resolvedTokens.accent)
+    contrastRatio(resolvedTokens.accentContrast, resolvedTokens.highlight)
   );
 
   const overrideCount = Object.keys(state.overrides).length;
@@ -52,13 +52,13 @@ export function AtelierCustomizerDrawer() {
       className="fixed inset-0 z-50 flex justify-end"
       role="dialog"
       aria-modal="true"
-      aria-label="Appearance Atelier"
+      aria-label="Design preferences"
     >
       <button
         type="button"
-        aria-label="Close Appearance Atelier"
+        aria-label="Close design preferences"
         onClick={() => setCustomizerOpen(false)}
-        className="fixed inset-0 bg-black/45 transition-opacity"
+        className="theme-scrim fixed inset-0 transition-opacity"
       />
 
       <aside className="relative z-10 flex h-full w-full max-w-md flex-col border-l border-rule bg-elevated text-ink">
@@ -66,10 +66,10 @@ export function AtelierCustomizerDrawer() {
         <div className="flex items-center justify-between border-b border-rule px-6 py-5">
           <div>
             <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-ink-muted">
-              Typographic Atelier
+              Design Preferences
             </p>
             <h2 className="font-display text-2xl font-medium tracking-tight text-ink">
-              Appearance &amp; Atmosphere
+              Display &amp; Reading
             </h2>
           </div>
           <button
@@ -84,29 +84,31 @@ export function AtelierCustomizerDrawer() {
 
         {/* Scrollable Body */}
         <div className="flex-1 space-y-8 overflow-y-auto px-6 py-6">
-          {/* Primary Environments */}
-          <section aria-labelledby="env-heading">
+          {/* Theme selection */}
+          <section aria-labelledby="theme-heading">
             <div className="mb-3 flex items-baseline justify-between">
               <h3
-                id="env-heading"
+                id="theme-heading"
                 className="font-mono text-[11px] uppercase tracking-[0.18em] text-ink-muted"
               >
-                I. Primary Environment
+                I. Color Theme
               </h3>
               <span className="font-mono text-[11px] text-ink-muted">
-                {overrideCount > 0 ? `${overrideCount} custom` : "Preset"}
+                {overrideCount > 0 ? `${overrideCount} custom colors` : "Five palettes"}
               </span>
             </div>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {(Object.keys(ENVIRONMENT_PRESETS) as EnvironmentMode[]).map((envKey) => {
-                const preset = ENVIRONMENT_PRESETS[envKey];
-                const active = state.environment === envKey;
+              {(Object.keys(THEME_PRESETS) as ThemeId[]).map((themeId) => {
+                const preset = THEME_PRESETS[themeId];
+                const active = state.theme === themeId;
                 return (
                   <button
-                    key={envKey}
+                    key={themeId}
                     type="button"
-                    onClick={() => setEnvironment(envKey)}
+                    onClick={() => setTheme(themeId)}
+                    aria-pressed={active}
+                    aria-label={`${preset.label} theme${active ? ", active" : ""}`}
                     className={`group flex flex-col justify-between border p-3.5 text-left transition-colors ${
                       active
                         ? "border-accent bg-surface"
@@ -117,11 +119,17 @@ export function AtelierCustomizerDrawer() {
                       <span className="font-display text-lg leading-snug font-medium text-ink">
                         {preset.label}
                       </span>
-                      <span
-                        className="h-3 w-3 shrink-0 border border-rule"
-                        style={{ backgroundColor: preset.tokens.bgPrimary }}
-                      />
+                      <span className="flex shrink-0 items-center gap-1" aria-hidden="true">
+                        <span className="h-3 w-3 border border-rule" style={{ backgroundColor: preset.tokens.bgPrimary }} />
+                        <span className="h-3 w-3 border border-rule" style={{ backgroundColor: preset.tokens.accent }} />
+                        <span className="h-3 w-3 border border-rule" style={{ backgroundColor: preset.tokens.highlight }} />
+                      </span>
                     </div>
+                    {active && (
+                      <span className="mb-1 font-mono text-[9px] uppercase tracking-[0.16em] text-accent">
+                        Selected
+                      </span>
+                    )}
                     <p className="font-serif text-xs leading-relaxed text-ink-secondary">
                       {preset.subtitle}
                     </p>
@@ -136,7 +144,7 @@ export function AtelierCustomizerDrawer() {
             <div className="mb-2 flex items-center gap-2">
               <SlidersHorizontal className="h-3.5 w-3.5 text-ornament" strokeWidth={1.5} />
               <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-ink-muted">
-                Legibility Telemetry
+                Contrast Checks
               </span>
             </div>
             <div className="grid grid-cols-2 gap-3 font-mono text-xs">
@@ -176,7 +184,7 @@ export function AtelierCustomizerDrawer() {
                 id="palette-heading"
                 className="font-mono text-[11px] uppercase tracking-[0.18em] text-ink-muted"
               >
-                II. Customizable Color System
+                II. Custom Colors
               </h3>
               {overrideCount > 0 && (
                 <button
@@ -261,7 +269,7 @@ export function AtelierCustomizerDrawer() {
               id="reader-pref-heading"
               className="mb-3 font-mono text-[11px] uppercase tracking-[0.18em] text-ink-muted"
             >
-              III. Reading Measure &amp; Scale
+              III. Reading Measure &amp; Type Scale
             </h3>
 
             <div className="space-y-3">
@@ -323,7 +331,7 @@ export function AtelierCustomizerDrawer() {
             onClick={() => setCustomizerOpen(false)}
             className="border border-accent bg-accent px-4 py-2 font-mono text-[11px] uppercase tracking-wider text-accent-contrast transition-opacity hover:opacity-90"
           >
-            Apply &amp; Close
+            Done
           </button>
         </div>
       </aside>

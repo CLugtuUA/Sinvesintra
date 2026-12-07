@@ -1,4 +1,5 @@
 export type EnvironmentMode = "academic" | "esoteric";
+export type ThemeId = "obsidian" | "aureate" | "petrol" | "oxblood" | "malachite";
 
 export interface ThemeTokens {
   bgPrimary: string;
@@ -9,6 +10,7 @@ export interface ThemeTokens {
   textMuted: string;
   accent: string;
   accentContrast: string;
+  highlight: string;
   border: string;
   borderSubtle: string;
   ornament: string;
@@ -16,52 +18,121 @@ export interface ThemeTokens {
 
 export interface AppearanceState {
   environment: EnvironmentMode;
+  theme: ThemeId;
   overrides: Partial<ThemeTokens>;
   readerMeasure: "narrow" | "standard" | "wide";
   readerScale: "compact" | "standard" | "large";
 }
 
-export const ENVIRONMENT_PRESETS: Record<
-  EnvironmentMode,
-  {
-    label: string;
-    subtitle: string;
-    tokens: ThemeTokens;
-  }
+export const THEME_PRESETS: Record<
+  ThemeId,
+  { label: string; subtitle: string; tokens: ThemeTokens }
 > = {
-  academic: {
-    label: "Academic / Archival",
-    subtitle: "Rag-paper ground, iron-gall ink, rubrication accent, archival hairline geometry.",
+  obsidian: {
+    label: "Obsidian",
+    subtitle: "Near-black, charcoal, and restrained plum with warm editorial text.",
     tokens: {
-      bgPrimary: "#F6F3EC",
-      bgSurface: "#EFEAE0",
-      bgElevated: "#FAF8F3",
-      textPrimary: "#1A1815",
-      textSecondary: "#453F37",
-      textMuted: "#6F675C",
-      accent: "#7A2E22",
-      accentContrast: "#FAF8F3",
-      border: "#C9C0B0",
-      borderSubtle: "#E2DACB",
-      ornament: "#8A6F4D",
+      bgPrimary: "#050507",
+      bgSurface: "#101014",
+      bgElevated: "#1B101B",
+      textPrimary: "#F1EBDD",
+      textSecondary: "#A49AA5",
+      textMuted: "#817783",
+      accent: "#63314D",
+      accentContrast: "#050507",
+      highlight: "#D34EB4",
+      border: "#302633",
+      borderSubtle: "#211B23",
+      ornament: "#966094",
     },
   },
-  esoteric: {
-    label: "Esoteric / Visionary",
-    subtitle: "Obsidian vellum ground, bone parchment ink, antique burnished gold, bronze linework.",
+  aureate: {
+    label: "Aureate",
+    subtitle: "Aged gold, bronze, and architectural warmth on a dark ground.",
     tokens: {
-      bgPrimary: "#0E0D0C",
-      bgSurface: "#151311",
-      bgElevated: "#1C1916",
-      textPrimary: "#EAE2D3",
-      textSecondary: "#B9AF9E",
-      textMuted: "#847A6B",
-      accent: "#C5A059",
-      accentContrast: "#110F0D",
-      border: "#363028",
-      borderSubtle: "#24201B",
-      ornament: "#9E7E45",
+      bgPrimary: "#17120B",
+      bgSurface: "#21170F",
+      bgElevated: "#392719",
+      textPrimary: "#F1EBDD",
+      textSecondary: "#B7A98D",
+      textMuted: "#8D8069",
+      accent: "#795519",
+      accentContrast: "#17120B",
+      highlight: "#CFB96F",
+      border: "#513E28",
+      borderSubtle: "#382B1D",
+      ornament: "#997B48",
     },
+  },
+  petrol: {
+    label: "Petrol",
+    subtitle: "Mineral blue-green tones with the depth of a dark ocean surface.",
+    tokens: {
+      bgPrimary: "#071516",
+      bgSurface: "#101F20",
+      bgElevated: "#1B2E30",
+      textPrimary: "#E8F0EC",
+      textSecondary: "#A0B8B2",
+      textMuted: "#78918B",
+      accent: "#2C6363",
+      accentContrast: "#071516",
+      highlight: "#78C5B7",
+      border: "#32494C",
+      borderSubtle: "#233638",
+      ornament: "#466F6D",
+    },
+  },
+  oxblood: {
+    label: "Oxblood",
+    subtitle: "Deep burgundy and restrained crimson with a warm, considered contrast.",
+    tokens: {
+      bgPrimary: "#100609",
+      bgSurface: "#240C14",
+      bgElevated: "#300819",
+      textPrimary: "#F1EBDD",
+      textSecondary: "#BDA3AA",
+      textMuted: "#927982",
+      accent: "#63171A",
+      accentContrast: "#100609",
+      highlight: "#C17B8B",
+      border: "#4F0929",
+      borderSubtle: "#35101F",
+      ornament: "#8B2029",
+    },
+  },
+  malachite: {
+    label: "Malachite",
+    subtitle: "Dark botanical greens drawn from jade, mineral, and emerald surfaces.",
+    tokens: {
+      bgPrimary: "#07110F",
+      bgSurface: "#10251F",
+      bgElevated: "#183B32",
+      textPrimary: "#E8F0E8",
+      textSecondary: "#A5B8A9",
+      textMuted: "#7F9888",
+      accent: "#286451",
+      accentContrast: "#07110F",
+      highlight: "#65B68B",
+      border: "#286451",
+      borderSubtle: "#1D4136",
+      ornament: "#39866B",
+    },
+  },
+};
+
+export const ENVIRONMENT_PRESETS: Record<
+  EnvironmentMode,
+  { label: string; subtitle: string; tokens: ThemeTokens }
+> = {
+  academic: {
+    label: "Obsidian · Default",
+    subtitle: "The dark editorial default palette.",
+    tokens: THEME_PRESETS.obsidian.tokens,
+  },
+  esoteric: {
+    label: "Aureate · Alternate",
+    subtitle: "A restrained palette in aged gold and bronze.",
+    tokens: THEME_PRESETS.aureate.tokens,
   },
 };
 
@@ -72,8 +143,9 @@ export const TOKEN_CSS_VAR_MAP: Record<keyof ThemeTokens, string> = {
   textPrimary: "--color-text-primary",
   textSecondary: "--color-text-secondary",
   textMuted: "--color-text-muted",
-  accent: "--color-accent",
+  accent: "--theme-accent-primary",
   accentContrast: "--color-accent-contrast",
+  highlight: "--theme-highlight",
   border: "--color-border",
   borderSubtle: "--color-border-subtle",
   ornament: "--color-ornament",
@@ -117,6 +189,7 @@ export const CUSTOMIZABLE_TOKEN_GROUPS: CustomizableTokenGroup[] = [
     fields: [
       { key: "accent", label: "Primary Accent" },
       { key: "accentContrast", label: "Accent Ink" },
+      { key: "highlight", label: "Highlight" },
     ],
   },
   {
@@ -131,13 +204,14 @@ export const CUSTOMIZABLE_TOKEN_GROUPS: CustomizableTokenGroup[] = [
   {
     id: "ornaments",
     label: "Decorative Elements",
-    description: "Geometric corner ticks, colophon marks, and esoteric linework.",
-    fields: [{ key: "ornament", label: "Ornament Linework" }],
+    description: "Fine divider details and restrained secondary color accents.",
+    fields: [{ key: "ornament", label: "Secondary Accent" }],
   },
 ];
 
 export const DEFAULT_APPEARANCE_STATE: AppearanceState = {
   environment: "academic",
+  theme: "obsidian",
   overrides: {},
   readerMeasure: "standard",
   readerScale: "standard",
@@ -146,7 +220,7 @@ export const DEFAULT_APPEARANCE_STATE: AppearanceState = {
 export const APPEARANCE_STORAGE_KEY = "sinvesintra.appearance.v1";
 
 export function resolveThemeTokens(state: AppearanceState): ThemeTokens {
-  const base = ENVIRONMENT_PRESETS[state.environment].tokens;
+  const base = THEME_PRESETS[state.theme].tokens;
   return {
     ...base,
     ...state.overrides,

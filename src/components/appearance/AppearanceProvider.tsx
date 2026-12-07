@@ -13,6 +13,8 @@ import {
   type AppearanceState,
   DEFAULT_APPEARANCE_STATE,
   type EnvironmentMode,
+  type ThemeId,
+  THEME_PRESETS,
   resolveThemeTokens,
   type ThemeTokens,
   TOKEN_CSS_VAR_MAP,
@@ -24,6 +26,7 @@ interface AppearanceContextValue {
   isCustomizerOpen: boolean;
   setCustomizerOpen: (open: boolean) => void;
   setEnvironment: (env: EnvironmentMode) => void;
+  setTheme: (theme: ThemeId) => void;
   setTokenOverride: (key: keyof ThemeTokens, value: string) => void;
   resetOverrides: () => void;
   resetAll: () => void;
@@ -36,6 +39,7 @@ const AppearanceContext = createContext<AppearanceContextValue | null>(null);
 function applyTokensToDocument(state: AppearanceState) {
   const root = document.documentElement;
   root.dataset.environment = state.environment;
+  root.dataset.theme = state.theme;
   const resolved = resolveThemeTokens(state);
 
   (Object.keys(TOKEN_CSS_VAR_MAP) as Array<keyof ThemeTokens>).forEach((key) => {
@@ -52,6 +56,7 @@ function readStoredAppearance(
     return {
       ...DEFAULT_APPEARANCE_STATE,
       environment: fallbackEnv,
+      theme: fallbackEnv === "esoteric" ? "aureate" : "obsidian",
       overrides: fallbackOverrides,
     };
   }
@@ -61,14 +66,22 @@ function readStoredAppearance(
       return {
         ...DEFAULT_APPEARANCE_STATE,
         environment: fallbackEnv,
+        theme: fallbackEnv === "esoteric" ? "aureate" : "obsidian",
         overrides: fallbackOverrides,
       };
     }
     const parsed = JSON.parse(raw) as Partial<AppearanceState>;
     const environment: EnvironmentMode =
       parsed.environment === "esoteric" ? "esoteric" : "academic";
+    const theme: ThemeId =
+      parsed.theme && Object.prototype.hasOwnProperty.call(THEME_PRESETS, parsed.theme)
+        ? (parsed.theme as ThemeId)
+        : environment === "esoteric"
+          ? "aureate"
+          : "obsidian";
     return {
       environment,
+      theme,
       overrides:
         parsed.overrides && typeof parsed.overrides === "object" ? parsed.overrides : {},
       readerMeasure:
@@ -84,6 +97,7 @@ function readStoredAppearance(
     return {
       ...DEFAULT_APPEARANCE_STATE,
       environment: fallbackEnv,
+      theme: fallbackEnv === "esoteric" ? "aureate" : "obsidian",
       overrides: fallbackOverrides,
     };
   }
@@ -117,6 +131,14 @@ export function AppearanceProvider({
       ...prev,
       environment,
       // Clear manual overrides when intentionally switching base environment
+      overrides: {},
+    }));
+  }, []);
+
+  const setTheme = useCallback((theme: ThemeId) => {
+    setState((prev) => ({
+      ...prev,
+      theme,
       overrides: {},
     }));
   }, []);
@@ -159,6 +181,7 @@ export function AppearanceProvider({
       isCustomizerOpen,
       setCustomizerOpen,
       setEnvironment,
+      setTheme,
       setTokenOverride,
       resetOverrides,
       resetAll,
@@ -170,6 +193,7 @@ export function AppearanceProvider({
       resolvedTokens,
       isCustomizerOpen,
       setEnvironment,
+      setTheme,
       setTokenOverride,
       resetOverrides,
       resetAll,

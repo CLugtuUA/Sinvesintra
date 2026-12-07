@@ -172,11 +172,11 @@ export function ImmersiveReader({
             <button
               type="button"
               onClick={() => setCustomizerOpen(true)}
-              aria-label="Open Appearance Atelier"
+              aria-label="Open design preferences"
               className="inline-flex items-center gap-1 border border-rule px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-wider text-ink hover:border-accent"
             >
               <Palette className="h-3 w-3 text-ornament" />
-              <span className="hidden sm:inline">Atelier</span>
+              <span className="hidden sm:inline">Display</span>
             </button>
 
             {isSignedIn && (

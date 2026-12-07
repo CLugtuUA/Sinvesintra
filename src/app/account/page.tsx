@@ -107,7 +107,7 @@ export default async function AccountPage() {
           Reader Account &amp; Library
         </h1>
         <p className="mt-4 max-w-2xl font-serif text-base leading-relaxed text-ink-secondary">
-          Manage your reader identity, synchronize Atelier appearance preferences, and
+          Manage your reader identity, save appearance preferences, and
           access your personal library.
         </p>
       </header>

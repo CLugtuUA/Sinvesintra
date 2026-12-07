@@ -1,31 +1,20 @@
 @import "tailwindcss";
 
 :root {
-  --color-bg-primary: #F6F3EC;
-  --color-bg-surface: #EFEAE0;
-  --color-bg-elevated: #FAF8F3;
-  --color-text-primary: #1A1815;
-  --color-text-secondary: #453F37;
-  --color-text-muted: #6F675C;
-  --color-accent: #7A2E22;
-  --color-accent-contrast: #FAF8F3;
-  --color-border: #C9C0B0;
-  --color-border-subtle: #E2DACB;
-  --color-ornament: #8A6F4D;
-}
-
-[data-environment="esoteric"] {
-  --color-bg-primary: #0E0D0C;
-  --color-bg-surface: #151311;
-  --color-bg-elevated: #1C1916;
-  --color-text-primary: #EAE2D3;
-  --color-text-secondary: #B9AF9E;
-  --color-text-muted: #847A6B;
-  --color-accent: #C5A059;
-  --color-accent-contrast: #110F0D;
-  --color-border: #363028;
-  --color-border-subtle: #24201B;
-  --color-ornament: #9E7E45;
+  color-scheme: dark;
+  --color-bg-primary: #050507;
+  --color-bg-surface: #101014;
+  --color-bg-elevated: #1B101B;
+  --color-text-primary: #F1EBDD;
+  --color-text-secondary: #A49AA5;
+  --color-text-muted: #817783;
+  --color-accent: var(--theme-highlight);
+  --color-accent-contrast: #050507;
+  --color-border: #302633;
+  --color-border-subtle: #211B23;
+  --color-ornament: #966094;
+  --theme-accent-primary: #63314D;
+  --theme-highlight: #D34EB4;
 }
 
 @theme inline {
@@ -35,7 +24,8 @@
   --color-ink: var(--color-text-primary);
   --color-ink-secondary: var(--color-text-secondary);
   --color-ink-muted: var(--color-text-muted);
-  --color-accent: var(--color-accent);
+  --color-accent: var(--theme-highlight);
+  --color-accent-primary: var(--theme-accent-primary);
   --color-accent-contrast: var(--color-accent-contrast);
   --color-rule: var(--color-border);
   --color-rule-subtle: var(--color-border-subtle);
@@ -50,15 +40,39 @@ html {
   background-color: var(--color-bg-primary);
   color: var(--color-text-primary);
   font-family: var(--font-newsreader), Georgia, serif;
+  color-scheme: dark;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 body {
   background-color: var(--color-bg-primary);
+  background-image: radial-gradient(
+    ellipse at 14% 0%,
+    color-mix(in srgb, var(--theme-accent-primary) 12%, transparent),
+    transparent 42%
+  );
+  background-attachment: fixed;
   color: var(--color-text-primary);
   min-height: 100vh;
-  transition: background-color 180ms ease, color 180ms ease;
+  transition: background-color 180ms ease, background-image 180ms ease, color 180ms ease;
+}
+
+.theme-scrim {
+  background-color: color-mix(in srgb, var(--color-bg-primary) 88%, transparent);
+  backdrop-filter: blur(2px);
+}
+
+:where(body *) {
+  transition-property: color, background-color, border-color, outline-color, fill, stroke;
+  transition-duration: 160ms;
+  transition-timing-function: ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(body *) {
+    transition-duration: 0.01ms;
+  }
 }
 
 ::selection {

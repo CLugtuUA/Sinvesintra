@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useAppearance } from "@/components/appearance/AppearanceProvider";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { THEME_PRESETS, type ThemeId } from "@/lib/theme/tokens";
 import type { Profile } from "@/types/database";
 
 interface BookmarkedPublicationItem {
@@ -46,8 +47,14 @@ export function ReaderAccountClient({
   notes = [],
   editions = [],
 }: ReaderAccountClientProps) {
-  const { state, setEnvironment, setTokenOverride, setReaderMeasure, setReaderScale } =
-    useAppearance();
+  const {
+    state,
+    setEnvironment,
+    setTheme,
+    setTokenOverride,
+    setReaderMeasure,
+    setReaderScale,
+  } = useAppearance();
 
   const [displayName, setDisplayName] = useState(profile?.display_name ?? "");
   const [savingProfile, setSavingProfile] = useState(false);
@@ -97,7 +104,7 @@ export function ReaderAccountClient({
       if (updateErr) {
         setError(updateErr.message);
       } else {
-        setFeedback("Current Atelier appearance saved to your reader account.");
+        setFeedback("Current appearance saved to your reader account.");
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to sync appearance.");
@@ -111,6 +118,9 @@ export function ReaderAccountClient({
     const saved = profile.appearance_preferences as Partial<typeof state>;
     if (saved.environment === "academic" || saved.environment === "esoteric") {
       setEnvironment(saved.environment);
+    }
+    if (saved.theme && Object.prototype.hasOwnProperty.call(THEME_PRESETS, saved.theme)) {
+      setTheme(saved.theme as ThemeId);
     }
     if (saved.overrides && typeof saved.overrides === "object") {
       Object.entries(saved.overrides).forEach(([k, v]) => {
@@ -222,20 +232,20 @@ export function ReaderAccountClient({
         <section className="archival-frame flex flex-col justify-between p-6 sm:p-8 lg:col-span-5">
           <div>
             <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-ornament">
-              Atelier Synchronization
+              Appearance Preferences
             </p>
             <h2 className="mt-2 font-display text-2xl font-medium text-ink">
-              Saved Environment
+              Saved Theme
             </h2>
             <p className="mt-3 font-serif text-sm leading-relaxed text-ink-secondary">
-              Synchronize your Academic or Esoteric configuration and custom color tokens
-              across sessions.
+              Save your selected color theme, custom tokens, and reading preferences to
+              this account.
             </p>
 
             <dl className="mt-5 space-y-2 border-t border-rule-subtle pt-4 font-mono text-xs">
               <div className="flex justify-between">
-                <dt className="text-ink-muted">Active Environment</dt>
-                <dd className="uppercase text-ink">{state.environment}</dd>
+                <dt className="text-ink-muted">Active Theme</dt>
+                <dd className="uppercase text-ink">{state.theme}</dd>
               </div>
               <div className="flex justify-between">
                 <dt className="text-ink-muted">Custom Overrides</dt>
@@ -251,7 +261,7 @@ export function ReaderAccountClient({
               disabled={savingTheme || !schemaReady || !profile}
               className="w-full border border-rule bg-surface px-4 py-2.5 font-mono text-[11px] uppercase tracking-wider text-ink transition-colors hover:border-accent hover:text-accent disabled:opacity-50"
             >
-              {savingTheme ? "Synchronizing..." : "Save Current Atelier to Account"}
+              {savingTheme ? "Saving..." : "Save Appearance to Account"}
             </button>
 
             <button
@@ -260,7 +270,7 @@ export function ReaderAccountClient({
               disabled={!schemaReady || !profile?.appearance_preferences}
               className="w-full border border-rule-subtle bg-ground px-4 py-2.5 font-mono text-[11px] uppercase tracking-wider text-ink-secondary transition-colors hover:border-rule hover:text-ink disabled:opacity-50"
             >
-              Restore Saved Atelier
+              Restore Saved Appearance
             </button>
           </div>
         </section>

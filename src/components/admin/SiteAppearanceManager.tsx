@@ -167,7 +167,7 @@ export function SiteAppearanceManager({
                 : "bg-ground text-ink-secondary hover:bg-surface"
             }`}
           >
-            Environment &amp; Color Tokens
+            Default Palette &amp; Color Tokens
           </button>
         </div>
 
@@ -244,11 +244,10 @@ export function SiteAppearanceManager({
         <div className="space-y-8">
           <section className="archival-frame p-6">
             <h2 className="font-display text-2xl font-medium text-ink">
-              Default Visitor Environment
+              Default Visitor Palette
             </h2>
             <p className="mt-1 font-serif text-sm text-ink-secondary">
-              Select which environment new visitors experience prior to their own
-              Atelier customization.
+              Select the initial palette for visitors who have not yet chosen a theme.
             </p>
 
             <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">

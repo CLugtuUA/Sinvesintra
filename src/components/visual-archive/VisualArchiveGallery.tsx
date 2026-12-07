@@ -126,7 +126,7 @@ export function VisualArchiveGallery({
           role="dialog"
           aria-modal="true"
           aria-label={selectedWork.title}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 sm:p-8"
+          className="theme-scrim fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-8"
         >
           <div className="relative flex max-h-[92vh] w-full max-w-5xl flex-col border border-rule bg-elevated text-ink">
             <div className="flex items-center justify-between border-b border-rule px-5 py-3.5">

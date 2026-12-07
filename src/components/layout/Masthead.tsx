@@ -7,10 +7,11 @@ import { Menu, Palette, X } from "lucide-react";
 import { useAppearance } from "@/components/appearance/AppearanceProvider";
 import { useViewerSession } from "@/components/auth/ViewerSessionProvider";
 import type { SiteCopyConfig } from "@/lib/editorial/site-config";
+import { THEME_PRESETS, type ThemeId } from "@/lib/theme/tokens";
 
 export function Masthead({ copy }: { copy: SiteCopyConfig }) {
   const pathname = usePathname();
-  const { state, setEnvironment, setCustomizerOpen } = useAppearance();
+  const { state, setTheme, setCustomizerOpen } = useAppearance();
   const { isAdmin } = useViewerSession();
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -25,7 +26,7 @@ export function Masthead({ copy }: { copy: SiteCopyConfig }) {
 
   return (
     <header className="border-b border-rule bg-ground">
-      {/* Top archival utility bar */}
+      {/* Editorial utility bar */}
       <div className="border-b border-rule-subtle">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-2 sm:px-8">
           <div className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.18em] text-ink-muted">
@@ -34,52 +35,31 @@ export function Masthead({ copy }: { copy: SiteCopyConfig }) {
             <span className="hidden text-ornament sm:inline" aria-hidden="true">
               /
             </span>
-            <span className="hidden sm:inline">
-              {state.environment === "academic"
-                ? "Academic · Archival"
-                : "Esoteric · Visionary"}
-            </span>
+            <span className="hidden sm:inline">{THEME_PRESETS[state.theme].label}</span>
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
-            {/* Environment Switcher */}
-            <div
-              className="inline-flex border border-rule"
-              role="group"
-              aria-label="Appearance Environment"
+            <label className="sr-only" htmlFor="header-theme-select">Color theme</label>
+            <select
+              id="header-theme-select"
+              value={state.theme}
+              onChange={(event) => setTheme(event.target.value as ThemeId)}
+              className="max-w-32 border border-rule bg-ground px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-wider text-ink outline-none transition-colors hover:border-accent sm:max-w-none"
             >
-              <button
-                type="button"
-                onClick={() => setEnvironment("academic")}
-                className={`px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider transition-colors ${
-                  state.environment === "academic"
-                    ? "bg-accent text-accent-contrast"
-                    : "bg-ground text-ink-secondary hover:bg-surface"
-                }`}
-              >
-                Academic
-              </button>
-              <button
-                type="button"
-                onClick={() => setEnvironment("esoteric")}
-                className={`border-l border-rule px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider transition-colors ${
-                  state.environment === "esoteric"
-                    ? "bg-accent text-accent-contrast"
-                    : "bg-ground text-ink-secondary hover:bg-surface"
-                }`}
-              >
-                Esoteric
-              </button>
-            </div>
+              {Object.entries(THEME_PRESETS).map(([themeId, preset]) => (
+                <option key={themeId} value={themeId}>{preset.label}</option>
+              ))}
+            </select>
 
-            {/* Atelier Customizer Trigger */}
+            {/* Design settings trigger */}
             <button
               type="button"
               onClick={() => setCustomizerOpen(true)}
               className="inline-flex items-center gap-1.5 border border-rule bg-elevated px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-ink transition-colors hover:border-accent"
             >
               <Palette className="h-3 w-3 text-ornament" strokeWidth={1.5} />
-              <span>Atelier</span>
+              <span className="hidden sm:inline">Design</span>
+              <span className="sm:hidden">Theme</span>
             </button>
 
             {isAdmin && (

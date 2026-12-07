@@ -408,7 +408,7 @@ export function ExperienceStage({
                 {mode.kind === "exhibition"
                   ? activeExhibitionMeta?.subtitle
                   : activeDbScene?.description ||
-                    "A procedural astrolabe and nested Platonic apparatus synchronized with your active Academic or Esoteric palette."}
+                    "A procedural astrolabe and nested Platonic apparatus synchronized with your active color palette."}
               </p>
             </div>
 

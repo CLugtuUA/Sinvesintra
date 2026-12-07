@@ -82,7 +82,7 @@ export const DEFAULT_SITE_COPY: SiteCopyConfig = {
   divisions_kicker: "System Architecture",
   divisions_heading: "Platform Divisions",
   divisions_subtext:
-    "Switch between Academic and Esoteric environments or customize tokens via the Atelier panel.",
+    "Choose Obsidian, Aureate, Petrol, Oxblood, or Malachite from the appearance controls.",
 
   div_archive_title: "Writing Archive",
   div_archive_summary:
