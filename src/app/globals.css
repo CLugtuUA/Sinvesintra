@@ -17,10 +17,22 @@
   --theme-accent-secondary: #A91F3A;
   --theme-accent-tertiary: #2D48A8;
   --theme-highlight: #79A9D8;
+  --theme-shadow-color: var(--color-bg-primary);
+  --theme-shadow-soft: none;
+  --theme-shadow-lifted: 0 18px 42px color-mix(in srgb, var(--theme-shadow-color) 45%, transparent);
+  --theme-shadow-navigation-strength: 24%;
 }
 
 :root[data-theme="ethereal"] {
   color-scheme: light;
+  --theme-shadow-color: #302036;
+  --theme-shadow-soft:
+    0 5px 12px rgb(48 32 54 / 18%),
+    0 20px 42px rgb(48 32 54 / 24%);
+  --theme-shadow-lifted:
+    0 12px 24px rgb(48 32 54 / 26%),
+    0 30px 64px rgb(48 32 54 / 38%);
+  --theme-shadow-navigation-strength: 56%;
 }
 
 @theme inline {
@@ -145,6 +157,7 @@ body::before {
   position: relative;
   border: 1px solid var(--color-border);
   background-color: var(--color-bg-elevated);
+  box-shadow: var(--theme-shadow-soft);
 }
 
 .archival-frame::before,
@@ -189,6 +202,20 @@ body > main {
   box-shadow: 0 1px 0 color-mix(in srgb, var(--color-border) 55%, transparent);
 }
 
+:root[data-theme="ethereal"] .site-masthead,
+:root[data-theme="ethereal"] .division-atlas-feature,
+:root[data-theme="ethereal"] .reader-quote-stage,
+:root[data-theme="ethereal"] .reader-feedback-form,
+:root[data-theme="ethereal"] .edition-feature {
+  box-shadow:
+    0 1px 0 color-mix(in srgb, var(--color-border) 55%, transparent),
+    var(--theme-shadow-soft);
+}
+
+:root[data-theme="ethereal"] .edition-feature:hover {
+  box-shadow: var(--theme-shadow-lifted);
+}
+
 .left-navigation {
   position: fixed;
   z-index: 60;
@@ -202,7 +229,11 @@ body > main {
   border-right: 1px solid var(--color-border);
   background: color-mix(in srgb, var(--color-bg-primary) 94%, transparent);
   backdrop-filter: blur(20px);
-  box-shadow: 14px 0 44px color-mix(in srgb, var(--color-bg-primary) 24%, transparent);
+  box-shadow: 14px 0 44px color-mix(
+    in srgb,
+    var(--theme-shadow-color) var(--theme-shadow-navigation-strength),
+    transparent
+  );
   animation: copy-enter 220ms ease-out both;
 }
 
@@ -270,7 +301,7 @@ body > main {
 
 .edition-feature:hover {
   transform: translateY(-5px);
-  box-shadow: 0 18px 42px color-mix(in srgb, var(--color-bg-primary) 45%, transparent);
+  box-shadow: var(--theme-shadow-lifted);
 }
 
 .edition-feature-image {
