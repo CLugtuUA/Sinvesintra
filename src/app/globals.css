@@ -17,22 +17,27 @@
   --theme-accent-secondary: #A91F3A;
   --theme-accent-tertiary: #2D48A8;
   --theme-highlight: #79A9D8;
-  --theme-shadow-color: var(--color-bg-primary);
-  --theme-shadow-soft: none;
-  --theme-shadow-lifted: 0 18px 42px color-mix(in srgb, var(--theme-shadow-color) 45%, transparent);
-  --theme-shadow-navigation-strength: 24%;
+  --theme-shadow-color: #000000;
+  --theme-shadow-soft:
+    0 8px 18px rgb(0 0 0 / 58%),
+    0 20px 46px rgb(0 0 0 / 84%);
+  --theme-shadow-lifted:
+    0 12px 24px rgb(0 0 0 / 70%),
+    0 30px 64px rgb(0 0 0 / 92%),
+    0 0 28px color-mix(in srgb, var(--theme-accent-secondary) 24%, transparent);
+  --theme-shadow-navigation-strength: 82%;
 }
 
 :root[data-theme="ethereal"] {
   color-scheme: light;
-  --theme-shadow-color: #302036;
+  --theme-shadow-color: #09040D;
   --theme-shadow-soft:
-    0 5px 12px rgb(48 32 54 / 18%),
-    0 20px 42px rgb(48 32 54 / 24%);
+    0 5px 12px rgb(0 0 0 / 34%),
+    0 20px 42px rgb(0 0 0 / 48%);
   --theme-shadow-lifted:
-    0 12px 24px rgb(48 32 54 / 26%),
-    0 30px 64px rgb(48 32 54 / 38%);
-  --theme-shadow-navigation-strength: 56%;
+    0 12px 24px rgb(0 0 0 / 48%),
+    0 30px 64px rgb(0 0 0 / 66%);
+  --theme-shadow-navigation-strength: 78%;
 }
 
 @theme inline {
@@ -71,18 +76,85 @@ body {
   background-image:
     radial-gradient(
       ellipse at 50% 0%,
-      color-mix(in srgb, var(--theme-accent-secondary) 10%, transparent),
+      color-mix(in srgb, var(--theme-accent-secondary) 16%, transparent),
       transparent 42%
     ),
     radial-gradient(
       ellipse at 92% 18%,
-      color-mix(in srgb, var(--theme-accent-tertiary) 7%, transparent),
+      color-mix(in srgb, var(--theme-accent-tertiary) 12%, transparent),
       transparent 34%
     );
   background-attachment: fixed;
   color: var(--color-text-primary);
   min-height: 100vh;
   transition: background-color 180ms ease, background-image 180ms ease, color 180ms ease;
+}
+
+:root[data-theme="visceral"] body {
+  background-image:
+    radial-gradient(
+      ellipse at 8% 38%,
+      color-mix(in srgb, var(--theme-accent-tertiary) 34%, transparent),
+      transparent 44%
+    ),
+    radial-gradient(
+      ellipse at 92% 24%,
+      color-mix(in srgb, var(--theme-accent-tertiary) 24%, transparent),
+      transparent 42%
+    ),
+    radial-gradient(
+      ellipse at 52% 62%,
+      color-mix(in srgb, var(--theme-accent-secondary) 28%, transparent),
+      transparent 44%
+    ),
+    radial-gradient(
+      ellipse at 50% 100%,
+      color-mix(in srgb, var(--color-ornament) 12%, transparent),
+      transparent 40%
+    );
+}
+
+:root[data-theme="abyss"] body {
+  background-image:
+    radial-gradient(
+      ellipse at 6% 28%,
+      color-mix(in srgb, var(--theme-accent-secondary) 36%, transparent),
+      transparent 46%
+    ),
+    radial-gradient(
+      ellipse at 94% 48%,
+      color-mix(in srgb, var(--theme-accent-secondary) 28%, transparent),
+      transparent 44%
+    ),
+    radial-gradient(
+      ellipse at 52% 76%,
+      color-mix(in srgb, var(--theme-accent-tertiary) 24%, transparent),
+      transparent 44%
+    ),
+    radial-gradient(
+      ellipse at 50% 100%,
+      color-mix(in srgb, var(--color-ornament) 14%, transparent),
+      transparent 42%
+    );
+}
+
+:root[data-theme="ex-voto"] body {
+  background-image:
+    radial-gradient(
+      ellipse at 12% 26%,
+      color-mix(in srgb, var(--theme-accent-secondary) 30%, transparent),
+      transparent 45%
+    ),
+    radial-gradient(
+      ellipse at 90% 34%,
+      color-mix(in srgb, var(--theme-accent-tertiary) 26%, transparent),
+      transparent 44%
+    ),
+    radial-gradient(
+      ellipse at 50% 80%,
+      color-mix(in srgb, var(--theme-highlight) 18%, transparent),
+      transparent 42%
+    );
 }
 
 /* A transparent editorial artwork can sit above the active theme ground. */
