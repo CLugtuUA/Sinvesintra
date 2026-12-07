@@ -32,8 +32,9 @@ export default async function ExperiencePage() {
           Spatial Study Chamber
         </h1>
         <p className="mt-4 max-w-2xl font-serif text-base leading-relaxed text-ink-secondary">
-          Explore the bespoke Sinvesintra Polyhedral Armillary or mount your own
-          uploaded .glb/.gltf models via the Administrative Dashboard.
+          Interactive 3D exhibition featuring Becoming Whole, Dimension, Symbol,
+          Quaternios, and Groups alongside the Polyhedral Armillary and custom
+          uploaded .glb/.gltf models.
         </p>
       </header>
 
