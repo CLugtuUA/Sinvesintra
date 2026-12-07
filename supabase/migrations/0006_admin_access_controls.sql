@@ -22,9 +22,11 @@ from public.profiles
 where role = 'admin' and nullif(btrim(email), '') is not null
 on conflict (email) do nothing;
 
--- Keep the original bootstrap identity eligible if its account is created later.
+-- Preserve the bootstrap and explicitly approved identities if accounts are created later.
 insert into public.admin_email_grants (email)
-values ('sinvesintra@gmail.com')
+values
+  ('sinvesintra@gmail.com'),
+  ('sivougastrell@gmail.com')
 on conflict (email) do nothing;
 
 -- Future sign-ins for an approved address are created with the admin role.
