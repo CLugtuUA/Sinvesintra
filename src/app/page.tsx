@@ -71,57 +71,9 @@ export default async function HomePage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-8 sm:py-16">
-      {/* Centered editorial introduction */}
-      <section className="homepage-opening relative overflow-hidden border-b border-rule px-4 pb-14 pt-8 text-center sm:px-10 sm:pb-16 sm:pt-12">
-        <div className="pointer-events-none absolute left-1/2 top-0 h-48 w-48 -translate-x-1/2 rounded-full border border-rule-subtle opacity-30" aria-hidden="true" />
-        <div className="pointer-events-none absolute left-1/2 top-6 h-36 w-36 -translate-x-1/2 rounded-full border border-rule-subtle opacity-30" aria-hidden="true" />
-        <div className="relative mx-auto max-w-4xl">
-          <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-ornament">
-            {copy.prospectus_kicker}
-          </p>
-          <h1 className="mx-auto mt-5 max-w-4xl font-display text-4xl font-medium leading-[1.08] tracking-tight text-ink sm:text-6xl">
-            {copy.prospectus_heading}
-          </h1>
-          <OrnamentRule className="mx-auto my-6 max-w-xs" />
-          <p className="mx-auto max-w-3xl font-serif text-lg leading-relaxed text-ink-secondary sm:text-xl">
-            {copy.prospectus_summary}
-          </p>
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-            <Link
-              href="#editions"
-              className="inline-flex items-center gap-2 border border-accent bg-accent px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.18em] text-accent-contrast transition-opacity hover:opacity-90"
-            >
-              <span>{copy.primary_cta_label}</span>
-              <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.5} />
-            </Link>
-            <Link
-              href="/archive"
-              className="inline-flex items-center gap-2 border border-rule bg-elevated px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.18em] text-ink transition-colors hover:border-accent"
-            >
-              <span>{copy.secondary_cta_label}</span>
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      <div className="grid grid-cols-3 border-b border-rule text-center" aria-label="Catalog summary">
-        {[
-          { label: copy.home_stat_publications, value: counts.publications },
-          { label: copy.home_stat_collections, value: counts.collections },
-          { label: copy.home_stat_visuals, value: counts.visualWorks },
-        ].map((item) => (
-          <div key={item.label} className="border-r border-rule py-4 last:border-r-0">
-            <p className="font-display text-2xl text-ink">{item.value}</p>
-            <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.16em] text-ink-muted sm:text-[10px]">
-              {item.label}
-            </p>
-          </div>
-        ))}
-      </div>
-
-      {/* Paid editions are the first catalog section after the introduction */}
-      <section id="editions" className="scroll-mt-8 py-12 sm:py-16" aria-labelledby="editions-heading">
-        <div className="mx-auto mb-8 max-w-3xl text-center">
+      {/* Works for sale lead the page */}
+      <section id="editions" className="scroll-mt-24 pb-10 sm:pb-14" aria-labelledby="editions-heading">
+        <div className="mx-auto mb-7 max-w-3xl text-center">
           <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-ornament">
             {copy.home_editions_kicker}
           </p>
@@ -188,6 +140,72 @@ export default async function HomePage() {
         )}
       </section>
 
+      {/* Centered editorial introduction */}
+      <section className="homepage-opening relative overflow-hidden border-b border-rule px-4 pb-14 pt-8 text-center sm:px-10 sm:pb-16 sm:pt-12">
+        <div className="pointer-events-none absolute left-1/2 top-0 h-48 w-48 -translate-x-1/2 rounded-full border border-rule-subtle opacity-30" aria-hidden="true" />
+        <div className="pointer-events-none absolute left-1/2 top-6 h-36 w-36 -translate-x-1/2 rounded-full border border-rule-subtle opacity-30" aria-hidden="true" />
+        <div className="relative mx-auto max-w-4xl">
+          <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-ornament">
+            {copy.prospectus_kicker}
+          </p>
+          <h1 className="mx-auto mt-5 max-w-4xl font-display text-4xl font-medium leading-[1.08] tracking-tight text-ink sm:text-6xl">
+            {copy.prospectus_heading}
+          </h1>
+          <OrnamentRule className="mx-auto my-6 max-w-xs" />
+          <p className="mx-auto max-w-3xl font-serif text-lg leading-relaxed text-ink-secondary sm:text-xl">
+            {copy.prospectus_summary}
+          </p>
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <Link
+              href="/bookstore"
+              className="inline-flex items-center gap-2 border border-accent bg-accent px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.18em] text-accent-contrast transition-opacity hover:opacity-90"
+            >
+              <span>{copy.primary_cta_label}</span>
+              <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.5} />
+            </Link>
+            <Link
+              href="/archive"
+              className="inline-flex items-center gap-2 border border-rule bg-elevated px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.18em] text-ink transition-colors hover:border-accent"
+            >
+              <span>{copy.secondary_cta_label}</span>
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="pt-10 sm:pt-14" aria-labelledby="divisions-heading">
+        <div className="mx-auto mb-7 max-w-3xl text-center">
+          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-ornament">
+            {copy.divisions_kicker}
+          </p>
+          <h2
+            id="divisions-heading"
+            className="mt-1 font-display text-3xl font-medium text-ink"
+          >
+            {copy.divisions_heading}
+          </h2>
+          <p className="mt-3 font-serif text-sm text-ink-muted">
+            {copy.divisions_subtext}
+          </p>
+        </div>
+        <DivisionAtlas entries={platformDivisions} actionLabel={copy.home_division_action} />
+      </section>
+
+      <div className="grid grid-cols-3 border-b border-rule text-center" aria-label="Catalog summary">
+        {[
+          { label: copy.home_stat_publications, value: counts.publications },
+          { label: copy.home_stat_collections, value: counts.collections },
+          { label: copy.home_stat_visuals, value: counts.visualWorks },
+        ].map((item) => (
+          <div key={item.label} className="border-r border-rule py-4 last:border-r-0">
+            <p className="font-display text-2xl text-ink">{item.value}</p>
+            <p className="mt-1 font-mono text-[9px] uppercase tracking-[0.16em] text-ink-muted sm:text-[10px]">
+              {item.label}
+            </p>
+          </div>
+        ))}
+      </div>
+
       <ReaderFeedbackSection
         entries={approvedFeedback}
         copy={{
@@ -239,29 +257,6 @@ export default async function HomePage() {
         </section>
       )}
 
-      <OrnamentRule className="my-4" />
-
-      {/* Modular Architecture Directory */}
-      <section className="pt-12" aria-labelledby="divisions-heading">
-        <div className="mx-auto mb-8 max-w-3xl text-center">
-          <div>
-            <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-ornament">
-              {copy.divisions_kicker}
-            </p>
-            <h2
-              id="divisions-heading"
-              className="mt-1 font-display text-3xl font-medium text-ink"
-            >
-              {copy.divisions_heading}
-            </h2>
-          </div>
-          <p className="mt-3 font-serif text-sm text-ink-muted">
-            {copy.divisions_subtext}
-          </p>
-        </div>
-
-        <DivisionAtlas entries={platformDivisions} actionLabel={copy.home_division_action} />
-      </section>
     </div>
   );
 }

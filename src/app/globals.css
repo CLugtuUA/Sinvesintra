@@ -77,7 +77,7 @@ body::before {
   background-image: url("/images/site-background.png.png");
   background-position: center center;
   background-repeat: no-repeat;
-  background-size: min(72vw, 720px) auto;
+  background-size: min(88vw, 72vh, 820px) auto;
   opacity: 0.2;
   mix-blend-mode: screen;
 }
@@ -89,7 +89,7 @@ body::before {
 
 @media (max-width: 640px) {
   body::before {
-    background-size: min(82vw, 440px) auto;
+    background-size: min(88vw, 84vh, 500px) auto;
     opacity: 0.16;
   }
 }
@@ -183,34 +183,74 @@ body > main {
   box-shadow: 0 1px 0 color-mix(in srgb, var(--color-border) 55%, transparent);
 }
 
-.site-nav-link {
-  position: relative;
-  display: inline-block;
-  padding: 0 0 0.4rem;
-  transition: color 180ms ease, letter-spacing 220ms ease;
-}
-
-.site-nav-link::after {
-  position: absolute;
-  right: 0;
+.left-navigation {
+  position: fixed;
+  z-index: 60;
+  top: 0;
   bottom: 0;
   left: 0;
-  height: 1px;
-  content: "";
-  background: var(--color-accent);
-  transform: scaleX(0);
-  transform-origin: left center;
-  transition: transform 220ms cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
-.site-nav-link:hover::after,
-.site-nav-link:focus-visible::after,
-.site-nav-link[aria-current="page"]::after {
-  transform: scaleX(1);
-}
-
-.mobile-nav-panel {
+  display: flex;
+  width: min(86vw, 320px);
+  flex-direction: column;
+  padding: 1.35rem 1rem 1.5rem;
+  border-right: 1px solid var(--color-border);
+  background: color-mix(in srgb, var(--color-bg-primary) 94%, transparent);
+  backdrop-filter: blur(20px);
+  box-shadow: 14px 0 44px color-mix(in srgb, var(--color-bg-primary) 24%, transparent);
   animation: copy-enter 220ms ease-out both;
+}
+
+.left-navigation-heading {
+  display: flex;
+  min-height: 2rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0.6rem 1rem;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.left-navigation-close {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border: 1px solid var(--color-border-subtle);
+  color: var(--color-text-secondary);
+  transition: color 160ms ease, border-color 160ms ease;
+}
+.left-navigation-close:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.left-navigation-link {
+  display: grid;
+  grid-template-columns: 1.6rem minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.78rem 0.6rem;
+  border-left: 1px solid transparent;
+  color: var(--color-text-secondary);
+  font-family: var(--font-newsreader), Georgia, serif;
+  font-size: 1.05rem;
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, padding 180ms ease;
+}
+.left-navigation-link:hover,
+.left-navigation-link.is-active {
+  padding-left: 0.85rem;
+  border-left-color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-bg-elevated) 64%, transparent);
+  color: var(--color-text-primary);
+}
+
+.left-nav-scrim {
+  position: fixed;
+  z-index: 55;
+  inset: 0;
+  display: block;
+  border: 0;
+  background: color-mix(in srgb, var(--color-bg-primary) 72%, transparent);
+  backdrop-filter: blur(3px);
 }
 
 .homepage-opening > .relative {
@@ -472,7 +512,6 @@ body > main {
 @media (prefers-reduced-motion: reduce) {
   body > main,
   .homepage-opening > .relative,
-  .mobile-nav-panel,
   .division-atlas-copy,
   .reader-quote-main {
     animation: none;

@@ -18,7 +18,7 @@ export function ChromeFrame({
     pathname.startsWith("/publications/") && pathname.endsWith("/read");
 
   if (isImmersiveReader) {
-    return <main className="flex-1">{children}</main>;
+    return <main className="immersive-main flex-1">{children}</main>;
   }
 
   return (
