@@ -56,6 +56,7 @@ export async function getAuthSessionContext(): Promise<AuthSessionContext> {
   const schemaMissing =
     profileError?.code === "42P01" ||
     profileError?.code === "PGRST205" ||
+    profileError?.code === "42501" ||
     profileError?.message?.includes("does not exist");
 
   const typedProfile = (profile as Profile | null) ?? null;

@@ -28,6 +28,7 @@ An independent intellectual publishing platform for philosophy, psychology, meta
    2. `supabase/migrations/0002_rls_policies.sql`
    3. `supabase/migrations/0003_storage_buckets.sql`
    4. `supabase/migrations/0004_admin_sinvesintra.sql`
+   5. `supabase/migrations/0005_table_grants_and_backfill.sql`
 4. Keep **Confirm email** enabled in Supabase Authentication, then register at `/auth/sign-up` with `sinvesintra@gmail.com` to access `/admin`.
 5. Run locally:
    ```bash

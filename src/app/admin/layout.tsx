@@ -52,6 +52,8 @@ export default async function AdminLayout({
             <li>supabase/migrations/0001_initial_schema.sql</li>
             <li>supabase/migrations/0002_rls_policies.sql</li>
             <li>supabase/migrations/0003_storage_buckets.sql</li>
+            <li>supabase/migrations/0004_admin_sinvesintra.sql</li>
+            <li>supabase/migrations/0005_table_grants_and_backfill.sql</li>
           </ol>
         </div>
       </div>
