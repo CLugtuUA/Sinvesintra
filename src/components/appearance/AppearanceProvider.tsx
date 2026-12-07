@@ -1,0 +1,162 @@
+"use client";
+
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
+import {
+  APPEARANCE_STORAGE_KEY,
+  type AppearanceState,
+  DEFAULT_APPEARANCE_STATE,
+  type EnvironmentMode,
+  resolveThemeTokens,
+  type ThemeTokens,
+  TOKEN_CSS_VAR_MAP,
+} from "@/lib/theme/tokens";
+
+interface AppearanceContextValue {
+  state: AppearanceState;
+  resolvedTokens: ThemeTokens;
+  isCustomizerOpen: boolean;
+  setCustomizerOpen: (open: boolean) => void;
+  setEnvironment: (env: EnvironmentMode) => void;
+  setTokenOverride: (key: keyof ThemeTokens, value: string) => void;
+  resetOverrides: () => void;
+  resetAll: () => void;
+  setReaderMeasure: (measure: AppearanceState["readerMeasure"]) => void;
+  setReaderScale: (scale: AppearanceState["readerScale"]) => void;
+}
+
+const AppearanceContext = createContext<AppearanceContextValue | null>(null);
+
+function applyTokensToDocument(state: AppearanceState) {
+  const root = document.documentElement;
+  root.dataset.environment = state.environment;
+  const resolved = resolveThemeTokens(state);
+
+  (Object.keys(TOKEN_CSS_VAR_MAP) as Array<keyof ThemeTokens>).forEach((key) => {
+    const cssVar = TOKEN_CSS_VAR_MAP[key];
+    root.style.setProperty(cssVar, resolved[key]);
+  });
+}
+
+function readStoredAppearance(): AppearanceState {
+  if (typeof window === "undefined") return DEFAULT_APPEARANCE_STATE;
+  try {
+    const raw = window.localStorage.getItem(APPEARANCE_STORAGE_KEY);
+    if (!raw) return DEFAULT_APPEARANCE_STATE;
+    const parsed = JSON.parse(raw) as Partial<AppearanceState>;
+    const environment: EnvironmentMode =
+      parsed.environment === "esoteric" ? "esoteric" : "academic";
+    return {
+      environment,
+      overrides:
+        parsed.overrides && typeof parsed.overrides === "object" ? parsed.overrides : {},
+      readerMeasure:
+        parsed.readerMeasure === "narrow" || parsed.readerMeasure === "wide"
+          ? parsed.readerMeasure
+          : "standard",
+      readerScale:
+        parsed.readerScale === "compact" || parsed.readerScale === "large"
+          ? parsed.readerScale
+          : "standard",
+    };
+  } catch {
+    return DEFAULT_APPEARANCE_STATE;
+  }
+}
+
+export function AppearanceProvider({ children }: { children: React.ReactNode }) {
+  const [state, setState] = useState<AppearanceState>(() => readStoredAppearance());
+  const [isCustomizerOpen, setCustomizerOpen] = useState(false);
+
+  useEffect(() => {
+    applyTokensToDocument(state);
+    try {
+      window.localStorage.setItem(APPEARANCE_STORAGE_KEY, JSON.stringify(state));
+    } catch {
+      // Ignore storage quota errors in restricted browsing modes
+    }
+  }, [state]);
+
+  const setEnvironment = useCallback((environment: EnvironmentMode) => {
+    setState((prev) => ({
+      ...prev,
+      environment,
+      // Clear manual overrides when intentionally switching base environment
+      overrides: {},
+    }));
+  }, []);
+
+  const setTokenOverride = useCallback((key: keyof ThemeTokens, value: string) => {
+    setState((prev) => ({
+      ...prev,
+      overrides: {
+        ...prev.overrides,
+        [key]: value,
+      },
+    }));
+  }, []);
+
+  const resetOverrides = useCallback(() => {
+    setState((prev) => ({
+      ...prev,
+      overrides: {},
+    }));
+  }, []);
+
+  const resetAll = useCallback(() => {
+    setState(DEFAULT_APPEARANCE_STATE);
+  }, []);
+
+  const setReaderMeasure = useCallback((readerMeasure: AppearanceState["readerMeasure"]) => {
+    setState((prev) => ({ ...prev, readerMeasure }));
+  }, []);
+
+  const setReaderScale = useCallback((readerScale: AppearanceState["readerScale"]) => {
+    setState((prev) => ({ ...prev, readerScale }));
+  }, []);
+
+  const resolvedTokens = useMemo(() => resolveThemeTokens(state), [state]);
+
+  const value = useMemo<AppearanceContextValue>(
+    () => ({
+      state,
+      resolvedTokens,
+      isCustomizerOpen,
+      setCustomizerOpen,
+      setEnvironment,
+      setTokenOverride,
+      resetOverrides,
+      resetAll,
+      setReaderMeasure,
+      setReaderScale,
+    }),
+    [
+      state,
+      resolvedTokens,
+      isCustomizerOpen,
+      setEnvironment,
+      setTokenOverride,
+      resetOverrides,
+      resetAll,
+      setReaderMeasure,
+      setReaderScale,
+    ]
+  );
+
+  return <AppearanceContext.Provider value={value}>{children}</AppearanceContext.Provider>;
+}
+
+export function useAppearance() {
+  const ctx = useContext(AppearanceContext);
+  if (!ctx) {
+    throw new Error("useAppearance must be used inside AppearanceProvider");
+  }
+  return ctx;
+}
+

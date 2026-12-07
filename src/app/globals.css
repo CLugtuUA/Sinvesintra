@@ -1,0 +1,116 @@
+@import "tailwindcss";
+
+:root {
+  --color-bg-primary: #F6F3EC;
+  --color-bg-surface: #EFEAE0;
+  --color-bg-elevated: #FAF8F3;
+  --color-text-primary: #1A1815;
+  --color-text-secondary: #453F37;
+  --color-text-muted: #6F675C;
+  --color-accent: #7A2E22;
+  --color-accent-contrast: #FAF8F3;
+  --color-border: #C9C0B0;
+  --color-border-subtle: #E2DACB;
+  --color-ornament: #8A6F4D;
+}
+
+[data-environment="esoteric"] {
+  --color-bg-primary: #0E0D0C;
+  --color-bg-surface: #151311;
+  --color-bg-elevated: #1C1916;
+  --color-text-primary: #EAE2D3;
+  --color-text-secondary: #B9AF9E;
+  --color-text-muted: #847A6B;
+  --color-accent: #C5A059;
+  --color-accent-contrast: #110F0D;
+  --color-border: #363028;
+  --color-border-subtle: #24201B;
+  --color-ornament: #9E7E45;
+}
+
+@theme inline {
+  --color-ground: var(--color-bg-primary);
+  --color-surface: var(--color-bg-surface);
+  --color-elevated: var(--color-bg-elevated);
+  --color-ink: var(--color-text-primary);
+  --color-ink-secondary: var(--color-text-secondary);
+  --color-ink-muted: var(--color-text-muted);
+  --color-accent: var(--color-accent);
+  --color-accent-contrast: var(--color-accent-contrast);
+  --color-rule: var(--color-border);
+  --color-rule-subtle: var(--color-border-subtle);
+  --color-ornament: var(--color-ornament);
+
+  --font-display: var(--font-cormorant), Georgia, "Times New Roman", serif;
+  --font-serif: var(--font-newsreader), Georgia, "Times New Roman", serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+html {
+  background-color: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  font-family: var(--font-newsreader), Georgia, serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background-color: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  min-height: 100vh;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+::selection {
+  background-color: var(--color-accent);
+  color: var(--color-accent-contrast);
+}
+
+/* Classical editorial hairline focus outline */
+:focus-visible {
+  outline: 1px solid var(--color-accent);
+  outline-offset: 3px;
+}
+
+/* Subtle archival horizontal rule */
+.folio-rule {
+  border: 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.folio-double-rule {
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border-subtle);
+  height: 4px;
+}
+
+/* Corner registration marks for scholarly plates */
+.archival-frame {
+  position: relative;
+  border: 1px solid var(--color-border);
+  background-color: var(--color-bg-elevated);
+}
+
+.archival-frame::before,
+.archival-frame::after {
+  content: "";
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  pointer-events: none;
+}
+
+.archival-frame::before {
+  top: -1px;
+  left: -1px;
+  border-top: 2px solid var(--color-ornament);
+  border-left: 2px solid var(--color-ornament);
+}
+
+.archival-frame::after {
+  bottom: -1px;
+  right: -1px;
+  border-bottom: 2px solid var(--color-ornament);
+  border-right: 2px solid var(--color-ornament);
+}
+
