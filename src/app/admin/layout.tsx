@@ -1,7 +1,8 @@
 import React from "react";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { AdminNav } from "@/components/admin/AdminNav";
-import { requireAdminSession } from "@/lib/supabase/auth";
+import { isAllowedAdminEmail, requireAdminSession } from "@/lib/supabase/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -58,6 +59,10 @@ export default async function AdminLayout({
   }
 
   if (!ctx.isAdmin) {
+    if (!isAllowedAdminEmail(ctx.user?.email)) {
+      notFound();
+    }
+
     return (
       <div className="mx-auto max-w-3xl px-4 py-16 sm:px-8">
         <div className="archival-frame p-8 sm:p-10">
@@ -70,11 +75,11 @@ export default async function AdminLayout({
           <p className="mt-3 font-serif text-base leading-relaxed text-ink-secondary">
             Signed in as <span className="font-mono text-xs text-ink">{ctx.user?.email}</span>{" "}
             with role <span className="font-mono text-xs text-ink">{ctx.profile?.role ?? "reader"}</span>.
-            To promote this account to administrator, run the following command in your
-            Supabase SQL Editor:
+            Run <code className="font-mono text-xs">supabase/migrations/0004_admin_sinvesintra.sql</code>{" "}
+            or execute the following command in your Supabase SQL Editor:
           </p>
           <pre className="mt-5 overflow-x-auto border border-rule bg-surface p-4 font-mono text-xs text-ink">
-            {`update public.profiles set role = 'admin' where email = '${ctx.user?.email ?? "your-email"}';`}
+            {`update public.profiles set role = 'admin' where email = '${ctx.user?.email ?? "sinvesintra@gmail.com"}';`}
           </pre>
           <div className="mt-6 flex gap-3">
             <Link

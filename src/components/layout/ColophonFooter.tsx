@@ -1,8 +1,13 @@
+"use client";
+
 import React from "react";
 import Link from "next/link";
+import { useViewerSession } from "@/components/auth/ViewerSessionProvider";
 import { OrnamentRule } from "@/components/layout/OrnamentRule";
 
 export function ColophonFooter() {
+  const { isAdmin } = useViewerSession();
+
   return (
     <footer className="mt-20 border-t border-rule bg-surface">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-8">
@@ -63,7 +68,7 @@ export function ColophonFooter() {
 
           <div className="md:col-span-3">
             <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-ink-muted">
-              Governance &amp; Reading
+              Reading &amp; Library
             </p>
             <ul className="mt-3 space-y-2 font-serif text-sm text-ink-secondary">
               <li>
@@ -71,11 +76,13 @@ export function ColophonFooter() {
                   Reader Library &amp; Notes
                 </Link>
               </li>
-              <li>
-                <Link href="/admin" className="hover:text-accent">
-                  Administrative Pressroom
-                </Link>
-              </li>
+              {isAdmin && (
+                <li>
+                  <Link href="/admin" className="text-accent hover:underline">
+                    Administrative Pressroom
+                  </Link>
+                </li>
+              )}
             </ul>
           </div>
         </div>
@@ -88,4 +95,3 @@ export function ColophonFooter() {
     </footer>
   );
 }
-

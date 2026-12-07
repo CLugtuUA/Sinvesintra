@@ -18,6 +18,7 @@ An independent intellectual publishing platform for philosophy, psychology, meta
    ```
 2. Copy `.env.example` to `.env.local` and configure:
    - `NEXT_PUBLIC_SITE_URL`
+   - `ADMIN_EMAIL` (restricts admin access and visibility exclusively to that email, e.g. `sinvesintra@gmail.com`)
    - `NEXT_PUBLIC_SUPABASE_URL` (project base URL, e.g. `https://<ref>.supabase.co`)
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
    - `SUPABASE_SERVICE_ROLE_KEY`
@@ -26,10 +27,8 @@ An independent intellectual publishing platform for philosophy, psychology, meta
    1. `supabase/migrations/0001_initial_schema.sql`
    2. `supabase/migrations/0002_rls_policies.sql`
    3. `supabase/migrations/0003_storage_buckets.sql`
-4. Register a reader account at `/auth/sign-up`, then grant yourself admin role in Supabase SQL Editor:
-   ```sql
-   update public.profiles set role = 'admin' where email = 'your-email@example.com';
-   ```
+   4. `supabase/migrations/0004_admin_sinvesintra.sql`
+4. Keep **Confirm email** enabled in Supabase Authentication, then register at `/auth/sign-up` with `sinvesintra@gmail.com` to access `/admin`.
 5. Run locally:
    ```bash
    npm run dev

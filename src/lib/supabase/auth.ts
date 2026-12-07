@@ -7,6 +7,13 @@ export interface AuthSessionContext {
   schemaReady: boolean;
   user: { id: string; email: string | null } | null;
   profile: Profile | null;
+  isAdmin: boolean;
+}
+
+export function isAllowedAdminEmail(email: string | null | undefined): boolean {
+  const configured = (process.env.ADMIN_EMAIL ?? "").trim().toLowerCase();
+  if (!configured) return true;
+  return (email ?? "").trim().toLowerCase() === configured;
 }
 
 export async function getAuthSessionContext(): Promise<AuthSessionContext> {
@@ -17,6 +24,7 @@ export async function getAuthSessionContext(): Promise<AuthSessionContext> {
       schemaReady: false,
       user: null,
       profile: null,
+      isAdmin: false,
     };
   }
 
@@ -25,7 +33,6 @@ export async function getAuthSessionContext(): Promise<AuthSessionContext> {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    // Lightweight probe to check whether core schema has been migrated
     const { error: probeError } = await supabase
       .from("site_settings")
       .select("id")
@@ -36,6 +43,7 @@ export async function getAuthSessionContext(): Promise<AuthSessionContext> {
       schemaReady: !probeError,
       user: null,
       profile: null,
+      isAdmin: false,
     };
   }
 
@@ -50,11 +58,16 @@ export async function getAuthSessionContext(): Promise<AuthSessionContext> {
     profileError?.code === "PGRST205" ||
     profileError?.message?.includes("does not exist");
 
+  const typedProfile = (profile as Profile | null) ?? null;
+  const isAdmin =
+    typedProfile?.role === "admin" && isAllowedAdminEmail(user.email ?? null);
+
   return {
     isConfigured: true,
     schemaReady: !schemaMissing,
     user: { id: user.id, email: user.email ?? null },
-    profile: (profile as Profile | null) ?? null,
+    profile: typedProfile,
+    isAdmin,
   };
 }
 
@@ -70,9 +83,5 @@ export async function requireAuthenticatedUser(nextPath = "/account") {
 }
 
 export async function requireAdminSession() {
-  const ctx = await requireAuthenticatedUser("/admin");
-  return {
-    ...ctx,
-    isAdmin: ctx.profile?.role === "admin",
-  };
+  return requireAuthenticatedUser("/admin");
 }

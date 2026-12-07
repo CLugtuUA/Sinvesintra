@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, Palette, X } from "lucide-react";
 import { useAppearance } from "@/components/appearance/AppearanceProvider";
+import { useViewerSession } from "@/components/auth/ViewerSessionProvider";
 
 const PRIMARY_NAV = [
   { href: "/archive", label: "Archive" },
@@ -18,6 +19,7 @@ const PRIMARY_NAV = [
 export function Masthead() {
   const pathname = usePathname();
   const { state, setEnvironment, setCustomizerOpen } = useAppearance();
+  const { isAdmin } = useViewerSession();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
@@ -85,12 +87,14 @@ export function Masthead() {
             >
               Reader
             </Link>
-            <Link
-              href="/admin"
-              className="hidden font-mono text-[10px] uppercase tracking-wider text-ink-secondary hover:text-accent sm:inline-block"
-            >
-              Admin
-            </Link>
+            {isAdmin && (
+              <Link
+                href="/admin"
+                className="hidden font-mono text-[10px] uppercase tracking-wider text-accent hover:underline sm:inline-block"
+              >
+                Admin
+              </Link>
+            )}
           </div>
         </div>
       </div>
@@ -184,15 +188,17 @@ export function Masthead() {
                   Reader Account
                 </Link>
               </li>
-              <li>
-                <Link
-                  href="/admin"
-                  onClick={() => setMobileOpen(false)}
-                  className="block border border-rule-subtle px-3 py-2 font-mono text-xs uppercase tracking-[0.16em] text-ink-secondary hover:border-rule hover:text-ink"
-                >
-                  Administrative Dashboard
-                </Link>
-              </li>
+              {isAdmin && (
+                <li>
+                  <Link
+                    href="/admin"
+                    onClick={() => setMobileOpen(false)}
+                    className="block border border-accent px-3 py-2 font-mono text-xs uppercase tracking-[0.16em] text-accent hover:bg-surface"
+                  >
+                    Administrative Dashboard
+                  </Link>
+                </li>
+              )}
             </ul>
           </nav>
         )}

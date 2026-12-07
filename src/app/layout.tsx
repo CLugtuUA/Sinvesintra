@@ -3,7 +3,9 @@ import { Cormorant_Garamond, JetBrains_Mono, Newsreader } from "next/font/google
 import { AnalyticsTracker } from "@/components/analytics/AnalyticsTracker";
 import { AppearanceProvider } from "@/components/appearance/AppearanceProvider";
 import { AtelierCustomizerDrawer } from "@/components/appearance/AtelierCustomizerDrawer";
+import { ViewerSessionProvider } from "@/components/auth/ViewerSessionProvider";
 import { ChromeFrame } from "@/components/layout/ChromeFrame";
+import { getAuthSessionContext } from "@/lib/supabase/auth";
 import { APPEARANCE_STORAGE_KEY } from "@/lib/theme/tokens";
 import "./globals.css";
 
@@ -84,11 +86,16 @@ const THEME_INIT_SCRIPT = `
 })();
 `;
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const authCtx = await getAuthSessionContext().catch(() => ({
+    user: null,
+    isAdmin: false,
+  }));
+
   return (
     <html
       lang="en"
@@ -100,11 +107,15 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body className="flex min-h-screen flex-col bg-ground text-ink antialiased">
-        <AppearanceProvider>
-          <AnalyticsTracker />
-          <ChromeFrame>{children}</ChromeFrame>
-          <AtelierCustomizerDrawer />
-        </AppearanceProvider>
+        <ViewerSessionProvider
+          value={{ isSignedIn: Boolean(authCtx.user), isAdmin: authCtx.isAdmin }}
+        >
+          <AppearanceProvider>
+            <AnalyticsTracker />
+            <ChromeFrame>{children}</ChromeFrame>
+            <AtelierCustomizerDrawer />
+          </AppearanceProvider>
+        </ViewerSessionProvider>
       </body>
     </html>
   );
