@@ -1,22 +1,9 @@
 import React from "react";
 import Link from "next/link";
+import { AdminNav } from "@/components/admin/AdminNav";
 import { requireAdminSession } from "@/lib/supabase/auth";
 
 export const dynamic = "force-dynamic";
-
-const ADMIN_MODULES = [
-  { href: "/admin", label: "Overview" },
-  { href: "/admin/publications", label: "Publications" },
-  { href: "/admin/types", label: "Publication Types" },
-  { href: "/admin/categories", label: "Categories" },
-  { href: "/admin/collections", label: "Collections" },
-  { href: "/admin/visual-archive", label: "Visual Archive" },
-  { href: "/admin/3d-scenes", label: "3D Apparatus" },
-  { href: "/admin/bookstore", label: "Bookstore" },
-  { href: "/admin/newsletter", label: "Newsletter" },
-  { href: "/admin/appearance", label: "Appearance" },
-  { href: "/admin/analytics", label: "Analytics" },
-];
 
 export default async function AdminLayout({
   children,
@@ -119,20 +106,7 @@ export default async function AdminLayout({
             <p className="mt-1 font-display text-xl font-medium text-ink">
               Administration
             </p>
-            <nav aria-label="Admin Modules" className="mt-5 border-t border-rule-subtle pt-4">
-              <ul className="space-y-1">
-                {ADMIN_MODULES.map((mod) => (
-                  <li key={mod.href}>
-                    <Link
-                      href={mod.href}
-                      className="block border border-transparent px-3 py-2 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-secondary transition-colors hover:border-rule-subtle hover:bg-elevated hover:text-ink"
-                    >
-                      {mod.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
+            <AdminNav />
           </div>
         </aside>
 

@@ -52,12 +52,18 @@ const PLATFORM_DIVISIONS = [
   },
 ];
 
-async function getRegistryCounts() {
+async function getHomepageData() {
   try {
     const supabase = await createSupabaseServerClient();
-    if (!supabase) return { publications: 0, collections: 0, visualWorks: 0 };
+    if (!supabase) {
+      return {
+        counts: { publications: 0, collections: 0, visualWorks: 0 },
+        prospectusHeading: null as string | null,
+        prospectusSummary: null as string | null,
+      };
+    }
 
-    const [pubs, cols, visuals] = await Promise.all([
+    const [pubs, cols, visuals, settings] = await Promise.all([
       supabase
         .from("publications")
         .select("*", { count: "exact", head: true })
@@ -70,20 +76,37 @@ async function getRegistryCounts() {
         .from("visual_works")
         .select("*", { count: "exact", head: true })
         .eq("status", "published"),
+      supabase.from("site_settings").select("homepage_config").eq("id", 1).maybeSingle(),
     ]);
 
+    const hp = (settings.data?.homepage_config ?? {}) as Record<string, unknown>;
+
     return {
-      publications: pubs.error ? 0 : (pubs.count ?? 0),
-      collections: cols.error ? 0 : (cols.count ?? 0),
-      visualWorks: visuals.error ? 0 : (visuals.count ?? 0),
+      counts: {
+        publications: pubs.error ? 0 : (pubs.count ?? 0),
+        collections: cols.error ? 0 : (cols.count ?? 0),
+        visualWorks: visuals.error ? 0 : (visuals.count ?? 0),
+      },
+      prospectusHeading:
+        typeof hp.prospectus_heading === "string" && hp.prospectus_heading.trim()
+          ? hp.prospectus_heading
+          : null,
+      prospectusSummary:
+        typeof hp.prospectus_summary === "string" && hp.prospectus_summary.trim()
+          ? hp.prospectus_summary
+          : null,
     };
   } catch {
-    return { publications: 0, collections: 0, visualWorks: 0 };
+    return {
+      counts: { publications: 0, collections: 0, visualWorks: 0 },
+      prospectusHeading: null as string | null,
+      prospectusSummary: null as string | null,
+    };
   }
 }
 
 export default async function HomePage() {
-  const counts = await getRegistryCounts();
+  const { counts, prospectusHeading, prospectusSummary } = await getHomepageData();
   const isEmpty =
     counts.publications === 0 && counts.collections === 0 && counts.visualWorks === 0;
 
@@ -96,12 +119,12 @@ export default async function HomePage() {
             Folio I · Editorial Prospectus
           </p>
           <h1 className="mt-4 font-display text-4xl font-medium leading-[1.08] tracking-tight text-ink sm:text-6xl">
-            Philosophy, psychology, metaphysics, esoteric studies, and visual inquiry.
+            {prospectusHeading ??
+              "Philosophy, psychology, metaphysics, esoteric studies, and visual inquiry."}
           </h1>
           <p className="mt-6 max-w-2xl font-serif text-lg leading-relaxed text-ink-secondary">
-            Analytical Musings of Sinvesintra is structured as an independent scholarly
-            archive and reading chamber. Every publication, taxonomy, collection, visual
-            plate, and edition is governed directly through its administrative catalog.
+            {prospectusSummary ??
+              "Analytical Musings of Sinvesintra is structured as an independent scholarly archive and reading chamber. Every publication, taxonomy, collection, visual plate, and edition is governed directly through its administrative catalog."}
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-4">
             <Link

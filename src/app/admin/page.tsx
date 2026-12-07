@@ -1,4 +1,5 @@
 import React from "react";
+import Link from "next/link";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
@@ -36,12 +37,12 @@ export default async function AdminOverviewPage() {
   }
 
   const metrics = [
-    { label: "Publications", value: counts.publications },
-    { label: "Publication Types", value: counts.types },
-    { label: "Categories", value: counts.categories },
-    { label: "Collections", value: counts.collections },
-    { label: "Visual Works", value: counts.visualWorks },
-    { label: "Bookstore Editions", value: counts.products },
+    { label: "Publications", value: counts.publications, href: "/admin/publications" },
+    { label: "Publication Types", value: counts.types, href: "/admin/types" },
+    { label: "Categories", value: counts.categories, href: "/admin/categories" },
+    { label: "Collections", value: counts.collections, href: "/admin/collections" },
+    { label: "Visual Works", value: counts.visualWorks, href: "/admin/visual-archive" },
+    { label: "Bookstore Editions", value: counts.products, href: "/admin/bookstore" },
   ];
 
   return (
@@ -61,24 +62,54 @@ export default async function AdminOverviewPage() {
 
       <div className="grid grid-cols-2 border-t border-l border-rule sm:grid-cols-3">
         {metrics.map((m) => (
-          <div key={m.label} className="border-r border-b border-rule bg-elevated p-5">
+          <Link
+            key={m.label}
+            href={m.href}
+            className="border-r border-b border-rule bg-elevated p-5 transition-colors hover:bg-surface"
+          >
             <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink-muted">
               {m.label}
             </p>
             <p className="mt-3 font-display text-3xl font-medium text-ink">{m.value}</p>
-          </div>
+          </Link>
         ))}
       </div>
 
       <section className="archival-frame p-6">
         <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-ornament">
-          Stage Status
+          Active Stage 3 Modules
         </p>
         <p className="mt-2 font-serif text-sm leading-relaxed text-ink-secondary">
-          Stage 2 authentication and role-based access control are active. Taxonomy CRUD
-          modules (Publication Types, Categories, Collections, and Appearance Defaults) will
-          be mounted in Stage 3.
+          Custom Publication Types, Categories, Collections, and Site Appearance Defaults
+          are active. Begin by defining your custom publication types and disciplinary
+          categories before authoring publications in Stage 4.
         </p>
+        <div className="mt-5 flex flex-wrap gap-3">
+          <Link
+            href="/admin/types"
+            className="border border-rule bg-surface px-4 py-2 font-mono text-[11px] uppercase tracking-wider text-ink hover:border-accent"
+          >
+            Configure Publication Types
+          </Link>
+          <Link
+            href="/admin/categories"
+            className="border border-rule bg-surface px-4 py-2 font-mono text-[11px] uppercase tracking-wider text-ink hover:border-accent"
+          >
+            Manage Categories
+          </Link>
+          <Link
+            href="/admin/collections"
+            className="border border-rule bg-surface px-4 py-2 font-mono text-[11px] uppercase tracking-wider text-ink hover:border-accent"
+          >
+            Assemble Collections
+          </Link>
+          <Link
+            href="/admin/appearance"
+            className="border border-rule bg-surface px-4 py-2 font-mono text-[11px] uppercase tracking-wider text-ink hover:border-accent"
+          >
+            Site Appearance
+          </Link>
+        </div>
       </section>
     </div>
   );
