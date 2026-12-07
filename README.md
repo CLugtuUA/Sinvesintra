@@ -22,7 +22,6 @@ An independent intellectual publishing platform for philosophy, psychology, meta
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
    - `SUPABASE_SERVICE_ROLE_KEY`
    - `NEXT_PUBLIC_PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, `PAYPAL_WEBHOOK_ID`, `PAYPAL_ENVIRONMENT`
-   - `PAYPAL_DONATION_PLAN_ID` (active monthly PayPal plan ID; required for monthly support)
 3. Apply SQL migrations in your Supabase SQL Editor in order:
    1. `supabase/migrations/0001_initial_schema.sql`
    2. `supabase/migrations/0002_rls_policies.sql`
@@ -47,9 +46,9 @@ Point your PayPal Developer App Webhook to `https://<your-domain>/api/webhooks/p
 - `PAYMENT.SALE.COMPLETED`, `PAYMENT.SALE.REFUNDED`, and `PAYMENT.SALE.REVERSED`
 - `BILLING.SUBSCRIPTION.ACTIVATED`, `BILLING.SUBSCRIPTION.CANCELLED`, `BILLING.SUBSCRIPTION.SUSPENDED`, and `BILLING.SUBSCRIPTION.EXPIRED`
 
-Set the webhook ID as `PAYPAL_WEBHOOK_ID`. For monthly support, create an active USD plan with one regular monthly billing cycle in the same PayPal environment as your API credentials and set its ID as `PAYPAL_DONATION_PLAN_ID`; the server applies the donor-selected amount as the subscription price override. Keep sandbox and live plan IDs separate.
+Set the webhook ID as `PAYPAL_WEBHOOK_ID`. The site accepts one-time donations only. Keep the sale and subscription events configured if there are monthly agreements created before this change; their payments and status changes will continue to be recorded.
 
-Paid bookstore checkout requires a signed-in reader account. Donations accept guest checkout and custom one-time or monthly amounts from $1 to $1,000 USD. Monthly gifts can be managed or cancelled in the donor's PayPal account; donations are voluntary support and are not represented as tax-deductible. Apply migrations `0010_payment_hardening.sql` and `0011_donations.sql` before enabling these payment flows. Keep `PAYPAL_CLIENT_SECRET` and `SUPABASE_SERVICE_ROLE_KEY` server-only.
+Paid bookstore checkout requires a signed-in reader account. Donations accept guest checkout and custom one-time amounts from $1 to $1,000 USD. Donations are voluntary support and are not represented as tax-deductible. Previously created monthly agreements remain active until cancelled by the donor in PayPal. Apply migrations `0010_payment_hardening.sql` and `0011_donations.sql` before enabling these payment flows. Keep `PAYPAL_CLIENT_SECRET` and `SUPABASE_SERVICE_ROLE_KEY` server-only.
 
 ## Custom 3D Models
 Visit `/admin/3d-scenes` to upload a `.glb` or `.gltf` asset to the `3d-models` bucket and toggle it active on `/experience`, or leave the built-in procedural Polyhedral Armillary active.

@@ -12,17 +12,9 @@ type DonationCopy = Pick<
   | "donation_amount_label"
   | "donation_amount_placeholder"
   | "donation_amount_help"
-  | "donation_frequency_label"
-  | "donation_one_time_label"
-  | "donation_monthly_label"
-  | "donation_monthly_unavailable"
-  | "donation_monthly_terms"
-  | "donation_one_time_amount_label"
-  | "donation_monthly_amount_label"
+  | "donation_amount_caption"
   | "donation_invalid_amount"
   | "donation_one_time_success"
-  | "donation_monthly_success"
-  | "donation_missing_subscription"
   | "donation_missing_order"
   | "donation_capture_failed"
   | "donation_checkout_error"
@@ -31,17 +23,14 @@ type DonationCopy = Pick<
 
 interface DonationWidgetProps {
   paypalClientId: string;
-  recurringEnabled: boolean;
   copy: DonationCopy;
 }
 
 export function DonationWidget({
   paypalClientId,
-  recurringEnabled,
   copy,
 }: DonationWidgetProps) {
   const [amount, setAmount] = useState("");
-  const [frequency, setFrequency] = useState<"one_time" | "monthly">("one_time");
   const [requestId, setRequestId] = useState("");
   const [message, setMessage] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -64,7 +53,7 @@ export function DonationWidget({
 
   return (
     <div className="mx-auto max-w-xl space-y-5 border border-rule bg-surface p-5 text-left sm:p-7">
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div>
         <label className="block">
           <span className="mb-2 block font-mono text-[10px] uppercase tracking-[0.16em] text-ink-muted">
             {copy.donation_amount_label}
@@ -92,150 +81,47 @@ export function DonationWidget({
             {copy.donation_amount_help}
           </span>
         </label>
-
-        <fieldset>
-          <legend className="mb-2 font-mono text-[10px] uppercase tracking-[0.16em] text-ink-muted">
-            {copy.donation_frequency_label}
-          </legend>
-          <div className="grid grid-cols-2 gap-2">
-            <label className="flex items-center gap-2 border border-rule px-3 py-2 font-serif text-sm text-ink">
-              <input
-                type="radio"
-                name="donation-frequency"
-                value="one_time"
-                checked={frequency === "one_time"}
-                onChange={() => {
-                  setFrequency("one_time");
-                  setRequestId("");
-                  setMessage(null);
-                  setErrorMessage(null);
-                }}
-              />
-              {copy.donation_one_time_label}
-            </label>
-            <label
-              className={`flex items-center gap-2 border border-rule px-3 py-2 font-serif text-sm ${
-                recurringEnabled ? "text-ink" : "text-ink-muted"
-              }`}
-            >
-              <input
-                type="radio"
-                name="donation-frequency"
-                value="monthly"
-                checked={frequency === "monthly"}
-                disabled={!recurringEnabled}
-                onChange={() => {
-                  setFrequency("monthly");
-                  setRequestId("");
-                  setMessage(null);
-                  setErrorMessage(null);
-                }}
-              />
-              {copy.donation_monthly_label}
-            </label>
-          </div>
-          {!recurringEnabled && (
-            <span className="mt-1 block font-serif text-xs text-ink-muted">
-              {copy.donation_monthly_unavailable}
-            </span>
-          )}
-        </fieldset>
       </div>
-
-      {frequency === "monthly" && recurringEnabled && (
-        <p className="font-serif text-xs leading-relaxed text-ink-muted">
-          {copy.donation_monthly_terms}
-        </p>
-      )}
 
       {validAmount ? (
         <div className="space-y-3">
           <p className="font-mono text-xs uppercase tracking-[0.12em] text-ornament">
-            {frequency === "monthly"
-              ? copy.donation_monthly_amount_label
-              : copy.donation_one_time_amount_label}
-            :{" "}
+            {copy.donation_amount_caption}:{" "}
             {formatPriceCents(amountCents, "USD")}
           </p>
           <PayPalScriptProvider
-            key={frequency}
             options={{
               clientId: paypalClientId,
               currency: "USD",
-              intent: frequency === "monthly" ? "subscription" : "capture",
-              ...(frequency === "monthly" ? { vault: true } : {}),
+              intent: "capture",
             }}
           >
             <PayPalButtons
-              forceReRender={[frequency, amountCents, requestId]}
+              forceReRender={[amountCents, requestId]}
               style={{ layout: "vertical", shape: "rect", label: "pay" }}
-              createOrder={
-                frequency === "one_time"
-                  ? async () => {
-                      setErrorMessage(null);
-                      const currentRequestId = requestId || crypto.randomUUID();
-                      setRequestId(currentRequestId);
-                      const response = await fetch("/api/paypal/donations/orders", {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({
-                          amountCents,
-                          requestId: currentRequestId,
-                        }),
-                      });
-                      const data = (await response.json()) as {
-                        paypalOrderId?: string;
-                        error?: string;
-                      };
-                      if (!response.ok || !data.paypalOrderId) {
-                        throw new Error(data.error ?? copy.donation_checkout_error);
-                      }
-                      return data.paypalOrderId;
-                    }
-                  : undefined
-              }
-              createSubscription={
-                frequency === "monthly"
-                  ? async () => {
-                      setErrorMessage(null);
-                      const currentRequestId = requestId || crypto.randomUUID();
-                      setRequestId(currentRequestId);
-                      const response = await fetch(
-                        "/api/paypal/donations/subscriptions",
-                        {
-                          method: "POST",
-                          headers: { "Content-Type": "application/json" },
-                          body: JSON.stringify({
-                            amountCents,
-                            requestId: currentRequestId,
-                          }),
-                        }
-                      );
-                      const data = (await response.json()) as {
-                        paypalSubscriptionId?: string;
-                        error?: string;
-                      };
-                      if (!response.ok || !data.paypalSubscriptionId) {
-                        throw new Error(
-                          data.error ?? copy.donation_checkout_error
-                        );
-                      }
-                      return data.paypalSubscriptionId;
-                    }
-                  : undefined
-              }
+              createOrder={async () => {
+                setErrorMessage(null);
+                const currentRequestId = requestId || crypto.randomUUID();
+                setRequestId(currentRequestId);
+                const response = await fetch("/api/paypal/donations/orders", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    amountCents,
+                    requestId: currentRequestId,
+                  }),
+                });
+                const data = (await response.json()) as {
+                  paypalOrderId?: string;
+                  error?: string;
+                };
+                if (!response.ok || !data.paypalOrderId) {
+                  throw new Error(data.error ?? copy.donation_checkout_error);
+                }
+                return data.paypalOrderId;
+              }}
               onApprove={async (data) => {
                 setErrorMessage(null);
-                if (frequency === "monthly") {
-                  if (!data.subscriptionID) {
-                    setErrorMessage(copy.donation_missing_subscription);
-                    return;
-                  }
-                  setMessage(copy.donation_monthly_success);
-                  setRequestId("");
-                  return;
-                }
-
                 if (!data.orderID) {
                   setErrorMessage(copy.donation_missing_order);
                   return;

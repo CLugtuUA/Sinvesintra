@@ -281,10 +281,6 @@ export default async function HomePage() {
           <div className="mt-7">
             <DonationWidget
               paypalClientId={paypalConfig.isConfigured ? paypalConfig.clientId : ""}
-              recurringEnabled={
-                paypalConfig.isConfigured &&
-                Boolean(paypalConfig.donationPlanId && paypalConfig.webhookId)
-              }
               copy={copy}
             />
           </div>

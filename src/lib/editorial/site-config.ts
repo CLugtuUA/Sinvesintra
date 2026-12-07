@@ -61,17 +61,9 @@ export interface SiteCopyConfig {
   donation_amount_label: string;
   donation_amount_placeholder: string;
   donation_amount_help: string;
-  donation_frequency_label: string;
-  donation_one_time_label: string;
-  donation_monthly_label: string;
-  donation_monthly_unavailable: string;
-  donation_monthly_terms: string;
-  donation_one_time_amount_label: string;
-  donation_monthly_amount_label: string;
+  donation_amount_caption: string;
   donation_invalid_amount: string;
   donation_one_time_success: string;
-  donation_monthly_success: string;
-  donation_missing_subscription: string;
   donation_missing_order: string;
   donation_capture_failed: string;
   donation_checkout_error: string;
@@ -151,7 +143,7 @@ export const DEFAULT_SITE_COPY: SiteCopyConfig = {
   home_recent_link: "View complete archive",
   home_division_action: "Open Division",
   home_support_kicker: "Independent publishing, sustained by readers",
-  home_support_heading: "Support Sinvesintra",
+  home_support_heading: "Support my work",
   home_support_summary:
     "Help sustain an independent space for analytical writing, visual research, and open inquiry.",
   donation_gateway_pending_heading: "PayPal support is not configured",
@@ -160,20 +152,9 @@ export const DEFAULT_SITE_COPY: SiteCopyConfig = {
   donation_amount_label: "Contribution amount (USD)",
   donation_amount_placeholder: "10.00",
   donation_amount_help: "Enter any amount from $1.00 to $1,000.00.",
-  donation_frequency_label: "Frequency",
-  donation_one_time_label: "One-time",
-  donation_monthly_label: "Monthly",
-  donation_monthly_unavailable:
-    "Monthly support needs a PayPal plan and webhook configuration.",
-  donation_monthly_terms:
-    "Monthly payments continue until cancelled. Manage or cancel your subscription through your PayPal account.",
-  donation_one_time_amount_label: "One-time support",
-  donation_monthly_amount_label: "Monthly support",
+  donation_amount_caption: "Your support",
   donation_invalid_amount: "Enter a valid amount between $1.00 and $1,000.00.",
-  donation_one_time_success: "Thank you for supporting Sinvesintra.",
-  donation_monthly_success:
-    "Thank you. Your monthly support was approved and will be recorded from PayPal’s confirmation.",
-  donation_missing_subscription: "PayPal did not confirm the subscription.",
+  donation_one_time_success: "Thank you for supporting my work.",
   donation_missing_order: "PayPal did not return the donation order.",
   donation_capture_failed: "Unable to confirm donation.",
   donation_checkout_error: "PayPal checkout encountered an error. Please try again.",
@@ -260,7 +241,17 @@ export function mergeSiteCopy(raw: Record<string, unknown> | null | undefined): 
   (Object.keys(DEFAULT_SITE_COPY) as Array<keyof SiteCopyConfig>).forEach((key) => {
     const val = raw[key];
     if (typeof val === "string" && val.trim().length > 0) {
-      merged[key] = val.trim();
+      const trimmed = val.trim();
+      if (key === "home_support_heading" && trimmed === "Support Sinvesintra") {
+        merged[key] = DEFAULT_SITE_COPY.home_support_heading;
+      } else if (
+        key === "donation_one_time_success" &&
+        trimmed === "Thank you for supporting Sinvesintra."
+      ) {
+        merged[key] = DEFAULT_SITE_COPY.donation_one_time_success;
+      } else {
+        merged[key] = trimmed;
+      }
     }
   });
   return merged;
