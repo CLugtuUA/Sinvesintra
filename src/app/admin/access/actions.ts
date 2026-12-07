@@ -1,6 +1,7 @@
 "use server";
 
 import { z } from "zod";
+import { revalidatePath } from "next/cache";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 export type AdminAccessActionResult<T = null> =
@@ -19,6 +20,10 @@ const passwordSchema = z
 
 const adminEmailSchema = z.object({
   email: z.string().trim().email("Enter a valid email address.").max(254),
+});
+
+const profileSchema = z.object({
+  displayName: z.string().trim().min(1, "Enter a display name.").max(80),
 });
 
 async function getAdminSession() {
@@ -46,6 +51,44 @@ async function getAdminSession() {
   }
 
   return { supabase, error: null };
+}
+
+export async function updateAdminProfileAction(
+  payload: unknown
+): Promise<AdminAccessActionResult<{ displayName: string }>> {
+  const auth = await getAdminSession();
+  if (auth.error || !auth.supabase) {
+    return { ok: false, error: auth.error ?? "Authentication required." };
+  }
+
+  const parsed = profileSchema.safeParse(payload);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      error: parsed.error.issues[0]?.message ?? "Enter a valid display name.",
+    };
+  }
+
+  const { data: userData } = await auth.supabase.auth.getUser();
+  if (!userData.user) {
+    return { ok: false, error: "Authentication required." };
+  }
+
+  const { error } = await auth.supabase
+    .from("profiles")
+    .update({ display_name: parsed.data.displayName })
+    .eq("id", userData.user.id);
+
+  if (error) {
+    return { ok: false, error: error.message };
+  }
+
+  revalidatePath("/admin", "layout");
+  return {
+    ok: true,
+    data: { displayName: parsed.data.displayName },
+    message: "Administrator profile updated.",
+  };
 }
 
 export async function updateAdminPasswordAction(

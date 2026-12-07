@@ -45,6 +45,8 @@ Visit `/admin/3d-scenes` to upload a `.glb` or `.gltf` asset to the `3d-models` 
 ## Administrator Access
 Use `/admin/access` to set or change the current administrator's password and approve additional administrator email addresses. Approved addresses are granted the administrator role when their account is created or when they next sign in. The dashboard does not send invitations; the email owner must authenticate through the configured Supabase provider.
 
+For forgotten passwords, use **Forgot password?** on `/auth/sign-in`, then follow the email link to set a new password. Add `https://<your-domain>/auth/callback` to the Supabase Authentication redirect URL allowlist (and `http://localhost:3000/auth/callback` for local development).
+
 ## Verification Commands
 ```bash
 npm run lint

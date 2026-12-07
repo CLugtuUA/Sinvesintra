@@ -13,7 +13,11 @@ function SignInForm() {
   const [mode, setMode] = useState<"password" | "magic">("password");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [statusMessage, setStatusMessage] = useState<string | null>(
+    searchParams.get("password-updated") === "1"
+      ? "Your password was updated. Sign in with the new password."
+      : null
+  );
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -54,6 +58,37 @@ function SignInForm() {
     } catch (err) {
       setErrorMessage(
         err instanceof Error ? err.message : "Unable to authenticate at this time."
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleForgotPassword() {
+    setErrorMessage(null);
+    setStatusMessage(null);
+
+    const emailInput = document.getElementById("signin-email") as HTMLInputElement | null;
+    if (!emailInput?.reportValidity()) return;
+
+    setLoading(true);
+    try {
+      const supabase = createSupabaseBrowserClient();
+      const redirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent("/auth/reset-password")}`;
+      const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+        redirectTo,
+      });
+
+      if (error) {
+        setErrorMessage(error.message);
+      } else {
+        setStatusMessage(
+          "If an account exists for that address, a password reset link will arrive shortly."
+        );
+      }
+    } catch (err) {
+      setErrorMessage(
+        err instanceof Error ? err.message : "Unable to request a password reset right now."
       );
     } finally {
       setLoading(false);
@@ -169,6 +204,14 @@ function SignInForm() {
               : mode === "password"
                 ? "Sign In"
                 : "Send Verification Link"}
+          </button>
+          <button
+            type="button"
+            onClick={handleForgotPassword}
+            disabled={loading}
+            className="w-full py-2 font-mono text-[10px] uppercase tracking-wider text-ink-secondary underline-offset-4 transition-colors hover:text-ink hover:underline disabled:opacity-60"
+          >
+            Forgot password?
           </button>
         </form>
       </div>

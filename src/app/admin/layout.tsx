@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { AdminNav } from "@/components/admin/AdminNav";
+import { AdminProfileControls } from "@/components/admin/AdminProfileControls";
 import { requireAdminSession } from "@/lib/supabase/auth";
 
 export const dynamic = "force-dynamic";
@@ -107,6 +108,12 @@ export default async function AdminLayout({
               Administration
             </p>
             <AdminNav />
+            {ctx.user && (
+              <AdminProfileControls
+                email={ctx.user.email ?? "Administrator account"}
+                initialDisplayName={ctx.profile?.display_name ?? ""}
+              />
+            )}
           </div>
         </aside>
 
