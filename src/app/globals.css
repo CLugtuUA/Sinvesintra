@@ -415,23 +415,13 @@ body > main {
 }
 
 .homepage-opening h1 {
-  font-size: clamp(3.75rem, 7vw, 6.75rem);
+  font-size: clamp(3rem, 5vw, 4.5rem);
   line-height: 0.98;
 }
 
 .homepage-opening-copy > p:nth-of-type(2) {
-  font-size: clamp(1.25rem, 1.8vw, 1.55rem);
+  font-size: clamp(1.125rem, 1.5vw, 1.3rem);
   line-height: 1.6;
-}
-
-.homepage-opening .font-mono,
-.homepage-opening-actions,
-.homepage-index-card-heading,
-.homepage-index-card-metrics,
-.discipline-grid,
-.division-atlas,
-main section .font-mono {
-  letter-spacing: 0.16em;
 }
 
 .discipline-grid {
@@ -458,14 +448,14 @@ main section .font-mono {
 .discipline-grid-item h3 {
   max-width: 18rem;
   padding-right: 4.5rem;
-  font-size: clamp(1.75rem, 2.5vw, 2.25rem);
+  font-size: clamp(1.5rem, 2vw, 1.875rem);
   line-height: 1.05;
 }
 
 .discipline-grid-item p {
   max-width: 30rem;
   padding-right: 4.5rem;
-  font-size: clamp(1.05rem, 1.4vw, 1.2rem);
+  font-size: clamp(1rem, 1.2vw, 1.1rem);
   line-height: 1.55;
 }
 
@@ -505,13 +495,12 @@ main section .font-mono {
 }
 
 main section h2 {
-  font-size: clamp(2.25rem, 4.5vw, 3.75rem);
+  font-size: clamp(2rem, 3.5vw, 2.75rem);
   line-height: 1.05;
 }
 
-main section > div > p,
 main section p.font-serif {
-  font-size: clamp(1.05rem, 1.4vw, 1.22rem);
+  font-size: clamp(1rem, 1.2vw, 1.125rem);
   line-height: 1.65;
 }
 
@@ -883,7 +872,7 @@ main section p.font-serif {
     padding: 1.5rem;
   }
   .homepage-opening h1 {
-    font-size: clamp(3.15rem, 15vw, 4.5rem);
+    font-size: clamp(2.75rem, 13vw, 3.5rem);
   }
   .discipline-grid { grid-template-columns: 1fr; }
   .homepage-index-card { min-height: 20rem; }
