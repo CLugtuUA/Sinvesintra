@@ -62,6 +62,11 @@ export function ColophonFooter({ copy }: { copy: SiteCopyConfig }) {
                   {copy.div_newsletter_title}
                 </Link>
               </li>
+              <li>
+                <Link href="/#support" className="hover:text-accent">
+                  Support this work
+                </Link>
+              </li>
             </ul>
           </div>
 

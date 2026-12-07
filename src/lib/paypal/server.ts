@@ -2,6 +2,7 @@ import {
   Client,
   Environment,
   OrdersController,
+  SubscriptionsController,
   type Order,
 } from "@paypal/paypal-server-sdk";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
@@ -10,6 +11,7 @@ export function getPayPalConfig() {
   const clientId = (process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID ?? "").trim();
   const clientSecret = (process.env.PAYPAL_CLIENT_SECRET ?? "").trim();
   const webhookId = (process.env.PAYPAL_WEBHOOK_ID ?? "").trim();
+  const donationPlanId = (process.env.PAYPAL_DONATION_PLAN_ID ?? "").trim();
   const envName =
     (process.env.PAYPAL_ENVIRONMENT ?? "sandbox").trim().toLowerCase() === "production"
       ? "production"
@@ -19,6 +21,7 @@ export function getPayPalConfig() {
     clientId,
     clientSecret,
     webhookId,
+    donationPlanId,
     envName,
     apiBaseUrl:
       envName === "production"
@@ -28,13 +31,13 @@ export function getPayPalConfig() {
   };
 }
 
-export function createPayPalOrdersController() {
+function createPayPalClient() {
   const cfg = getPayPalConfig();
   if (!cfg.isConfigured) {
     return null;
   }
 
-  const client = new Client({
+  return new Client({
     clientCredentialsAuthCredentials: {
       oAuthClientId: cfg.clientId,
       oAuthClientSecret: cfg.clientSecret,
@@ -43,8 +46,16 @@ export function createPayPalOrdersController() {
     environment:
       cfg.envName === "production" ? Environment.Production : Environment.Sandbox,
   });
+}
 
-  return new OrdersController(client);
+export function createPayPalOrdersController() {
+  const client = createPayPalClient();
+  return client ? new OrdersController(client) : null;
+}
+
+export function createPayPalSubscriptionsController() {
+  const client = createPayPalClient();
+  return client ? new SubscriptionsController(client) : null;
 }
 
 /**

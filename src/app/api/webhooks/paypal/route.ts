@@ -11,11 +11,18 @@ interface PayPalWebhookEvent {
   event_type?: string;
   resource?: {
     id?: string;
+    status?: string;
+    billing_agreement_id?: string;
     amount?: {
       value?: string;
       currency_code?: string;
+      total?: string;
+      currency?: string;
     };
     payer?: {
+      email_address?: string;
+    };
+    subscriber?: {
       email_address?: string;
     };
     supplementary_data?: {
@@ -96,30 +103,54 @@ export async function POST(request: Request) {
     let completionStatus: "processed" | "ignored" = "ignored";
 
     if (eventType === "PAYMENT.CAPTURE.COMPLETED" && paypalOrderId) {
-      const { data: order, error: orderError } = await admin
-        .from("orders")
-        .select("paypal_order_id")
-        .eq("paypal_order_id", paypalOrderId)
-        .maybeSingle();
+      const [orderResult, donationResult] = await Promise.all([
+        admin
+          .from("orders")
+          .select("paypal_order_id")
+          .eq("paypal_order_id", paypalOrderId)
+          .maybeSingle(),
+        admin
+          .from("donations")
+          .select("paypal_order_id")
+          .eq("paypal_order_id", paypalOrderId)
+          .maybeSingle(),
+      ]);
 
-      if (orderError) throw new Error(orderError.message);
+      if (orderResult.error) throw new Error(orderResult.error.message);
+      if (donationResult.error) throw new Error(donationResult.error.message);
 
-      if (order && resource?.id && resource.amount?.value && resource.amount.currency_code) {
-        const amountTotalCents = paypalDecimalToCents(resource.amount.value);
-        if (amountTotalCents === null) {
-          throw new Error("PayPal capture event contains an invalid amount.");
-        }
+      const amountValue = resource?.amount?.value ?? resource?.amount?.total;
+      const currency = resource?.amount?.currency_code ?? resource?.amount?.currency;
+      const amountTotalCents = amountValue
+        ? paypalDecimalToCents(amountValue)
+        : null;
 
+      if (orderResult.data && resource?.id && amountTotalCents !== null && currency) {
         await settlePayPalOrderAndGrantEntitlements({
           paypalOrderId,
           captureId: resource.id,
           payerEmail: resource.payer?.email_address ?? null,
           amountTotalCents,
-          currency: resource.amount.currency_code,
+          currency,
           rawPayload: event as Record<string, unknown>,
         });
         completionStatus = "processed";
-      } else if (order) {
+      } else if (
+        donationResult.data &&
+        resource?.id &&
+        amountTotalCents !== null &&
+        currency
+      ) {
+        const { error: settleError } = await admin.rpc("settle_paypal_donation", {
+          p_paypal_order_id: paypalOrderId,
+          p_paypal_payment_id: resource.id,
+          p_amount_cents: amountTotalCents,
+          p_currency: currency,
+          p_donor_email: resource.payer?.email_address ?? null,
+        });
+        if (settleError) throw new Error(settleError.message);
+        completionStatus = "processed";
+      } else if (orderResult.data || donationResult.data) {
         throw new Error("PayPal capture event is missing settlement details.");
       }
     } else if (
@@ -127,16 +158,115 @@ export async function POST(request: Request) {
         eventType === "PAYMENT.CAPTURE.REVERSED") &&
       (captureId || paypalOrderId)
     ) {
-      const { data: orderId, error: refundError } = await admin.rpc(
-        "refund_paypal_order",
-        {
-          p_capture_id: captureId,
-          p_paypal_order_id: paypalOrderId,
-        }
-      );
+      if (captureId) {
+        const { data: donation, error: donationLookupError } = await admin
+          .from("donations")
+          .select("id")
+          .eq("paypal_payment_id", captureId)
+          .maybeSingle();
 
-      if (refundError) throw new Error(refundError.message);
-      if (orderId) completionStatus = "processed";
+        if (donationLookupError) throw new Error(donationLookupError.message);
+
+        if (donation) {
+          const { error: donationRefundError } = await admin.rpc(
+            "refund_paypal_donation",
+            { p_paypal_payment_id: captureId }
+          );
+          if (donationRefundError) throw new Error(donationRefundError.message);
+          completionStatus = "processed";
+        } else {
+          const { data: orderId, error: refundError } = await admin.rpc(
+            "refund_paypal_order",
+            {
+              p_capture_id: captureId,
+              p_paypal_order_id: paypalOrderId,
+            }
+          );
+
+          if (refundError) throw new Error(refundError.message);
+          if (orderId) completionStatus = "processed";
+        }
+      } else if (paypalOrderId) {
+        const { data: orderId, error: refundError } = await admin.rpc(
+          "refund_paypal_order",
+          { p_capture_id: null, p_paypal_order_id: paypalOrderId }
+        );
+        if (refundError) throw new Error(refundError.message);
+        if (orderId) completionStatus = "processed";
+      }
+    } else if (
+      eventType === "BILLING.SUBSCRIPTION.ACTIVATED" ||
+      eventType === "BILLING.SUBSCRIPTION.SUSPENDED" ||
+      eventType === "BILLING.SUBSCRIPTION.CANCELLED" ||
+      eventType === "BILLING.SUBSCRIPTION.EXPIRED"
+    ) {
+      const subscriptionStatus = {
+        "BILLING.SUBSCRIPTION.ACTIVATED": "active",
+        "BILLING.SUBSCRIPTION.SUSPENDED": "suspended",
+        "BILLING.SUBSCRIPTION.CANCELLED": "cancelled",
+        "BILLING.SUBSCRIPTION.EXPIRED": "expired",
+      }[eventType];
+
+      if (resource?.id && subscriptionStatus) {
+        const { data: subscriptionId, error: subscriptionError } = await admin.rpc(
+          "update_paypal_donation_subscription",
+          {
+            p_paypal_subscription_id: resource.id,
+            p_status: subscriptionStatus,
+            p_donor_email: resource.subscriber?.email_address ?? null,
+          }
+        );
+        if (subscriptionError) throw new Error(subscriptionError.message);
+        if (subscriptionId) completionStatus = "processed";
+      }
+    } else if (eventType === "PAYMENT.SALE.COMPLETED") {
+      const subscriptionId = resource?.billing_agreement_id;
+      const paymentId = resource?.id;
+      const amountValue = resource?.amount?.value ?? resource?.amount?.total;
+      const currency = resource?.amount?.currency_code ?? resource?.amount?.currency;
+
+      if (subscriptionId && paymentId) {
+        if (!amountValue || !currency) {
+          throw new Error("PayPal recurring payment is missing amount details.");
+        }
+        const amountCents = paypalDecimalToCents(amountValue);
+        if (amountCents === null) {
+          throw new Error("PayPal recurring payment contains an invalid amount.");
+        }
+        const { data: donationId, error: recurringDonationError } = await admin.rpc(
+          "record_paypal_recurring_donation",
+          {
+            p_paypal_subscription_id: subscriptionId,
+            p_paypal_payment_id: paymentId,
+            p_amount_cents: amountCents,
+            p_currency: currency,
+            p_donor_email: resource.payer?.email_address ?? null,
+          }
+        );
+        if (recurringDonationError) throw new Error(recurringDonationError.message);
+        if (donationId) completionStatus = "processed";
+      }
+    } else if (
+      (eventType === "PAYMENT.SALE.REFUNDED" ||
+        eventType === "PAYMENT.SALE.REVERSED") &&
+      resource?.id
+    ) {
+      const { data: donation, error: donationLookupError } = await admin
+        .from("donations")
+        .select("id")
+        .eq("paypal_payment_id", resource.id)
+        .maybeSingle();
+
+      if (donationLookupError) throw new Error(donationLookupError.message);
+
+      if (donation) {
+        const { error: donationRefundError } = await admin.rpc(
+          "refund_paypal_donation",
+          { p_paypal_payment_id: resource.id }
+        );
+        if (donationRefundError) throw new Error(donationRefundError.message);
+        completionStatus = "processed";
+      }
     }
 
     const { error: finishError } = await admin.rpc(

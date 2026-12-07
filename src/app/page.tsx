@@ -3,11 +3,13 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { OrnamentRule } from "@/components/layout/OrnamentRule";
 import { ReaderFeedbackSection } from "@/components/feedback/ReaderFeedbackSection";
+import { DonationWidget } from "@/components/donations/DonationWidget";
 import { DivisionAtlas } from "@/components/home/DivisionAtlas";
 import { PublicationEntryRow } from "@/components/publications/PublicationEntryRow";
 import { getPublicStorageUrl } from "@/lib/supabase/storage";
 import { formatPriceCents } from "@/lib/utils/currency";
 import { getPublishedPublications } from "@/lib/editorial/queries";
+import { getPayPalConfig } from "@/lib/paypal/server";
 import {
   getCachedApprovedFeedback,
   getCachedCategories,
@@ -19,6 +21,7 @@ import {
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
+  const paypalConfig = getPayPalConfig();
   const [siteConfig, counts, categories, recentPublications, approvedFeedback, editions] = await Promise.all([
     getCachedSiteConfig(),
     getCachedHomepageCounts(),
@@ -256,6 +259,35 @@ export default async function HomePage() {
           </div>
         </section>
       )}
+
+      <section
+        id="support"
+        className="scroll-mt-24 border-t border-rule py-12 text-center sm:py-16"
+        aria-labelledby="support-heading"
+      >
+        <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-ornament">
+          Independent publishing, sustained by readers
+        </p>
+        <h2
+          id="support-heading"
+          className="mt-2 font-display text-3xl font-medium text-ink sm:text-4xl"
+        >
+          Support Sinvesintra
+        </h2>
+        <p className="mx-auto mt-3 max-w-2xl font-serif text-sm leading-relaxed text-ink-secondary">
+          Help sustain an independent space for analytical writing, visual research,
+          and open inquiry.
+        </p>
+        <div className="mt-7">
+          <DonationWidget
+            paypalClientId={paypalConfig.isConfigured ? paypalConfig.clientId : ""}
+            recurringEnabled={
+              paypalConfig.isConfigured &&
+              Boolean(paypalConfig.donationPlanId && paypalConfig.webhookId)
+            }
+          />
+        </div>
+      </section>
 
     </div>
   );
