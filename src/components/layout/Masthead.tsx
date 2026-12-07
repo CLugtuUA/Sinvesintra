@@ -6,21 +6,22 @@ import { usePathname } from "next/navigation";
 import { Menu, Palette, X } from "lucide-react";
 import { useAppearance } from "@/components/appearance/AppearanceProvider";
 import { useViewerSession } from "@/components/auth/ViewerSessionProvider";
+import type { SiteCopyConfig } from "@/lib/editorial/site-config";
 
-const PRIMARY_NAV = [
-  { href: "/archive", label: "Archive" },
-  { href: "/collections", label: "Collections" },
-  { href: "/visual-archive", label: "Visual Archive" },
-  { href: "/experience", label: "3D Apparatus" },
-  { href: "/bookstore", label: "Bookstore" },
-  { href: "/newsletter", label: "Newsletter" },
-];
-
-export function Masthead() {
+export function Masthead({ copy }: { copy: SiteCopyConfig }) {
   const pathname = usePathname();
   const { state, setEnvironment, setCustomizerOpen } = useAppearance();
   const { isAdmin } = useViewerSession();
   const [mobileOpen, setMobileOpen] = useState(false);
+
+  const primaryNav = [
+    { href: "/archive", label: copy.nav_archive },
+    { href: "/collections", label: copy.nav_collections },
+    { href: "/visual-archive", label: copy.nav_visual_archive },
+    { href: "/experience", label: copy.nav_experience },
+    { href: "/bookstore", label: copy.nav_bookstore },
+    { href: "/newsletter", label: copy.nav_newsletter },
+  ];
 
   return (
     <header className="border-b border-rule bg-ground">
@@ -28,8 +29,8 @@ export function Masthead() {
       <div className="border-b border-rule-subtle">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-2 sm:px-8">
           <div className="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.18em] text-ink-muted">
-            <span className="sm:hidden">Sinvesintra</span>
-            <span className="hidden sm:inline">Independent Publication Platform</span>
+            <span className="sm:hidden">{copy.top_bar_mobile_label}</span>
+            <span className="hidden sm:inline">{copy.top_bar_label}</span>
             <span className="hidden text-ornament sm:inline" aria-hidden="true">
               /
             </span>
@@ -98,10 +99,10 @@ export function Masthead() {
         <div className="flex items-center justify-between gap-4">
           <Link href="/" className="group inline-block">
             <span className="block font-mono text-[10px] uppercase tracking-[0.28em] text-ornament">
-              Folio &amp; Monograph Press
+              {copy.masthead_kicker}
             </span>
             <span className="mt-1 block font-display text-2xl font-medium tracking-tight text-ink transition-colors group-hover:text-accent sm:text-4xl">
-              Analytical Musings of Sinvesintra
+              {copy.masthead_title}
             </span>
           </Link>
 
@@ -126,7 +127,7 @@ export function Masthead() {
           className="mt-5 hidden border-t border-rule-subtle pt-4 lg:block"
         >
           <ul className="flex flex-wrap items-center gap-x-8 gap-y-2">
-            {PRIMARY_NAV.map((item) => {
+            {primaryNav.map((item) => {
               const isActive =
                 pathname === item.href || pathname.startsWith(`${item.href}/`);
               return (
@@ -154,7 +155,7 @@ export function Masthead() {
             className="mt-4 border-t border-rule-subtle pt-4 lg:hidden"
           >
             <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              {PRIMARY_NAV.map((item) => {
+              {primaryNav.map((item) => {
                 const isActive =
                   pathname === item.href || pathname.startsWith(`${item.href}/`);
                 return (
@@ -191,4 +192,3 @@ export function Masthead() {
     </header>
   );
 }
-

@@ -11,10 +11,10 @@ const ADMIN_MODULES = [
   { href: "/admin/categories", label: "Categories" },
   { href: "/admin/collections", label: "Collections" },
   { href: "/admin/visual-archive", label: "Visual Archive" },
-  { href: "/admin/3d-scenes", label: "3D Apparatus" },
+  { href: "/admin/3d-scenes", label: "3D Exhibition" },
   { href: "/admin/bookstore", label: "Bookstore" },
   { href: "/admin/newsletter", label: "Newsletter" },
-  { href: "/admin/appearance", label: "Appearance" },
+  { href: "/admin/appearance", label: "Site Texts & Theme" },
   { href: "/admin/analytics", label: "Analytics" },
 ];
 

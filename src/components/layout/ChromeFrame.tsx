@@ -4,8 +4,15 @@ import React from "react";
 import { usePathname } from "next/navigation";
 import { ColophonFooter } from "@/components/layout/ColophonFooter";
 import { Masthead } from "@/components/layout/Masthead";
+import type { SiteCopyConfig } from "@/lib/editorial/site-config";
 
-export function ChromeFrame({ children }: { children: React.ReactNode }) {
+export function ChromeFrame({
+  copy,
+  children,
+}: {
+  copy: SiteCopyConfig;
+  children: React.ReactNode;
+}) {
   const pathname = usePathname();
   const isImmersiveReader =
     pathname.startsWith("/publications/") && pathname.endsWith("/read");
@@ -16,9 +23,9 @@ export function ChromeFrame({ children }: { children: React.ReactNode }) {
 
   return (
     <>
-      <Masthead />
+      <Masthead copy={copy} />
       <main className="flex-1">{children}</main>
-      <ColophonFooter />
+      <ColophonFooter copy={copy} />
     </>
   );
 }

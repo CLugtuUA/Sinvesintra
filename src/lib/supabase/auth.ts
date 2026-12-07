@@ -1,3 +1,4 @@
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { Profile } from "@/types/database";
@@ -16,7 +17,34 @@ export function isAllowedAdminEmail(email: string | null | undefined): boolean {
   return (email ?? "").trim().toLowerCase() === configured;
 }
 
-export async function getAuthSessionContext(): Promise<AuthSessionContext> {
+export async function hasSupabaseAuthCookie(): Promise<boolean> {
+  try {
+    const store = await cookies();
+    return store
+      .getAll()
+      .some((c) => c.name.startsWith("sb-") && c.name.includes("auth-token"));
+  } catch {
+    return false;
+  }
+}
+
+export async function getAuthSessionContext(options?: {
+  probeSchema?: boolean;
+  skipIfNoCookie?: boolean;
+}): Promise<AuthSessionContext> {
+  if (options?.skipIfNoCookie) {
+    const hasCookie = await hasSupabaseAuthCookie();
+    if (!hasCookie) {
+      return {
+        isConfigured: true,
+        schemaReady: true,
+        user: null,
+        profile: null,
+        isAdmin: false,
+      };
+    }
+  }
+
   const supabase = await createSupabaseServerClient();
   if (!supabase) {
     return {
@@ -33,14 +61,24 @@ export async function getAuthSessionContext(): Promise<AuthSessionContext> {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    const { error: probeError } = await supabase
-      .from("site_settings")
-      .select("id")
-      .limit(1);
+    if (options?.probeSchema) {
+      const { error: probeError } = await supabase
+        .from("site_settings")
+        .select("id")
+        .limit(1);
+
+      return {
+        isConfigured: true,
+        schemaReady: !probeError,
+        user: null,
+        profile: null,
+        isAdmin: false,
+      };
+    }
 
     return {
       isConfigured: true,
-      schemaReady: !probeError,
+      schemaReady: true,
       user: null,
       profile: null,
       isAdmin: false,
@@ -73,7 +111,7 @@ export async function getAuthSessionContext(): Promise<AuthSessionContext> {
 }
 
 export async function requireAuthenticatedUser(nextPath = "/account") {
-  const ctx = await getAuthSessionContext();
+  const ctx = await getAuthSessionContext({ probeSchema: true });
   if (!ctx.isConfigured) {
     return ctx;
   }

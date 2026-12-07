@@ -3,6 +3,17 @@ import { createServerClient } from "@supabase/ssr";
 import { getSupabasePublicEnv } from "@/lib/supabase/env";
 
 export async function proxy(request: NextRequest) {
+  const pathname = request.nextUrl.pathname;
+  const requiresAuth = pathname.startsWith("/admin") || pathname.startsWith("/account");
+  const hasAuthCookie = request.cookies
+    .getAll()
+    .some((c) => c.name.startsWith("sb-") && c.name.includes("auth-token"));
+
+  // Skip external Supabase Auth round-trip on public pages when no session cookie exists
+  if (!requiresAuth && !hasAuthCookie) {
+    return NextResponse.next({ request });
+  }
+
   const { url, anonKey, isConfigured } = getSupabasePublicEnv();
   if (!isConfigured) {
     return NextResponse.next({ request });
@@ -28,9 +39,6 @@ export async function proxy(request: NextRequest) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-
-  const pathname = request.nextUrl.pathname;
-  const requiresAuth = pathname.startsWith("/admin") || pathname.startsWith("/account");
 
   if (requiresAuth && !user) {
     const signInUrl = request.nextUrl.clone();

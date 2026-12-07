@@ -6,6 +6,7 @@ import {
   getArchiveFilterOptions,
   getPublishedPublications,
 } from "@/lib/editorial/queries";
+import { getCachedSiteConfig } from "@/lib/editorial/site-config";
 
 export const dynamic = "force-dynamic";
 
@@ -25,7 +26,8 @@ export default async function ArchivePage({
   const typeSlug = params.type?.trim() ?? "";
   const collectionSlug = params.collection?.trim() ?? "";
 
-  const [filterOptions, publications] = await Promise.all([
+  const [siteConfig, filterOptions, publications] = await Promise.all([
+    getCachedSiteConfig(),
     getArchiveFilterOptions(),
     getPublishedPublications({
       q: q || undefined,
@@ -35,22 +37,54 @@ export default async function ArchivePage({
     }),
   ]);
 
+  const { copy } = siteConfig;
   const hasActiveFilter = Boolean(q || categorySlug || typeSlug || collectionSlug);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-8 sm:py-16">
       <header className="mb-10 border-b border-rule pb-8">
         <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-ornament">
-          Division I · Writing Archive
+          Division I · {copy.div_archive_title}
         </p>
         <h1 className="mt-3 font-display text-4xl font-medium tracking-tight text-ink sm:text-5xl">
-          Writing Archive
+          {copy.div_archive_title}
         </h1>
         <p className="mt-4 max-w-2xl font-serif text-base leading-relaxed text-ink-secondary">
-          Published essays, monographs, and treatises indexed by database-governed
-          categories, custom publication types, and curated collections.
+          {copy.div_archive_summary}
         </p>
       </header>
+
+      {/* Quick Category Directory when database categories exist */}
+      {filterOptions.categories.length > 0 && (
+        <div className="mb-6 flex flex-wrap items-center gap-2">
+          <span className="mr-1 font-mono text-[10px] uppercase tracking-[0.18em] text-ink-muted">
+            Categories:
+          </span>
+          <Link
+            href="/archive"
+            className={`border px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider ${
+              !categorySlug
+                ? "border-accent bg-accent text-accent-contrast"
+                : "border-rule bg-ground text-ink-secondary hover:border-accent"
+            }`}
+          >
+            All
+          </Link>
+          {filterOptions.categories.map((cat) => (
+            <Link
+              key={cat.id}
+              href={`/archive?category=${encodeURIComponent(cat.slug)}`}
+              className={`border px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider ${
+                categorySlug === cat.slug
+                  ? "border-accent bg-accent text-accent-contrast"
+                  : "border-rule bg-ground text-ink-secondary hover:border-accent"
+              }`}
+            >
+              {cat.name}
+            </Link>
+          ))}
+        </div>
+      )}
 
       {/* Search & Taxonomy Filter Ledger */}
       <form

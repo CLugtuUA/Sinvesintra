@@ -21,8 +21,8 @@ export default async function Admin3DScenesPage() {
   return (
     <div className="space-y-8">
       <AdminSectionHeader
-        code="Spatial · 3D Apparatus"
-        title="3D Scenes &amp; Model Mounting"
+        code="Spatial · 3D Exhibition"
+        title="3D Exhibition &amp; Model Mounting"
         description="Upload your own .glb/.gltf models to 3d-models storage or configure the built-in procedural Polyhedral Armillary with lighting and spatial annotations."
       />
       <SceneModelsManager initialScenes={scenes} />

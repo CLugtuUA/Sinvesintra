@@ -5,6 +5,7 @@ import { AppearanceProvider } from "@/components/appearance/AppearanceProvider";
 import { AtelierCustomizerDrawer } from "@/components/appearance/AtelierCustomizerDrawer";
 import { ViewerSessionProvider } from "@/components/auth/ViewerSessionProvider";
 import { ChromeFrame } from "@/components/layout/ChromeFrame";
+import { getCachedSiteConfig } from "@/lib/editorial/site-config";
 import { getAuthSessionContext } from "@/lib/supabase/auth";
 import { APPEARANCE_STORAGE_KEY } from "@/lib/theme/tokens";
 import "./globals.css";
@@ -32,26 +33,31 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: {
-    default: "Analytical Musings of Sinvesintra",
-    template: "%s — Analytical Musings of Sinvesintra",
-  },
-  description:
-    "An independent intellectual publishing platform for philosophy, psychology, metaphysics, esoteric studies, interdisciplinary research, and visual exploration.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const siteConfig = await getCachedSiteConfig();
+  const title = siteConfig.copy.masthead_title;
+  return {
+    title: {
+      default: title,
+      template: `%s — ${title}`,
+    },
+    description: siteConfig.copy.colophon_description,
+  };
+}
 
-/**
- * Synchronous pre-paint script to prevent hydration flash when visitors
- * switch between Academic / Esoteric environments or customize palette tokens.
- */
-const THEME_INIT_SCRIPT = `
+function buildThemeInitScript(
+  defaultEnv: "academic" | "esoteric",
+  defaultTokens: Record<string, string>
+) {
+  const safeTokens = JSON.stringify(defaultTokens);
+  return `
 (function() {
   try {
     var raw = localStorage.getItem('${APPEARANCE_STORAGE_KEY}');
-    if (!raw) return;
-    var parsed = JSON.parse(raw);
-    var env = parsed && parsed.environment === 'esoteric' ? 'esoteric' : 'academic';
+    var parsed = raw ? JSON.parse(raw) : null;
+    var env = parsed && (parsed.environment === 'esoteric' || parsed.environment === 'academic')
+      ? parsed.environment
+      : '${defaultEnv}';
     var presets = {
       academic: {
         bgPrimary: '#F6F3EC', bgSurface: '#EFEAE0', bgElevated: '#FAF8F3',
@@ -77,42 +83,55 @@ const THEME_INIT_SCRIPT = `
     var root = document.documentElement;
     root.dataset.environment = env;
     var base = presets[env];
+    var dbDefaults = ${safeTokens};
     var overrides = (parsed && parsed.overrides && typeof parsed.overrides === 'object') ? parsed.overrides : {};
     Object.keys(map).forEach(function(k) {
-      var val = overrides[k] || base[k];
+      var val = overrides[k] || ((!parsed || !parsed.environment) ? dbDefaults[k] : null) || base[k];
       if (val) root.style.setProperty(map[k], val);
     });
   } catch (e) {}
 })();
 `;
+}
 
 export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const authCtx = await getAuthSessionContext().catch(() => ({
-    user: null,
-    isAdmin: false,
-  }));
+  const [authCtx, siteConfig] = await Promise.all([
+    getAuthSessionContext({ skipIfNoCookie: true }).catch(() => ({
+      user: null,
+      isAdmin: false,
+    })),
+    getCachedSiteConfig(),
+  ]);
+
+  const themeScript = buildThemeInitScript(
+    siteConfig.defaultEnvironment,
+    siteConfig.defaultTokens
+  );
 
   return (
     <html
       lang="en"
-      data-environment="academic"
+      data-environment={siteConfig.defaultEnvironment}
       suppressHydrationWarning
       className={`${cormorant.variable} ${newsreader.variable} ${jetbrainsMono.variable}`}
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="flex min-h-screen flex-col bg-ground text-ink antialiased">
         <ViewerSessionProvider
           value={{ isSignedIn: Boolean(authCtx.user), isAdmin: authCtx.isAdmin }}
         >
-          <AppearanceProvider>
+          <AppearanceProvider
+            defaultEnvironment={siteConfig.defaultEnvironment}
+            defaultTokens={siteConfig.defaultTokens}
+          >
             <AnalyticsTracker />
-            <ChromeFrame>{children}</ChromeFrame>
+            <ChromeFrame copy={siteConfig.copy}>{children}</ChromeFrame>
             <AtelierCustomizerDrawer />
           </AppearanceProvider>
         </ViewerSessionProvider>
@@ -120,4 +139,3 @@ export default async function RootLayout({
     </html>
   );
 }
-

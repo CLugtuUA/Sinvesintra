@@ -1,8 +1,14 @@
 "use client";
 
 import React, { useState, useTransition } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { updateSiteSettingsAction } from "@/app/admin/actions";
+import {
+  DEFAULT_SITE_COPY,
+  mergeSiteCopy,
+  type SiteCopyConfig,
+} from "@/lib/editorial/site-config";
 import {
   CUSTOMIZABLE_TOKEN_GROUPS,
   ENVIRONMENT_PRESETS,
@@ -15,23 +21,98 @@ interface SiteAppearanceManagerProps {
   initialSettings: SiteSettings | null;
 }
 
+interface CopyFieldDef {
+  key: keyof SiteCopyConfig;
+  label: string;
+  multiline?: boolean;
+}
+
+const COPY_GROUPS: Array<{
+  title: string;
+  description: string;
+  fields: CopyFieldDef[];
+}> = [
+  {
+    title: "Masthead & Navigation Labels",
+    description: "Top bar text, publication title, and primary navigation menu items.",
+    fields: [
+      { key: "top_bar_label", label: "Top Bar Label (Desktop)" },
+      { key: "top_bar_mobile_label", label: "Top Bar Label (Mobile)" },
+      { key: "masthead_kicker", label: "Masthead Kicker" },
+      { key: "masthead_title", label: "Platform Title" },
+      { key: "nav_archive", label: "Nav: Archive" },
+      { key: "nav_collections", label: "Nav: Collections" },
+      { key: "nav_visual_archive", label: "Nav: Visual Archive" },
+      { key: "nav_experience", label: "Nav: 3D Exhibition" },
+      { key: "nav_bookstore", label: "Nav: Bookstore" },
+      { key: "nav_newsletter", label: "Nav: Newsletter" },
+    ],
+  },
+  {
+    title: "Homepage Prospectus & Empty State",
+    description: "Opening folio heading, summary, buttons, registry box, and empty catalog notice.",
+    fields: [
+      { key: "prospectus_kicker", label: "Prospectus Kicker" },
+      { key: "prospectus_heading", label: "Prospectus Heading", multiline: true },
+      { key: "prospectus_summary", label: "Prospectus Summary", multiline: true },
+      { key: "primary_cta_label", label: "Primary Button Label" },
+      { key: "secondary_cta_label", label: "Secondary Button Label" },
+      { key: "registry_title", label: "Registry Box Title" },
+      { key: "registry_note", label: "Registry Box Note", multiline: true },
+      { key: "empty_archive_code", label: "Empty Notice Code" },
+      { key: "empty_archive_title", label: "Empty Notice Title" },
+      { key: "empty_archive_description", label: "Empty Notice Description", multiline: true },
+      { key: "divisions_kicker", label: "Divisions Section Kicker" },
+      { key: "divisions_heading", label: "Divisions Section Heading" },
+      { key: "divisions_subtext", label: "Divisions Section Subtext", multiline: true },
+    ],
+  },
+  {
+    title: "Divisions & Section Page Copy",
+    description: "Titles and descriptions used both on homepage cards and on each section header.",
+    fields: [
+      { key: "div_archive_title", label: "Division I Title (Archive)" },
+      { key: "div_archive_summary", label: "Division I Summary", multiline: true },
+      { key: "div_collections_title", label: "Division II Title (Collections)" },
+      { key: "div_collections_summary", label: "Division II Summary", multiline: true },
+      { key: "div_visual_title", label: "Division III Title (Visual Archive)" },
+      { key: "div_visual_summary", label: "Division III Summary", multiline: true },
+      { key: "div_experience_title", label: "Division IV Title (3D Exhibition)" },
+      { key: "div_experience_summary", label: "Division IV Summary", multiline: true },
+      { key: "div_bookstore_title", label: "Division V Title (Bookstore)" },
+      { key: "div_bookstore_summary", label: "Division V Summary", multiline: true },
+      { key: "div_newsletter_title", label: "Division VI Title (Newsletter)" },
+      { key: "div_newsletter_summary", label: "Division VI Summary", multiline: true },
+    ],
+  },
+  {
+    title: "Colophon Footer",
+    description: "Footer colophon title, editorial statement, and bottom metadata notes.",
+    fields: [
+      { key: "colophon_kicker", label: "Colophon Kicker" },
+      { key: "colophon_title", label: "Colophon Title" },
+      { key: "colophon_description", label: "Colophon Description", multiline: true },
+      { key: "colophon_footnote_left", label: "Footer Bottom Left" },
+      { key: "colophon_footnote_right", label: "Footer Bottom Right" },
+    ],
+  },
+];
+
 export function SiteAppearanceManager({
   initialSettings,
 }: SiteAppearanceManagerProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
+  const [tab, setTab] = useState<"texts" | "atmosphere">("texts");
   const [defaultEnv, setDefaultEnv] = useState<EnvironmentMode>(
     initialSettings?.default_environment ?? "academic"
   );
   const [tokenOverrides, setTokenOverrides] = useState<Record<string, string>>(
     initialSettings?.default_tokens ?? {}
   );
-  const [prospectusHeading, setProspectusHeading] = useState(
-    (initialSettings?.homepage_config?.prospectus_heading as string) ?? ""
-  );
-  const [prospectusSummary, setProspectusSummary] = useState(
-    (initialSettings?.homepage_config?.prospectus_summary as string) ?? ""
+  const [copyState, setCopyState] = useState<SiteCopyConfig>(() =>
+    mergeSiteCopy(initialSettings?.homepage_config)
   );
 
   const [feedback, setFeedback] = useState<string | null>(null);
@@ -48,10 +129,7 @@ export function SiteAppearanceManager({
       const res = await updateSiteSettingsAction({
         default_environment: defaultEnv,
         default_tokens: tokenOverrides,
-        homepage_config: {
-          prospectus_heading: prospectusHeading.trim() || undefined,
-          prospectus_summary: prospectusSummary.trim() || undefined,
-        },
+        homepage_config: copyState,
       });
 
       if (!res.ok) {
@@ -66,133 +144,199 @@ export function SiteAppearanceManager({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-8">
-      <section className="archival-frame p-6">
-        <h2 className="font-display text-2xl font-medium text-ink">
-          Default Visitor Environment
-        </h2>
-        <p className="mt-1 font-serif text-sm text-ink-secondary">
-          Select which environment new visitors experience prior to their own Atelier
-          customization.
-        </p>
-
-        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-          {(Object.keys(ENVIRONMENT_PRESETS) as EnvironmentMode[]).map((env) => {
-            const preset = ENVIRONMENT_PRESETS[env];
-            const active = defaultEnv === env;
-            return (
-              <button
-                key={env}
-                type="button"
-                onClick={() => {
-                  setDefaultEnv(env);
-                  setTokenOverrides({});
-                }}
-                className={`border p-4 text-left transition-colors ${
-                  active
-                    ? "border-accent bg-surface"
-                    : "border-rule-subtle bg-ground hover:border-rule"
-                }`}
-              >
-                <p className="font-display text-lg font-medium text-ink">
-                  {preset.label}
-                </p>
-                <p className="mt-1 font-serif text-xs text-ink-secondary">
-                  {preset.subtitle}
-                </p>
-              </button>
-            );
-          })}
+      {/* Top Switcher + Quick Categories Link */}
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="inline-flex border border-rule">
+          <button
+            type="button"
+            onClick={() => setTab("texts")}
+            className={`px-4 py-2 font-mono text-[11px] uppercase tracking-wider ${
+              tab === "texts"
+                ? "bg-accent text-accent-contrast"
+                : "bg-ground text-ink-secondary hover:bg-surface"
+            }`}
+          >
+            All Site Texts &amp; Elements
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab("atmosphere")}
+            className={`border-l border-rule px-4 py-2 font-mono text-[11px] uppercase tracking-wider ${
+              tab === "atmosphere"
+                ? "bg-accent text-accent-contrast"
+                : "bg-ground text-ink-secondary hover:bg-surface"
+            }`}
+          >
+            Environment &amp; Color Tokens
+          </button>
         </div>
-      </section>
 
-      <section className="archival-frame p-6">
-        <div className="flex items-center justify-between">
-          <div>
+        <Link
+          href="/admin/categories"
+          className="border border-rule bg-surface px-4 py-2 font-mono text-[11px] uppercase tracking-wider text-ink hover:border-accent"
+        >
+          Edit Categories
+        </Link>
+      </div>
+
+      {tab === "texts" ? (
+        <div className="space-y-8">
+          {COPY_GROUPS.map((group) => (
+            <section key={group.title} className="archival-frame space-y-4 p-6">
+              <div className="border-b border-rule-subtle pb-3">
+                <h2 className="font-display text-2xl font-medium text-ink">
+                  {group.title}
+                </h2>
+                <p className="mt-1 font-serif text-sm text-ink-secondary">
+                  {group.description}
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                {group.fields.map((field) => (
+                  <div
+                    key={field.key}
+                    className={field.multiline ? "md:col-span-2" : ""}
+                  >
+                    <label className="block font-mono text-[10px] uppercase tracking-wider text-ink-muted">
+                      {field.label}
+                    </label>
+                    {field.multiline ? (
+                      <textarea
+                        rows={2}
+                        value={copyState[field.key]}
+                        onChange={(e) =>
+                          setCopyState((prev) => ({
+                            ...prev,
+                            [field.key]: e.target.value,
+                          }))
+                        }
+                        className="mt-1.5 w-full border border-rule bg-ground px-3 py-2 font-serif text-sm text-ink focus:border-accent focus:outline-none"
+                      />
+                    ) : (
+                      <input
+                        type="text"
+                        value={copyState[field.key]}
+                        onChange={(e) =>
+                          setCopyState((prev) => ({
+                            ...prev,
+                            [field.key]: e.target.value,
+                          }))
+                        }
+                        className="mt-1.5 w-full border border-rule bg-ground px-3 py-2 font-serif text-sm text-ink focus:border-accent focus:outline-none"
+                      />
+                    )}
+                  </div>
+                ))}
+              </div>
+            </section>
+          ))}
+
+          <button
+            type="button"
+            onClick={() => setCopyState(DEFAULT_SITE_COPY)}
+            className="border border-rule px-4 py-2 font-mono text-[11px] uppercase tracking-wider text-ink-secondary hover:border-accent hover:text-ink"
+          >
+            Restore Default Platform Copy
+          </button>
+        </div>
+      ) : (
+        <div className="space-y-8">
+          <section className="archival-frame p-6">
             <h2 className="font-display text-2xl font-medium text-ink">
-              Platform Token Defaults
+              Default Visitor Environment
             </h2>
             <p className="mt-1 font-serif text-sm text-ink-secondary">
-              Optional default overrides applied on top of the selected base environment.
+              Select which environment new visitors experience prior to their own
+              Atelier customization.
             </p>
-          </div>
-          {Object.keys(tokenOverrides).length > 0 && (
-            <button
-              type="button"
-              onClick={() => setTokenOverrides({})}
-              className="font-mono text-[11px] uppercase tracking-wider text-accent hover:underline"
-            >
-              Reset to Preset
-            </button>
-          )}
-        </div>
 
-        <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
-          {CUSTOMIZABLE_TOKEN_GROUPS.flatMap((g) => g.fields).map((field) => {
-            const val =
-              tokenOverrides[field.key] ||
-              baseTokens[field.key as keyof ThemeTokens];
-            return (
-              <div
-                key={field.key}
-                className="flex items-center justify-between border border-rule-subtle bg-ground px-3.5 py-2.5"
-              >
-                <span className="font-serif text-sm text-ink">{field.label}</span>
-                <div className="flex items-center gap-2">
-                  <input
-                    type="color"
-                    value={val}
-                    onChange={(e) =>
-                      setTokenOverrides((prev) => ({
-                        ...prev,
-                        [field.key]: e.target.value,
-                      }))
-                    }
-                    className="h-7 w-7 cursor-pointer border border-rule bg-transparent p-0"
-                  />
-                  <span className="font-mono text-xs text-ink-muted">
-                    {val.toUpperCase()}
-                  </span>
-                </div>
+            <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+              {(Object.keys(ENVIRONMENT_PRESETS) as EnvironmentMode[]).map((env) => {
+                const preset = ENVIRONMENT_PRESETS[env];
+                const active = defaultEnv === env;
+                return (
+                  <button
+                    key={env}
+                    type="button"
+                    onClick={() => {
+                      setDefaultEnv(env);
+                      setTokenOverrides({});
+                    }}
+                    className={`border p-4 text-left transition-colors ${
+                      active
+                        ? "border-accent bg-surface"
+                        : "border-rule-subtle bg-ground hover:border-rule"
+                    }`}
+                  >
+                    <p className="font-display text-lg font-medium text-ink">
+                      {preset.label}
+                    </p>
+                    <p className="mt-1 font-serif text-xs text-ink-secondary">
+                      {preset.subtitle}
+                    </p>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+
+          <section className="archival-frame p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="font-display text-2xl font-medium text-ink">
+                  Platform Token Defaults
+                </h2>
+                <p className="mt-1 font-serif text-sm text-ink-secondary">
+                  Optional default overrides applied on top of the selected base
+                  environment.
+                </p>
               </div>
-            );
-          })}
-        </div>
-      </section>
+              {Object.keys(tokenOverrides).length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setTokenOverrides({})}
+                  className="font-mono text-[11px] uppercase tracking-wider text-accent hover:underline"
+                >
+                  Reset to Preset
+                </button>
+              )}
+            </div>
 
-      <section className="archival-frame space-y-4 p-6">
-        <h2 className="font-display text-2xl font-medium text-ink">
-          Homepage Prospectus Overrides
-        </h2>
-        <p className="font-serif text-sm text-ink-secondary">
-          Optionally override the homepage opening heading and summary from the database.
-        </p>
-
-        <div>
-          <label className="block font-mono text-[11px] uppercase tracking-wider text-ink-muted">
-            Prospectus Heading (Optional)
-          </label>
-          <input
-            type="text"
-            value={prospectusHeading}
-            onChange={(e) => setProspectusHeading(e.target.value)}
-            placeholder="Leave blank to use default disciplinary heading"
-            className="mt-1.5 w-full border border-rule bg-ground px-3 py-2 font-serif text-sm text-ink focus:border-accent focus:outline-none"
-          />
+            <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
+              {CUSTOMIZABLE_TOKEN_GROUPS.flatMap((g) => g.fields).map((field) => {
+                const val =
+                  tokenOverrides[field.key] ||
+                  baseTokens[field.key as keyof ThemeTokens];
+                return (
+                  <div
+                    key={field.key}
+                    className="flex items-center justify-between border border-rule-subtle bg-ground px-3.5 py-2.5"
+                  >
+                    <span className="font-serif text-sm text-ink">{field.label}</span>
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="color"
+                        value={val}
+                        onChange={(e) =>
+                          setTokenOverrides((prev) => ({
+                            ...prev,
+                            [field.key]: e.target.value,
+                          }))
+                        }
+                        className="h-7 w-7 cursor-pointer border border-rule bg-transparent p-0"
+                      />
+                      <span className="font-mono text-xs text-ink-muted">
+                        {val.toUpperCase()}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
         </div>
-
-        <div>
-          <label className="block font-mono text-[11px] uppercase tracking-wider text-ink-muted">
-            Prospectus Summary (Optional)
-          </label>
-          <textarea
-            rows={3}
-            value={prospectusSummary}
-            onChange={(e) => setProspectusSummary(e.target.value)}
-            placeholder="Leave blank to use default architectural summary"
-            className="mt-1.5 w-full border border-rule bg-ground px-3 py-2 font-serif text-sm text-ink focus:border-accent focus:outline-none"
-          />
-        </div>
-      </section>
+      )}
 
       {error && (
         <div className="border border-accent bg-surface px-4 py-3 font-serif text-sm text-accent">
@@ -210,7 +354,7 @@ export function SiteAppearanceManager({
         disabled={isPending}
         className="border border-accent bg-accent px-6 py-3 font-mono text-[11px] uppercase tracking-[0.18em] text-accent-contrast transition-opacity hover:opacity-90 disabled:opacity-60"
       >
-        {isPending ? "Saving..." : "Save Site Appearance Defaults"}
+        {isPending ? "Saving..." : "Save Site Texts & Appearance"}
       </button>
     </form>
   );

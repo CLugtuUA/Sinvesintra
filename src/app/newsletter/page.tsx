@@ -1,7 +1,9 @@
 import React from "react";
+import { unstable_cache } from "next/cache";
 import { EmptyArchiveNotice } from "@/components/layout/EmptyArchiveNotice";
 import { NewsletterSignupForm } from "@/components/newsletter/NewsletterSignupForm";
 import { renderScholarlyMarkdown } from "@/lib/editorial/markdown";
+import { getCachedSiteConfig } from "@/lib/editorial/site-config";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
@@ -13,35 +15,44 @@ interface SentIssue {
   sent_at: string | null;
 }
 
-export default async function NewsletterPage() {
-  let sentIssues: SentIssue[] = [];
-
-  try {
-    const admin = createSupabaseAdminClient();
-    if (admin) {
+const getCachedSentIssues = unstable_cache(
+  async (): Promise<SentIssue[]> => {
+    try {
+      const admin = createSupabaseAdminClient();
+      if (!admin) return [];
       const { data } = await admin
         .from("newsletter_issues")
         .select("id, subject, body_markdown, sent_at")
         .eq("status", "sent")
         .order("sent_at", { ascending: false });
-      sentIssues = (data as SentIssue[] | null) ?? [];
+      return (data as SentIssue[] | null) ?? [];
+    } catch {
+      return [];
     }
-  } catch {
-    sentIssues = [];
-  }
+  },
+  ["sinvesintra-sent-newsletters"],
+  { revalidate: 60, tags: ["catalog"] }
+);
+
+export default async function NewsletterPage() {
+  const [siteConfig, sentIssues] = await Promise.all([
+    getCachedSiteConfig(),
+    getCachedSentIssues(),
+  ]);
+
+  const { copy } = siteConfig;
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-12 sm:px-8 sm:py-16">
       <header className="mb-12 border-b border-rule pb-8">
         <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-ornament">
-          Division VI · Newsletter
+          Division VI · {copy.div_newsletter_title}
         </p>
         <h1 className="mt-3 font-display text-4xl font-medium tracking-tight text-ink sm:text-5xl">
-          Archival Dispatches
+          {copy.div_newsletter_title}
         </h1>
         <p className="mt-4 max-w-2xl font-serif text-base leading-relaxed text-ink-secondary">
-          Periodic correspondence announcing newly released essays, visual plates, and
-          monograph editions.
+          {copy.div_newsletter_summary}
         </p>
       </header>
 

@@ -1,28 +1,22 @@
 import React from "react";
+import { unstable_cache } from "next/cache";
 import { EmptyArchiveNotice } from "@/components/layout/EmptyArchiveNotice";
 import {
   type EnrichedVisualWork,
   VisualArchiveGallery,
 } from "@/components/visual-archive/VisualArchiveGallery";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getCachedSiteConfig } from "@/lib/editorial/site-config";
+import { createSupabasePublicClient } from "@/lib/supabase/public";
 import type { VisualSeries, VisualWork } from "@/types/database";
 
 export const dynamic = "force-dynamic";
 
-export default async function VisualArchivePage({
-  searchParams,
-}: {
-  searchParams: Promise<{ series?: string }>;
-}) {
-  const params = await searchParams;
-  const activeSeriesSlug = params.series?.trim() ?? "";
+const getCachedVisualArchive = unstable_cache(
+  async (): Promise<{ series: VisualSeries[]; works: EnrichedVisualWork[] }> => {
+    try {
+      const supabase = createSupabasePublicClient();
+      if (!supabase) return { series: [], works: [] };
 
-  let series: VisualSeries[] = [];
-  let works: EnrichedVisualWork[] = [];
-
-  try {
-    const supabase = await createSupabaseServerClient();
-    if (supabase) {
       const [seriesRes, worksRes] = await Promise.all([
         supabase
           .from("visual_series")
@@ -38,7 +32,7 @@ export default async function VisualArchivePage({
           .order("created_at", { ascending: false }),
       ]);
 
-      series = (seriesRes.data as VisualSeries[] | null) ?? [];
+      const series = (seriesRes.data as VisualSeries[] | null) ?? [];
       const rawWorks = (worksRes.data ?? []) as Array<
         VisualWork & {
           visual_series: { title: string; slug: string; status: string } | null;
@@ -46,37 +40,56 @@ export default async function VisualArchivePage({
         }
       >;
 
-      works = rawWorks
-        .map((w) => ({
-          ...w,
-          series_title:
-            w.visual_series?.status === "published" ? w.visual_series.title : null,
-          series_slug:
-            w.visual_series?.status === "published" ? w.visual_series.slug : null,
-          linked_publication_slug:
-            w.publications?.status === "published" ? w.publications.slug : null,
-          linked_publication_title:
-            w.publications?.status === "published" ? w.publications.title : null,
-        }))
-        .filter((w) => !activeSeriesSlug || w.series_slug === activeSeriesSlug);
+      const works: EnrichedVisualWork[] = rawWorks.map((w) => ({
+        ...w,
+        series_title:
+          w.visual_series?.status === "published" ? w.visual_series.title : null,
+        series_slug:
+          w.visual_series?.status === "published" ? w.visual_series.slug : null,
+        linked_publication_slug:
+          w.publications?.status === "published" ? w.publications.slug : null,
+        linked_publication_title:
+          w.publications?.status === "published" ? w.publications.title : null,
+      }));
+
+      return { series, works };
+    } catch {
+      return { series: [], works: [] };
     }
-  } catch {
-    series = [];
-    works = [];
-  }
+  },
+  ["sinvesintra-visual-archive"],
+  { revalidate: 60, tags: ["catalog"] }
+);
+
+export default async function VisualArchivePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ series?: string }>;
+}) {
+  const params = await searchParams;
+  const activeSeriesSlug = params.series?.trim() ?? "";
+
+  const [siteConfig, archive] = await Promise.all([
+    getCachedSiteConfig(),
+    getCachedVisualArchive(),
+  ]);
+  const { copy } = siteConfig;
+  const series = archive.series;
+  const works = archive.works.filter(
+    (w) => !activeSeriesSlug || w.series_slug === activeSeriesSlug
+  );
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-8 sm:py-16">
       <header className="mb-12 border-b border-rule pb-8">
         <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-ornament">
-          Division III · Visual Archive
+          Division III · {copy.div_visual_title}
         </p>
         <h1 className="mt-3 font-display text-4xl font-medium tracking-tight text-ink sm:text-5xl">
-          Visual Archive
+          {copy.div_visual_title}
         </h1>
         <p className="mt-4 max-w-2xl font-serif text-base leading-relaxed text-ink-secondary">
-          Archival plates, schematic figures, and speculative artwork cataloged with
-          medium and provenance metadata.
+          {copy.div_visual_summary}
         </p>
       </header>
 

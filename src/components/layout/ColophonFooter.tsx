@@ -4,8 +4,9 @@ import React from "react";
 import Link from "next/link";
 import { useViewerSession } from "@/components/auth/ViewerSessionProvider";
 import { OrnamentRule } from "@/components/layout/OrnamentRule";
+import type { SiteCopyConfig } from "@/lib/editorial/site-config";
 
-export function ColophonFooter() {
+export function ColophonFooter({ copy }: { copy: SiteCopyConfig }) {
   const { isAdmin } = useViewerSession();
 
   return (
@@ -16,15 +17,13 @@ export function ColophonFooter() {
         <div className="grid grid-cols-1 gap-10 md:grid-cols-12">
           <div className="md:col-span-5">
             <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-ornament">
-              Colophon
+              {copy.colophon_kicker}
             </p>
             <h2 className="mt-2 font-display text-2xl font-medium text-ink">
-              Analytical Musings of Sinvesintra
+              {copy.colophon_title}
             </h2>
             <p className="mt-3 max-w-md font-serif text-sm leading-relaxed text-ink-secondary">
-              An independent intellectual publishing platform dedicated to philosophy,
-              psychology, metaphysics, esoteric studies, interdisciplinary research, and
-              visual exploration.
+              {copy.colophon_description}
             </p>
           </div>
 
@@ -35,32 +34,32 @@ export function ColophonFooter() {
             <ul className="mt-3 grid grid-cols-2 gap-y-2 font-serif text-sm text-ink-secondary">
               <li>
                 <Link href="/archive" className="hover:text-accent">
-                  Writing Archive
+                  {copy.div_archive_title}
                 </Link>
               </li>
               <li>
                 <Link href="/collections" className="hover:text-accent">
-                  Collections
+                  {copy.div_collections_title}
                 </Link>
               </li>
               <li>
                 <Link href="/visual-archive" className="hover:text-accent">
-                  Visual Archive
+                  {copy.div_visual_title}
                 </Link>
               </li>
               <li>
                 <Link href="/experience" className="hover:text-accent">
-                  3D Apparatus
+                  {copy.div_experience_title}
                 </Link>
               </li>
               <li>
                 <Link href="/bookstore" className="hover:text-accent">
-                  Digital Bookstore
+                  {copy.div_bookstore_title}
                 </Link>
               </li>
               <li>
                 <Link href="/newsletter" className="hover:text-accent">
-                  Newsletter
+                  {copy.div_newsletter_title}
                 </Link>
               </li>
             </ul>
@@ -83,8 +82,8 @@ export function ColophonFooter() {
         </div>
 
         <div className="mt-10 flex flex-col justify-between gap-3 border-t border-rule-subtle pt-6 font-mono text-[11px] uppercase tracking-[0.14em] text-ink-muted sm:flex-row">
-          <span>Analytical Musings of Sinvesintra</span>
-          <span>Database-Driven Archival Edition</span>
+          <span>{copy.colophon_footnote_left}</span>
+          <span>{copy.colophon_footnote_right}</span>
         </div>
       </div>
     </footer>

@@ -1,43 +1,54 @@
 import React from "react";
+import { unstable_cache } from "next/cache";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { EmptyArchiveNotice } from "@/components/layout/EmptyArchiveNotice";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getCachedSiteConfig } from "@/lib/editorial/site-config";
+import { createSupabasePublicClient } from "@/lib/supabase/public";
 import { getPublicStorageUrl } from "@/lib/supabase/storage";
 import { formatPriceCents } from "@/lib/utils/currency";
 import type { BookstoreProduct } from "@/types/database";
 
 export const dynamic = "force-dynamic";
 
-export default async function BookstorePage() {
-  let products: BookstoreProduct[] = [];
-
-  try {
-    const supabase = await createSupabaseServerClient();
-    if (supabase) {
+const getCachedBookstoreProducts = unstable_cache(
+  async (): Promise<BookstoreProduct[]> => {
+    try {
+      const supabase = createSupabasePublicClient();
+      if (!supabase) return [];
       const { data } = await supabase
         .from("bookstore_products")
         .select("*")
         .eq("status", "published")
         .order("created_at", { ascending: false });
-      products = (data as BookstoreProduct[] | null) ?? [];
+      return (data as BookstoreProduct[] | null) ?? [];
+    } catch {
+      return [];
     }
-  } catch {
-    products = [];
-  }
+  },
+  ["sinvesintra-bookstore-products"],
+  { revalidate: 60, tags: ["catalog"] }
+);
+
+export default async function BookstorePage() {
+  const [siteConfig, products] = await Promise.all([
+    getCachedSiteConfig(),
+    getCachedBookstoreProducts(),
+  ]);
+
+  const { copy } = siteConfig;
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-8 sm:py-16">
       <header className="mb-12 border-b border-rule pb-8">
         <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-ornament">
-          Division V · Digital Bookstore
+          Division V · {copy.div_bookstore_title}
         </p>
         <h1 className="mt-3 font-display text-4xl font-medium tracking-tight text-ink sm:text-5xl">
-          Digital Bookstore
+          {copy.div_bookstore_title}
         </h1>
         <p className="mt-4 max-w-2xl font-serif text-base leading-relaxed text-ink-secondary">
-          Complete digital editions and monographs fulfilled via PayPal with
-          authenticated reader entitlements and private signed downloads.
+          {copy.div_bookstore_summary}
         </p>
       </header>
 

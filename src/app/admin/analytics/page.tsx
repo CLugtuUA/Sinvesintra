@@ -92,7 +92,7 @@ export default async function AdminAnalyticsPage() {
         </div>
         <div className="border-r border-b border-rule bg-elevated p-5">
           <p className="font-mono text-[10px] uppercase tracking-wider text-ink-muted">
-            3D Apparatus Visits
+            3D Exhibition Visits
           </p>
           <p className="mt-2 font-display text-3xl text-ink">{spatialCount}</p>
         </div>

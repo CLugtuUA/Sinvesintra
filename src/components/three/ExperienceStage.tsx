@@ -304,7 +304,7 @@ export function ExperienceStage({
               </div>
             </div>
           ) : (
-            <WebGLErrorBoundary fallbackMessage="Unable to initialize the 3D apparatus or load the configured model.">
+            <WebGLErrorBoundary fallbackMessage="Unable to initialize the 3D exhibition or load the configured model.">
               {mode.kind === "exhibition" ? (
                 <ExhibitionModelCanvas
                   kind={mode.figure}
@@ -397,7 +397,7 @@ export function ExperienceStage({
           <div className="space-y-6">
             <div>
               <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-ornament">
-                Chamber Controls
+                Exhibition Controls
               </p>
               <h2 className="mt-1 font-display text-2xl font-medium text-ink">
                 {mode.kind === "exhibition"

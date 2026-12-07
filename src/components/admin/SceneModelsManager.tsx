@@ -162,7 +162,7 @@ export function SceneModelsManager({
       >
         <div className="flex items-center justify-between border-b border-rule-subtle pb-3">
           <h2 className="font-display text-2xl font-medium text-ink">
-            {form.id ? "Edit 3D Scene" : "Configure 3D Apparatus"}
+            {form.id ? "Edit 3D Scene" : "Configure 3D Exhibition Scene"}
           </h2>
           {form.id && (
             <button
@@ -465,8 +465,8 @@ export function SceneModelsManager({
         </h2>
         {initialScenes.length === 0 ? (
           <div className="border border-rule bg-surface p-6 font-serif text-sm text-ink-muted">
-            No custom scene records saved yet. The public 3D Apparatus renders the
-            built-in procedural Polyhedral Armillary by default until custom scenes are
+            No custom scene records saved yet. The public 3D Exhibition renders the
+            built-in figures and Polyhedral Armillary by default until custom scenes are
             activated here.
           </div>
         ) : (

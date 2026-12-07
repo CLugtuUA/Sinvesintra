@@ -44,11 +44,26 @@ function applyTokensToDocument(state: AppearanceState) {
   });
 }
 
-function readStoredAppearance(): AppearanceState {
-  if (typeof window === "undefined") return DEFAULT_APPEARANCE_STATE;
+function readStoredAppearance(
+  fallbackEnv: EnvironmentMode,
+  fallbackOverrides: Partial<ThemeTokens>
+): AppearanceState {
+  if (typeof window === "undefined") {
+    return {
+      ...DEFAULT_APPEARANCE_STATE,
+      environment: fallbackEnv,
+      overrides: fallbackOverrides,
+    };
+  }
   try {
     const raw = window.localStorage.getItem(APPEARANCE_STORAGE_KEY);
-    if (!raw) return DEFAULT_APPEARANCE_STATE;
+    if (!raw) {
+      return {
+        ...DEFAULT_APPEARANCE_STATE,
+        environment: fallbackEnv,
+        overrides: fallbackOverrides,
+      };
+    }
     const parsed = JSON.parse(raw) as Partial<AppearanceState>;
     const environment: EnvironmentMode =
       parsed.environment === "esoteric" ? "esoteric" : "academic";
@@ -66,12 +81,26 @@ function readStoredAppearance(): AppearanceState {
           : "standard",
     };
   } catch {
-    return DEFAULT_APPEARANCE_STATE;
+    return {
+      ...DEFAULT_APPEARANCE_STATE,
+      environment: fallbackEnv,
+      overrides: fallbackOverrides,
+    };
   }
 }
 
-export function AppearanceProvider({ children }: { children: React.ReactNode }) {
-  const [state, setState] = useState<AppearanceState>(() => readStoredAppearance());
+export function AppearanceProvider({
+  children,
+  defaultEnvironment = "academic",
+  defaultTokens = {},
+}: {
+  children: React.ReactNode;
+  defaultEnvironment?: EnvironmentMode;
+  defaultTokens?: Partial<ThemeTokens>;
+}) {
+  const [state, setState] = useState<AppearanceState>(() =>
+    readStoredAppearance(defaultEnvironment, defaultTokens)
+  );
   const [isCustomizerOpen, setCustomizerOpen] = useState(false);
 
   useEffect(() => {

@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { estimateReadingTimeMinutes } from "@/lib/editorial/markdown";
 import { isAllowedAdminEmail } from "@/lib/supabase/auth";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -80,6 +80,7 @@ export async function upsertPublicationTypeAction(
     return { ok: false, error: error.message };
   }
 
+  revalidateTag("catalog", "max");
   revalidatePath("/admin");
   revalidatePath("/admin/types");
   revalidatePath("/archive");
@@ -103,6 +104,7 @@ export async function deletePublicationTypeAction(id: string): Promise<ActionRes
     return { ok: false, error: error.message };
   }
 
+  revalidateTag("catalog", "max");
   revalidatePath("/admin");
   revalidatePath("/admin/types");
   revalidatePath("/archive");
@@ -144,6 +146,7 @@ export async function upsertCategoryAction(
     return { ok: false, error: error.message };
   }
 
+  revalidateTag("catalog", "max");
   revalidatePath("/admin");
   revalidatePath("/admin/categories");
   revalidatePath("/archive");
@@ -167,6 +170,7 @@ export async function deleteCategoryAction(id: string): Promise<ActionResult> {
     return { ok: false, error: error.message };
   }
 
+  revalidateTag("catalog", "max");
   revalidatePath("/admin");
   revalidatePath("/admin/categories");
   revalidatePath("/archive");
@@ -205,6 +209,7 @@ export async function upsertCollectionAction(
     return { ok: false, error: error.message };
   }
 
+  revalidateTag("catalog", "max");
   revalidatePath("/");
   revalidatePath("/admin");
   revalidatePath("/admin/collections");
@@ -229,6 +234,7 @@ export async function deleteCollectionAction(id: string): Promise<ActionResult> 
     return { ok: false, error: error.message };
   }
 
+  revalidateTag("catalog", "max");
   revalidatePath("/");
   revalidatePath("/admin");
   revalidatePath("/admin/collections");
@@ -260,9 +266,10 @@ export async function updateSiteSettingsAction(
     return { ok: false, error: error.message };
   }
 
-  revalidatePath("/");
+  revalidateTag("site-config", "max");
+  revalidatePath("/", "layout");
   revalidatePath("/admin/appearance");
-  return { ok: true, data: null, message: "Site defaults saved." };
+  return { ok: true, data: null, message: "Site texts, elements, and appearance defaults saved." };
 }
 
 // ---------------------------------------------------------------------------
@@ -362,6 +369,7 @@ export async function upsertPublicationAction(
     if (colErr) return { ok: false, error: colErr.message };
   }
 
+  revalidateTag("catalog", "max");
   revalidatePath("/");
   revalidatePath("/archive");
   revalidatePath("/collections");
@@ -388,6 +396,7 @@ export async function deletePublicationAction(id: string): Promise<ActionResult>
     return { ok: false, error: error.message };
   }
 
+  revalidateTag("catalog", "max");
   revalidatePath("/");
   revalidatePath("/archive");
   revalidatePath("/collections");
@@ -474,6 +483,7 @@ export async function upsertVisualWorkAction(
     return { ok: false, error: error?.message ?? "Failed to save visual work." };
   }
 
+  revalidateTag("catalog", "max");
   revalidatePath("/");
   revalidatePath("/visual-archive");
   revalidatePath("/admin");
@@ -494,6 +504,7 @@ export async function deleteVisualWorkAction(id: string): Promise<ActionResult> 
   const { error } = await auth.supabase.from("visual_works").delete().eq("id", id);
   if (error) return { ok: false, error: error.message };
 
+  revalidateTag("catalog", "max");
   revalidatePath("/");
   revalidatePath("/visual-archive");
   revalidatePath("/admin");
@@ -539,12 +550,13 @@ export async function upsertSceneModelAction(
     return { ok: false, error: error?.message ?? "Failed to save 3D scene." };
   }
 
+  revalidateTag("catalog", "max");
   revalidatePath("/experience");
   revalidatePath("/admin/3d-scenes");
   return {
     ok: true,
     data: { id: data.id },
-    message: id ? "3D apparatus updated." : "3D apparatus created.",
+    message: id ? "3D exhibition scene updated." : "3D exhibition scene created.",
   };
 }
 
@@ -557,9 +569,10 @@ export async function deleteSceneModelAction(id: string): Promise<ActionResult> 
   const { error } = await auth.supabase.from("scene_models").delete().eq("id", id);
   if (error) return { ok: false, error: error.message };
 
+  revalidateTag("catalog", "max");
   revalidatePath("/experience");
   revalidatePath("/admin/3d-scenes");
-  return { ok: true, data: null, message: "3D apparatus removed." };
+  return { ok: true, data: null, message: "3D exhibition scene removed." };
 }
 
 // ---------------------------------------------------------------------------
@@ -601,6 +614,7 @@ export async function upsertBookstoreProductAction(
     return { ok: false, error: error?.message ?? "Failed to save edition." };
   }
 
+  revalidateTag("catalog", "max");
   revalidatePath("/bookstore");
   revalidatePath(`/bookstore/${fields.slug}`);
   revalidatePath("/admin");
@@ -622,6 +636,7 @@ export async function deleteBookstoreProductAction(id: string): Promise<ActionRe
   const { error } = await auth.supabase.from("bookstore_products").delete().eq("id", id);
   if (error) return { ok: false, error: error.message };
 
+  revalidateTag("catalog", "max");
   revalidatePath("/bookstore");
   revalidatePath("/admin");
   revalidatePath("/admin/bookstore");
@@ -668,6 +683,7 @@ export async function upsertNewsletterIssueAction(payload: {
     return { ok: false, error: error?.message ?? "Failed to save dispatch." };
   }
 
+  revalidateTag("catalog", "max");
   revalidatePath("/newsletter");
   revalidatePath("/admin/newsletter");
   return {
@@ -689,6 +705,7 @@ export async function deleteNewsletterIssueAction(id: string): Promise<ActionRes
   const { error } = await auth.supabase.from("newsletter_issues").delete().eq("id", id);
   if (error) return { ok: false, error: error.message };
 
+  revalidateTag("catalog", "max");
   revalidatePath("/newsletter");
   revalidatePath("/admin/newsletter");
   return { ok: true, data: null, message: "Dispatch removed." };

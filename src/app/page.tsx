@@ -5,113 +5,64 @@ import { EmptyArchiveNotice } from "@/components/layout/EmptyArchiveNotice";
 import { OrnamentRule } from "@/components/layout/OrnamentRule";
 import { PublicationEntryRow } from "@/components/publications/PublicationEntryRow";
 import { getPublishedPublications } from "@/lib/editorial/queries";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import {
+  getCachedCategories,
+  getCachedHomepageCounts,
+  getCachedSiteConfig,
+} from "@/lib/editorial/site-config";
 
 export const dynamic = "force-dynamic";
 
-const PLATFORM_DIVISIONS = [
-  {
-    numeral: "I",
-    title: "Writing Archive",
-    href: "/archive",
-    summary:
-      "Database-indexed essays, monographs, and treatises organized by dynamic categories and custom publication types.",
-  },
-  {
-    numeral: "II",
-    title: "Collections",
-    href: "/collections",
-    summary:
-      "Curated multi-work volumes and thematic series assembled and sequenced in the administrative pressroom.",
-  },
-  {
-    numeral: "III",
-    title: "Visual Archive",
-    href: "/visual-archive",
-    summary:
-      "Archival plates, diagrams, and speculative artworks cataloged with provenance and medium records.",
-  },
-  {
-    numeral: "IV",
-    title: "3D Apparatus",
-    href: "/experience",
-    summary:
-      "Interactive spatial study chamber supporting bespoke procedural instruments and custom uploaded 3D models.",
-  },
-  {
-    numeral: "V",
-    title: "Digital Bookstore",
-    href: "/bookstore",
-    summary:
-      "Complete digital editions and monographs fulfilled through PayPal with authenticated library entitlements.",
-  },
-  {
-    numeral: "VI",
-    title: "Newsletter",
-    href: "/newsletter",
-    summary:
-      "Periodic dispatches announcing newly cataloged publications, visual plates, and archival releases.",
-  },
-];
-
-async function getHomepageData() {
-  try {
-    const supabase = await createSupabaseServerClient();
-    if (!supabase) {
-      return {
-        counts: { publications: 0, collections: 0, visualWorks: 0 },
-        prospectusHeading: null as string | null,
-        prospectusSummary: null as string | null,
-      };
-    }
-
-    const [pubs, cols, visuals, settings] = await Promise.all([
-      supabase
-        .from("publications")
-        .select("*", { count: "exact", head: true })
-        .eq("status", "published"),
-      supabase
-        .from("collections")
-        .select("*", { count: "exact", head: true })
-        .eq("status", "published"),
-      supabase
-        .from("visual_works")
-        .select("*", { count: "exact", head: true })
-        .eq("status", "published"),
-      supabase.from("site_settings").select("homepage_config").eq("id", 1).maybeSingle(),
-    ]);
-
-    const hp = (settings.data?.homepage_config ?? {}) as Record<string, unknown>;
-
-    return {
-      counts: {
-        publications: pubs.error ? 0 : (pubs.count ?? 0),
-        collections: cols.error ? 0 : (cols.count ?? 0),
-        visualWorks: visuals.error ? 0 : (visuals.count ?? 0),
-      },
-      prospectusHeading:
-        typeof hp.prospectus_heading === "string" && hp.prospectus_heading.trim()
-          ? hp.prospectus_heading
-          : null,
-      prospectusSummary:
-        typeof hp.prospectus_summary === "string" && hp.prospectus_summary.trim()
-          ? hp.prospectus_summary
-          : null,
-    };
-  } catch {
-    return {
-      counts: { publications: 0, collections: 0, visualWorks: 0 },
-      prospectusHeading: null as string | null,
-      prospectusSummary: null as string | null,
-    };
-  }
-}
-
 export default async function HomePage() {
-  const [{ counts, prospectusHeading, prospectusSummary }, recentPublications] =
-    await Promise.all([getHomepageData(), getPublishedPublications({ limit: 5 })]);
+  const [siteConfig, counts, categories, recentPublications] = await Promise.all([
+    getCachedSiteConfig(),
+    getCachedHomepageCounts(),
+    getCachedCategories(),
+    getPublishedPublications({ limit: 5 }),
+  ]);
+
+  const { copy } = siteConfig;
   const isEmpty =
     counts.publications === 0 && counts.collections === 0 && counts.visualWorks === 0;
+
+  const platformDivisions = [
+    {
+      numeral: "I",
+      title: copy.div_archive_title,
+      href: "/archive",
+      summary: copy.div_archive_summary,
+    },
+    {
+      numeral: "II",
+      title: copy.div_collections_title,
+      href: "/collections",
+      summary: copy.div_collections_summary,
+    },
+    {
+      numeral: "III",
+      title: copy.div_visual_title,
+      href: "/visual-archive",
+      summary: copy.div_visual_summary,
+    },
+    {
+      numeral: "IV",
+      title: copy.div_experience_title,
+      href: "/experience",
+      summary: copy.div_experience_summary,
+    },
+    {
+      numeral: "V",
+      title: copy.div_bookstore_title,
+      href: "/bookstore",
+      summary: copy.div_bookstore_summary,
+    },
+    {
+      numeral: "VI",
+      title: copy.div_newsletter_title,
+      href: "/newsletter",
+      summary: copy.div_newsletter_summary,
+    },
+  ];
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-8 sm:py-16">
@@ -119,29 +70,27 @@ export default async function HomePage() {
       <section className="grid grid-cols-1 gap-10 border-b border-rule pb-14 lg:grid-cols-12">
         <div className="lg:col-span-8">
           <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-ornament">
-            Folio I · Editorial Prospectus
+            {copy.prospectus_kicker}
           </p>
           <h1 className="mt-4 font-display text-4xl font-medium leading-[1.08] tracking-tight text-ink sm:text-6xl">
-            {prospectusHeading ??
-              "Philosophy, psychology, metaphysics, esoteric studies, and visual inquiry."}
+            {copy.prospectus_heading}
           </h1>
           <p className="mt-6 max-w-2xl font-serif text-lg leading-relaxed text-ink-secondary">
-            {prospectusSummary ??
-              "Analytical Musings of Sinvesintra is structured as an independent scholarly archive and reading chamber. Every publication, taxonomy, collection, visual plate, and edition is governed directly through its administrative catalog."}
+            {copy.prospectus_summary}
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-4">
             <Link
               href="/archive"
               className="inline-flex items-center gap-2 border border-accent bg-accent px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.18em] text-accent-contrast transition-opacity hover:opacity-90"
             >
-              <span>Inspect Archive</span>
+              <span>{copy.primary_cta_label}</span>
               <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.5} />
             </Link>
             <Link
               href="/experience"
               className="inline-flex items-center gap-2 border border-rule bg-elevated px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.18em] text-ink transition-colors hover:border-accent"
             >
-              <span>Enter 3D Apparatus</span>
+              <span>{copy.secondary_cta_label}</span>
             </Link>
           </div>
         </div>
@@ -150,7 +99,7 @@ export default async function HomePage() {
         <aside className="archival-frame flex flex-col justify-between p-6 lg:col-span-4">
           <div>
             <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-ornament">
-              Archive Registry
+              {copy.registry_title}
             </p>
             <dl className="mt-5 space-y-4 border-t border-rule-subtle pt-4 font-mono text-xs">
               <div className="flex items-baseline justify-between border-b border-rule-subtle pb-3">
@@ -175,19 +124,38 @@ export default async function HomePage() {
           </div>
 
           <p className="mt-6 font-serif text-xs leading-relaxed text-ink-muted">
-            All catalog totals reflect live database records governed through the
-            administrative pressroom.
+            {copy.registry_note}
           </p>
         </aside>
       </section>
+
+      {/* Database-Driven Categories Index (when categories exist) */}
+      {categories.length > 0 && (
+        <section className="border-b border-rule py-8" aria-label="Categories">
+          <p className="mb-3 font-mono text-[10px] uppercase tracking-[0.2em] text-ornament">
+            Disciplines &amp; Categories
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {categories.map((cat) => (
+              <Link
+                key={cat.id}
+                href={`/categories/${cat.slug}`}
+                className="border border-rule bg-elevated px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-wider text-ink transition-colors hover:border-accent hover:text-accent"
+              >
+                {cat.name}
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Empty Archive State Notice or Recent Publications */}
       {isEmpty ? (
         <section className="py-14">
           <EmptyArchiveNotice
-            code="Catalog Status · Empty"
-            title="The publication archive awaits its inaugural entry."
-            description="No essays, monographs, categories, or collections have been published yet. Use the Administrative Dashboard to define publication types, categories, collections, and editions."
+            code={copy.empty_archive_code}
+            title={copy.empty_archive_title}
+            description={copy.empty_archive_description}
           />
         </section>
       ) : recentPublications.length > 0 ? (
@@ -226,23 +194,22 @@ export default async function HomePage() {
         <div className="mb-8 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
           <div>
             <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-ornament">
-              System Architecture
+              {copy.divisions_kicker}
             </p>
             <h2
               id="divisions-heading"
               className="mt-1 font-display text-3xl font-medium text-ink"
             >
-              Platform Divisions
+              {copy.divisions_heading}
             </h2>
           </div>
           <p className="font-serif text-sm text-ink-muted">
-            Switch between Academic and Esoteric environments or customize tokens via the
-            Atelier panel.
+            {copy.divisions_subtext}
           </p>
         </div>
 
         <div className="grid grid-cols-1 border-t border-l border-rule md:grid-cols-2 lg:grid-cols-3">
-          {PLATFORM_DIVISIONS.map((division) => (
+          {platformDivisions.map((division) => (
             <Link
               key={division.href}
               href={division.href}

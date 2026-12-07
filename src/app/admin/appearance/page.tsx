@@ -22,9 +22,9 @@ export default async function AdminAppearancePage() {
   return (
     <div className="space-y-8">
       <AdminSectionHeader
-        code="Governance · Appearance"
-        title="Default Atmosphere & Homepage"
-        description="Configure the platform-wide default environment, base color tokens, and homepage prospectus copy."
+        code="Governance · Identity &amp; Copy"
+        title="Site Texts, Elements &amp; Theme"
+        description="Edit every masthead title, navigation label, prospectus block, division summary, footer colophon, and default visual atmosphere from one place."
       />
       <SiteAppearanceManager initialSettings={settings} />
     </div>

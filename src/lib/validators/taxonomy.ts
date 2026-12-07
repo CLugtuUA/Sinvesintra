@@ -47,10 +47,5 @@ export const collectionSchema = z.object({
 export const siteSettingsSchema = z.object({
   default_environment: z.enum(["academic", "esoteric"]),
   default_tokens: z.record(z.string(), z.string()).default({}),
-  homepage_config: z
-    .object({
-      prospectus_heading: z.string().trim().max(240).optional(),
-      prospectus_summary: z.string().trim().max(1000).optional(),
-    })
-    .default({}),
+  homepage_config: z.record(z.string(), z.string().max(2000).optional()).default({}),
 });
