@@ -128,6 +128,38 @@ export function AppearanceProvider({
     }
   }, [state]);
 
+  useEffect(() => {
+    const root = document.documentElement;
+    if (state.theme !== "psychedelic") {
+      root.style.removeProperty("--psychedelic-scroll-hue");
+      return;
+    }
+
+    let frame = 0;
+    const updateScrollHue = () => {
+      frame = 0;
+      const maxScroll = root.scrollHeight - window.innerHeight;
+      const progress = maxScroll > 0 ? Math.min(window.scrollY / maxScroll, 1) : 0;
+      root.style.setProperty(
+        "--psychedelic-scroll-hue",
+        `${Math.round(progress * 270)}deg`
+      );
+    };
+    const scheduleScrollHueUpdate = () => {
+      if (frame === 0) frame = window.requestAnimationFrame(updateScrollHue);
+    };
+
+    updateScrollHue();
+    window.addEventListener("scroll", scheduleScrollHueUpdate, { passive: true });
+    window.addEventListener("resize", scheduleScrollHueUpdate);
+    return () => {
+      window.removeEventListener("scroll", scheduleScrollHueUpdate);
+      window.removeEventListener("resize", scheduleScrollHueUpdate);
+      if (frame !== 0) window.cancelAnimationFrame(frame);
+      root.style.removeProperty("--psychedelic-scroll-hue");
+    };
+  }, [state.theme]);
+
   const setEnvironment = useCallback((environment: EnvironmentMode) => {
     setState((prev) => ({
       ...prev,

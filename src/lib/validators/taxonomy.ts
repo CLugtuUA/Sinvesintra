@@ -46,7 +46,15 @@ export const collectionSchema = z.object({
 
 export const siteSettingsSchema = z.object({
   default_environment: z.enum(["academic", "esoteric"]),
-  default_theme: z.enum(["visceral", "transcendent", "abyss", "ex-voto", "phantasm", "ethereal"]),
+  default_theme: z.enum([
+    "visceral",
+    "transcendent",
+    "abyss",
+    "ex-voto",
+    "phantasm",
+    "ethereal",
+    "psychedelic",
+  ]),
   default_tokens: z.record(z.string(), z.string()).default({}),
   homepage_config: z.record(z.string(), z.string().max(2000).optional()).default({}),
 });

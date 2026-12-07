@@ -37,6 +37,7 @@ An independent intellectual publishing platform for philosophy, psychology, meta
    11. `supabase/migrations/0011_donations.sql`
    12. `supabase/migrations/0012_paymongo_gcash.sql`
    13. `supabase/migrations/0013_visual_archive_films.sql`
+   14. `supabase/migrations/0014_ethereal_psychedelic_themes.sql`
 4. Keep **Confirm email** enabled in Supabase Authentication, then sign in at `/auth/sign-in` with the bootstrap administrator account to access `/admin`.
 5. Run locally:
    ```bash
@@ -63,6 +64,9 @@ Visit `/admin/3d-scenes` to upload a `.glb` or `.gltf` asset to the `3d-models` 
 
 ## Visual Archive Films
 Use `/admin/visual-archive` to catalog images and short films. Films accept MP4 and WebM and upload resumably in chunks to the private `visual-videos` bucket; configure Supabase Storage's per-file limit and project capacity for the film sizes you plan to host. Published films can be free or paid. Paid films use the existing reader sign-in, PayPal, and PHP-only GCash checkout, and playback is restricted to the purchaser's account. Apply `0013_visual_archive_films.sql` after the payment migrations.
+
+## Appearance Themes
+Ethereal is the default site theme. Visitors can also select Psychedelic from the color-theme menu or customize either palette in the Design panel. Apply `0014_ethereal_psychedelic_themes.sql` after the earlier migrations to update the persisted site default and permit the new theme in settings.
 
 ## Administrator Access
 Use `/admin/access` to set or change the current administrator's password and approve additional administrator email addresses. Approved addresses are granted the administrator role when their account is created or when they next sign in. The dashboard does not send invitations; the email owner must authenticate through the configured Supabase provider.

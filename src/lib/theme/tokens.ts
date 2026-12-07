@@ -1,5 +1,12 @@
 export type EnvironmentMode = "academic" | "esoteric";
-export type ThemeId = "visceral" | "transcendent" | "abyss" | "ex-voto" | "phantasm" | "ethereal";
+export type ThemeId =
+  | "visceral"
+  | "ethereal"
+  | "transcendent"
+  | "abyss"
+  | "ex-voto"
+  | "phantasm"
+  | "psychedelic";
 
 export interface ThemeTokens {
   bgPrimary: string;
@@ -48,6 +55,26 @@ export const THEME_PRESETS: Record<
       border: "#402735",
       borderSubtle: "#2A202E",
       ornament: "#C9A765",
+    },
+  },
+  ethereal: {
+    label: "Ethereal",
+    subtitle: "Rosy porcelain, vivid ice blue, lavender, rose, and oxblood.",
+    tokens: {
+      bgPrimary: "#DDD0DF",
+      bgSurface: "#B8CBD8",
+      bgElevated: "#F0E7F0",
+      textPrimary: "#17131B",
+      textSecondary: "#443C4D",
+      textMuted: "#514A59",
+      accent: "#527B9A",
+      accentSecondary: "#795BA4",
+      accentTertiary: "#AE286F",
+      accentContrast: "#F1EEE9",
+      highlight: "#702038",
+      border: "#5F8AA4",
+      borderSubtle: "#9FB5C5",
+      ornament: "#60354F",
     },
   },
   transcendent: {
@@ -130,24 +157,24 @@ export const THEME_PRESETS: Record<
       ornament: "#EF68D4",
     },
   },
-  ethereal: {
-    label: "Ethereal",
-    subtitle: "Rosy porcelain, vivid ice blue, lavender, rose, and oxblood.",
+  psychedelic: {
+    label: "Psychedelic",
+    subtitle: "Hot magenta, electric cyan, laser lime, ultraviolet, and vivid orange.",
     tokens: {
-      bgPrimary: "#DDD0DF",
-      bgSurface: "#B8CBD8",
-      bgElevated: "#F0E7F0",
-      textPrimary: "#17131B",
-      textSecondary: "#443C4D",
-      textMuted: "#514A59",
-      accent: "#527B9A",
-      accentSecondary: "#795BA4",
-      accentTertiary: "#AE286F",
-      accentContrast: "#F1EEE9",
-      highlight: "#702038",
-      border: "#5F8AA4",
-      borderSubtle: "#9FB5C5",
-      ornament: "#60354F",
+      bgPrimary: "#0A0417",
+      bgSurface: "#170A2A",
+      bgElevated: "#260D3C",
+      textPrimary: "#FF4FE1",
+      textSecondary: "#24E8FF",
+      textMuted: "#B6FF00",
+      accent: "#FF5B00",
+      accentSecondary: "#8A2BFF",
+      accentTertiary: "#00FFC8",
+      accentContrast: "#12091C",
+      highlight: "#F8FF00",
+      border: "#D12EFF",
+      borderSubtle: "#53236F",
+      ornament: "#008CFF",
     },
   },
 };
@@ -157,9 +184,9 @@ export const ENVIRONMENT_PRESETS: Record<
   { label: string; subtitle: string; tokens: ThemeTokens }
 > = {
   academic: {
-    label: "Visceral · Default",
+    label: "Ethereal · Default",
     subtitle: "The default palette for the independent press.",
-    tokens: THEME_PRESETS.visceral.tokens,
+    tokens: THEME_PRESETS.ethereal.tokens,
   },
   esoteric: {
     label: "Transcendent · Alternate",
@@ -169,7 +196,7 @@ export const ENVIRONMENT_PRESETS: Record<
 };
 
 export const DEFAULT_THEME_BY_ENVIRONMENT: Record<EnvironmentMode, ThemeId> = {
-  academic: "visceral",
+  academic: "ethereal",
   esoteric: "transcendent",
 };
 
@@ -268,7 +295,7 @@ export const CUSTOMIZABLE_TOKEN_GROUPS: CustomizableTokenGroup[] = [
 
 export const DEFAULT_APPEARANCE_STATE: AppearanceState = {
   environment: "academic",
-  theme: "visceral",
+  theme: "ethereal",
   overrides: {},
   readerMeasure: "standard",
   readerScale: "standard",

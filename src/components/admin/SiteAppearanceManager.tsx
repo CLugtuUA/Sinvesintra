@@ -156,7 +156,7 @@ export function SiteAppearanceManager({
   const [tab, setTab] = useState<"texts" | "atmosphere">("texts");
   const defaultEnv: EnvironmentMode = initialSettings?.default_environment ?? "academic";
   const [defaultTheme, setDefaultTheme] = useState<ThemeId>(
-    initialSettings?.default_theme ?? "visceral"
+    initialSettings?.default_theme ?? "ethereal"
   );
   const [tokenOverrides, setTokenOverrides] = useState<Record<string, string>>(
     initialSettings?.default_tokens ?? {}
