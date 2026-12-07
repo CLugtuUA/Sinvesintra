@@ -12,8 +12,8 @@
   --color-accent-contrast: #FFFFFF;
   --color-border: #7B3B76;
   --color-border-subtle: #3A2D67;
-  --color-ornament: #0000FF;
-  --theme-accent-primary: #4E4EFF;
+  --color-ornament: #AFC0FF;
+  --theme-accent-primary: #AFC0FF;
   --theme-accent-secondary: #F52E50;
   --theme-accent-tertiary: #8952FF;
   --theme-highlight: #0000FF;
@@ -64,6 +64,21 @@
   --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
+:root[data-theme="visceral"] {
+  --color-accent: var(--theme-accent-primary);
+}
+
+:root[data-theme="visceral"] .bg-accent,
+:root[data-theme="visceral"] ::selection {
+  background-color: var(--theme-highlight);
+}
+
+:root[data-theme="visceral"] .text-accent,
+:root[data-theme="visceral"] [class~="hover:text-accent"]:hover,
+:root[data-theme="visceral"] .group:hover [class~="group-hover:text-accent"] {
+  color: var(--theme-accent-primary);
+}
+
 html {
   background-color: var(--color-bg-primary);
   color: var(--color-text-primary);
@@ -94,6 +109,10 @@ body {
 }
 
 :root[data-theme="visceral"] body {
+  --theme-active-panel-opacity: 78%;
+  --theme-feature-panel-opacity: 94%;
+  --theme-quote-panel-opacity: 92%;
+  --theme-feedback-panel-opacity: 94%;
   background-image:
     radial-gradient(
       ellipse at 8% 38%,
@@ -182,12 +201,16 @@ body::before {
 
 :root[data-theme="visceral"] body::before {
   mix-blend-mode: luminosity;
-  opacity: 0.1;
+  opacity: 0.08;
 }
 
 @media (max-width: 640px) {
   body::before {
     opacity: 0.16;
+  }
+
+  :root[data-theme="visceral"] body::before {
+    opacity: 0.1;
   }
 }
 
@@ -437,7 +460,11 @@ body > main {
 .division-atlas-item.is-active {
   padding-left: 1.3rem;
   color: var(--color-text-primary);
-  background: color-mix(in srgb, var(--color-bg-elevated) 64%, transparent);
+  background: color-mix(
+    in srgb,
+    var(--color-bg-elevated) var(--theme-active-panel-opacity, 64%),
+    transparent
+  );
 }
 
 .division-atlas-item.is-active::before { transform: scaleY(1); }
@@ -475,7 +502,15 @@ body > main {
   background:
     radial-gradient(ellipse at 82% 72%, color-mix(in srgb, var(--theme-accent-primary) 26%, transparent), transparent 47%),
     radial-gradient(ellipse at 18% 18%, color-mix(in srgb, var(--theme-accent-tertiary) 12%, transparent), transparent 38%),
-    linear-gradient(135deg, color-mix(in srgb, var(--color-bg-elevated) 82%, transparent), transparent 70%);
+    linear-gradient(
+      135deg,
+      color-mix(
+        in srgb,
+        var(--color-bg-elevated) var(--theme-feature-panel-opacity, 82%),
+        transparent
+      ),
+      transparent 70%
+    );
 }
 
 .division-atlas-coordinate {
@@ -536,7 +571,11 @@ body > main {
   border-left: 1px solid var(--color-ornament);
   background:
     radial-gradient(ellipse at 86% 20%, color-mix(in srgb, var(--theme-accent-primary) 23%, transparent), transparent 46%),
-    color-mix(in srgb, var(--color-bg-elevated) 70%, transparent);
+    color-mix(
+      in srgb,
+      var(--color-bg-elevated) var(--theme-quote-panel-opacity, 70%),
+      transparent
+    );
 }
 
 .reader-quote-main {
@@ -597,7 +636,11 @@ body > main {
   padding: clamp(1.25rem, 3vw, 2rem);
   border-top: 1px solid var(--color-border);
   border-bottom: 1px solid var(--color-border);
-  background: color-mix(in srgb, var(--color-bg-surface) 86%, transparent);
+  background: color-mix(
+    in srgb,
+    var(--color-bg-surface) var(--theme-feedback-panel-opacity, 86%),
+    transparent
+  );
 }
 
 @media (max-width: 767px) {
