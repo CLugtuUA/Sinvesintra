@@ -2,21 +2,21 @@
 
 :root {
   color-scheme: dark;
-  --color-bg-primary: #100609;
-  --color-bg-surface: #1D0B13;
-  --color-bg-elevated: #30111D;
-  --color-text-primary: #F4E9EC;
-  --color-text-secondary: #C2A5AE;
-  --color-text-muted: #92757E;
+  --color-bg-primary: #090811;
+  --color-bg-surface: #130D16;
+  --color-bg-elevated: #24121D;
+  --color-text-primary: #F3EDE5;
+  --color-text-secondary: #C9BBB8;
+  --color-text-muted: #9D8F98;
   --color-accent: var(--theme-highlight);
-  --color-accent-contrast: #100609;
-  --color-border: #4B1E2D;
-  --color-border-subtle: #30202A;
-  --color-ornament: #9B65D6;
-  --theme-accent-primary: #65152D;
-  --theme-accent-secondary: #B3264B;
-  --theme-accent-tertiary: #263D9C;
-  --theme-highlight: #568CEB;
+  --color-accent-contrast: #090811;
+  --color-border: #402735;
+  --color-border-subtle: #2A202E;
+  --color-ornament: #C9A765;
+  --theme-accent-primary: #711A31;
+  --theme-accent-secondary: #A91F3A;
+  --theme-accent-tertiary: #2D48A8;
+  --theme-highlight: #79A9D8;
 }
 
 :root[data-theme="ethereal"] {
@@ -56,11 +56,17 @@ html {
 body {
   isolation: isolate;
   background-color: var(--color-bg-primary);
-  background-image: radial-gradient(
-    ellipse at 50% 0%,
-    color-mix(in srgb, var(--theme-accent-secondary) 9%, transparent),
-    transparent 42%
-  );
+  background-image:
+    radial-gradient(
+      ellipse at 50% 0%,
+      color-mix(in srgb, var(--theme-accent-secondary) 10%, transparent),
+      transparent 42%
+    ),
+    radial-gradient(
+      ellipse at 92% 18%,
+      color-mix(in srgb, var(--theme-accent-tertiary) 7%, transparent),
+      transparent 34%
+    );
   background-attachment: fixed;
   color: var(--color-text-primary);
   min-height: 100vh;
@@ -357,7 +363,8 @@ body > main {
   overflow: hidden;
   padding: clamp(1.5rem, 5vw, 4rem);
   background:
-    radial-gradient(ellipse at 82% 72%, color-mix(in srgb, var(--theme-accent-primary) 24%, transparent), transparent 47%),
+    radial-gradient(ellipse at 82% 72%, color-mix(in srgb, var(--theme-accent-primary) 26%, transparent), transparent 47%),
+    radial-gradient(ellipse at 18% 18%, color-mix(in srgb, var(--theme-accent-tertiary) 12%, transparent), transparent 38%),
     linear-gradient(135deg, color-mix(in srgb, var(--color-bg-elevated) 82%, transparent), transparent 70%);
 }
 
