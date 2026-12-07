@@ -2,7 +2,6 @@
 
 import { revalidatePath, revalidateTag } from "next/cache";
 import { estimateReadingTimeMinutes } from "@/lib/editorial/markdown";
-import { isAllowedAdminEmail } from "@/lib/supabase/auth";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { bookstoreProductSchema } from "@/lib/validators/bookstore";
 import {
@@ -42,7 +41,7 @@ async function requireAdminClient() {
     .eq("id", user.id)
     .maybeSingle();
 
-  if (profileErr || profile?.role !== "admin" || !isAllowedAdminEmail(user.email)) {
+  if (profileErr || profile?.role !== "admin") {
     return { error: "Administrator privileges required." as const, supabase: null, userId: null };
   }
 

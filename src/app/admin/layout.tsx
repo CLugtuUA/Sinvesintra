@@ -1,8 +1,7 @@
 import React from "react";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { AdminNav } from "@/components/admin/AdminNav";
-import { isAllowedAdminEmail, requireAdminSession } from "@/lib/supabase/auth";
+import { requireAdminSession } from "@/lib/supabase/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -44,9 +43,8 @@ export default async function AdminLayout({
             Database Tables Not Found
           </h1>
           <p className="mt-3 font-serif text-base leading-relaxed text-ink-secondary">
-            Your Supabase connection is live, but the initial schema migrations have not
-            been applied yet. Execute the three migration files in order inside your
-            Supabase SQL Editor:
+            Your Supabase connection is live, but the required migrations have not been
+            applied yet. Execute these files in order inside your Supabase SQL Editor:
           </p>
           <ol className="mt-5 list-decimal space-y-1.5 pl-5 font-mono text-xs text-ink">
             <li>supabase/migrations/0001_initial_schema.sql</li>
@@ -54,6 +52,7 @@ export default async function AdminLayout({
             <li>supabase/migrations/0003_storage_buckets.sql</li>
             <li>supabase/migrations/0004_admin_sinvesintra.sql</li>
             <li>supabase/migrations/0005_table_grants_and_backfill.sql</li>
+            <li>supabase/migrations/0006_admin_access_controls.sql</li>
           </ol>
         </div>
       </div>
@@ -61,10 +60,6 @@ export default async function AdminLayout({
   }
 
   if (!ctx.isAdmin) {
-    if (!isAllowedAdminEmail(ctx.user?.email)) {
-      notFound();
-    }
-
     return (
       <div className="mx-auto max-w-3xl px-4 py-16 sm:px-8">
         <div className="archival-frame p-8 sm:p-10">
@@ -77,12 +72,9 @@ export default async function AdminLayout({
           <p className="mt-3 font-serif text-base leading-relaxed text-ink-secondary">
             Signed in as <span className="font-mono text-xs text-ink">{ctx.user?.email}</span>{" "}
             with role <span className="font-mono text-xs text-ink">{ctx.profile?.role ?? "reader"}</span>.
-            Run <code className="font-mono text-xs">supabase/migrations/0004_admin_sinvesintra.sql</code>{" "}
-            or execute the following command in your Supabase SQL Editor:
+            Ask an existing administrator to approve this email under Access &amp; Security.
+            For initial setup, apply the bootstrap migration before signing in.
           </p>
-          <pre className="mt-5 overflow-x-auto border border-rule bg-surface p-4 font-mono text-xs text-ink">
-            {`update public.profiles set role = 'admin' where email = '${ctx.user?.email ?? "sinvesintra@gmail.com"}';`}
-          </pre>
           <div className="mt-6 flex gap-3">
             <Link
               href="/account"

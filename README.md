@@ -18,7 +18,6 @@ An independent intellectual publishing platform for philosophy, psychology, meta
    ```
 2. Copy `.env.example` to `.env.local` and configure:
    - `NEXT_PUBLIC_SITE_URL`
-   - `ADMIN_EMAIL` (restricts admin access and visibility exclusively to that email, e.g. `sinvesintra@gmail.com`)
    - `NEXT_PUBLIC_SUPABASE_URL` (project base URL, e.g. `https://<ref>.supabase.co`)
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
    - `SUPABASE_SERVICE_ROLE_KEY`
@@ -29,7 +28,8 @@ An independent intellectual publishing platform for philosophy, psychology, meta
    3. `supabase/migrations/0003_storage_buckets.sql`
    4. `supabase/migrations/0004_admin_sinvesintra.sql`
    5. `supabase/migrations/0005_table_grants_and_backfill.sql`
-4. Keep **Confirm email** enabled in Supabase Authentication, then register at `/auth/sign-up` with `sinvesintra@gmail.com` to access `/admin`.
+   6. `supabase/migrations/0006_admin_access_controls.sql`
+4. Keep **Confirm email** enabled in Supabase Authentication, then sign in at `/auth/sign-in` with the bootstrap administrator account to access `/admin`.
 5. Run locally:
    ```bash
    npm run dev
@@ -40,6 +40,9 @@ Point your PayPal Developer App Webhook to `https://<your-domain>/api/webhooks/p
 
 ## Custom 3D Models
 Visit `/admin/3d-scenes` to upload a `.glb` or `.gltf` asset to the `3d-models` bucket and toggle it active on `/experience`, or leave the built-in procedural Polyhedral Armillary active.
+
+## Administrator Access
+Use `/admin/access` to set or change the current administrator's password and approve additional administrator email addresses. Approved addresses are granted the administrator role when their account is created or when they next sign in. The dashboard does not send invitations; the email owner must authenticate through the configured Supabase provider.
 
 ## Verification Commands
 ```bash

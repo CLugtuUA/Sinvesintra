@@ -11,12 +11,6 @@ export interface AuthSessionContext {
   isAdmin: boolean;
 }
 
-export function isAllowedAdminEmail(email: string | null | undefined): boolean {
-  const configured = (process.env.ADMIN_EMAIL ?? "").trim().toLowerCase();
-  if (!configured) return true;
-  return (email ?? "").trim().toLowerCase() === configured;
-}
-
 export async function hasSupabaseAuthCookie(): Promise<boolean> {
   try {
     const store = await cookies();
@@ -98,8 +92,7 @@ export async function getAuthSessionContext(options?: {
     profileError?.message?.includes("does not exist");
 
   const typedProfile = (profile as Profile | null) ?? null;
-  const isAdmin =
-    typedProfile?.role === "admin" && isAllowedAdminEmail(user.email ?? null);
+  const isAdmin = typedProfile?.role === "admin";
 
   return {
     isConfigured: true,
