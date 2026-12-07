@@ -9,7 +9,6 @@ import { buildGroups } from "@/lib/three/exhibition/buildGroups";
 import {
   buildBecomingWhole,
   buildQuaternios,
-  buildSymbol,
 } from "@/lib/three/exhibition/buildModels";
 import {
   type ExhibitionPalette,
@@ -19,7 +18,6 @@ import {
 export type ExhibitionFigureKind =
   | "whole"
   | "dimension"
-  | "symbol"
   | "quaternio"
   | "groups";
 
@@ -33,12 +31,9 @@ interface ViewConfig {
 const VIEWS: Record<ExhibitionFigureKind, ViewConfig> = {
   whole: { rx: 3.3, ry: 4.7, dir: [0, 0.12, 1] },
   dimension: { rx: 2.95, ry: 3.2, dir: [0.13, 0.06, 1], zoom: 1.45 },
-  symbol: { rx: 2.4, ry: 2.4, dir: [0, 0, 1] },
   quaternio: { rx: 1.7, ry: 4.3, dir: [0, 0.1, 1] },
   groups: { rx: 5.3, ry: 4.2, dir: [0, 0, 1] },
 };
-
-const FLAT = new Set<ExhibitionFigureKind>(["symbol", "groups"]);
 
 interface ExhibitionModelCanvasProps {
   kind: ExhibitionFigureKind;
@@ -98,15 +93,13 @@ export function ExhibitionModelCanvas({
     scene.add(key);
 
     const model =
-      kind === "symbol"
-        ? buildSymbol(palette)
-        : kind === "dimension"
-          ? buildDimension(palette)
-          : kind === "groups"
-            ? buildGroups(palette)
-            : kind === "quaternio"
-              ? buildQuaternios(palette)
-              : buildBecomingWhole(palette);
+      kind === "dimension"
+        ? buildDimension(palette)
+        : kind === "groups"
+          ? buildGroups(palette)
+          : kind === "quaternio"
+            ? buildQuaternios(palette)
+            : buildBecomingWhole(palette);
 
     scene.add(model);
 
@@ -115,22 +108,8 @@ export function ExhibitionModelCanvas({
     controls.enablePan = false;
     controls.minDistance = 3;
     controls.maxDistance = 40;
-    controls.autoRotate = spin && !FLAT.has(kind);
+    controls.autoRotate = spin;
     controls.autoRotateSpeed = 0.9;
-
-    if (FLAT.has(kind)) {
-      const tilt = 0.55;
-      controls.minPolarAngle = Math.PI / 2 - tilt;
-      controls.maxPolarAngle = Math.PI / 2 + tilt;
-      controls.minAzimuthAngle = -tilt;
-      controls.maxAzimuthAngle = tilt;
-    } else if (kind === "dimension") {
-      const tilt = 0.85;
-      controls.minPolarAngle = Math.PI / 2 - tilt;
-      controls.maxPolarAngle = Math.PI / 2 + tilt;
-      controls.minAzimuthAngle = -tilt;
-      controls.maxAzimuthAngle = tilt;
-    }
 
     const dir = new THREE.Vector3(...view.dir).normalize();
     const fit = () => {

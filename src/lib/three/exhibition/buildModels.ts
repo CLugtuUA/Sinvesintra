@@ -1,7 +1,6 @@
 import * as THREE from "three";
 import {
   type ExhibitionPalette,
-  ennea,
   glass,
   lines,
   node,
@@ -10,14 +9,6 @@ import {
 } from "@/lib/three/exhibition/geometry3d";
 
 const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
-
-export function buildSymbol(palette: ExhibitionPalette) {
-  const g = new THREE.Group();
-  const e = ennea(2.05, palette);
-  e.rotation.x = -Math.PI / 2;
-  g.add(e);
-  return g;
-}
 
 export function buildBecomingWhole(palette: ExhibitionPalette) {
   const g = new THREE.Group();

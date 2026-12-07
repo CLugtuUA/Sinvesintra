@@ -32,7 +32,7 @@ export default async function ExperiencePage() {
           Spatial Study Chamber
         </h1>
         <p className="mt-4 max-w-2xl font-serif text-base leading-relaxed text-ink-secondary">
-          Interactive 3D exhibition featuring Becoming Whole, Dimension, Symbol,
+          Interactive 3D exhibition featuring Becoming Whole, Dimension,
           Quaternios, and Groups alongside the Polyhedral Armillary and custom
           uploaded .glb/.gltf models.
         </p>

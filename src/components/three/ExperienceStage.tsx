@@ -43,22 +43,15 @@ const EXHIBITION_FIGURES: ExhibitionMeta[] = [
       "Nine-point diamond geometry morphing continuously into the enneagram; click numbered vertices to extend.",
   },
   {
-    id: "symbol",
-    numeral: "III",
-    label: "Symbol",
-    subtitle:
-      "Nine-fold symmetry inscribed with triangle 3·6·9 and hexad 1·4·2·8·5·7.",
-  },
-  {
     id: "quaternio",
-    numeral: "IV",
+    numeral: "III",
     label: "Quaternios",
     subtitle:
       "Dual opposing octahedra aligned along a vertical golden axis.",
   },
   {
     id: "groups",
-    numeral: "V",
+    numeral: "IV",
     label: "Groups",
     subtitle:
       "Harmonic, Object Relations, Hornevian, and Centers of Intelligence triad mappings.",
@@ -250,7 +243,7 @@ export function ExperienceStage({
               : "border-rule bg-ground text-ink-secondary hover:border-accent"
           }`}
         >
-          VI. Polyhedral Armillary
+          V. Polyhedral Armillary
         </button>
 
         {scenes.map((scene) => {
