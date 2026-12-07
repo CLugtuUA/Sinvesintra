@@ -5,7 +5,7 @@
 - **Styling**: Tailwind CSS v4 with runtime CSS custom property token mapping
 - **3D Engine**: Three.js + React Three Fiber v9 + Drei v10 (bespoke procedural sculptural apparatus + swappable `.glb`/`.gltf` loader via `scene_models`)
 - **Backend / Auth / Storage**: Supabase (PostgreSQL, SSR Auth, Row-Level Security, Storage)
-- **Payments**: PayPal (`@paypal/paypal-server-sdk` + `@paypal/react-paypal-js`) with server-side order verification, webhook fulfillment, and short-lived signed download URLs for digital editions
+- **Payments**: PayPal (`@paypal/paypal-server-sdk` + `@paypal/react-paypal-js`) with account-bound checkout, idempotent order/capture handling, atomic Supabase settlement, deduplicated webhook processing, refund entitlement revocation, and short-lived signed download URLs
 - **Deployment**: Vercel
 
 ## Core Content Principles

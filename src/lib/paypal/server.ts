@@ -128,8 +128,10 @@ export async function verifyPayPalWebhookSignature(
  */
 export async function settlePayPalOrderAndGrantEntitlements(params: {
   paypalOrderId: string;
-  captureId?: string | null;
+  captureId: string;
   payerEmail?: string | null;
+  amountTotalCents: number;
+  currency: string;
   rawPayload?: Order | Record<string, unknown>;
 }) {
   const admin = createSupabaseAdminClient();
@@ -137,52 +139,18 @@ export async function settlePayPalOrderAndGrantEntitlements(params: {
     throw new Error("Supabase service client unavailable.");
   }
 
-  const { data: orderRow, error: orderErr } = await admin
-    .from("orders")
-    .select("id, user_id, customer_email, status")
-    .eq("paypal_order_id", params.paypalOrderId)
-    .maybeSingle();
+  const { data: orderId, error } = await admin.rpc("settle_paypal_order", {
+    p_paypal_order_id: params.paypalOrderId,
+    p_capture_id: params.captureId,
+    p_payer_email: params.payerEmail?.trim() || null,
+    p_amount_total_cents: params.amountTotalCents,
+    p_currency: params.currency,
+    p_raw_payload: params.rawPayload ?? {},
+  });
 
-  if (orderErr || !orderRow) {
-    throw new Error("Matching order record not found.");
+  if (error || !orderId) {
+    throw new Error(error?.message ?? "PayPal order settlement failed.");
   }
 
-  const resolvedEmail = params.payerEmail?.trim() || orderRow.customer_email;
-
-  const { error: updateErr } = await admin
-    .from("orders")
-    .update({
-      status: "paid",
-      paypal_capture_id: params.captureId ?? null,
-      customer_email: resolvedEmail,
-      raw_payload: params.rawPayload ?? {},
-    })
-    .eq("id", orderRow.id);
-
-  if (updateErr) {
-    throw new Error(updateErr.message);
-  }
-
-  const { data: items, error: itemsErr } = await admin
-    .from("order_items")
-    .select("product_id")
-    .eq("order_id", orderRow.id);
-
-  if (itemsErr) {
-    throw new Error(itemsErr.message);
-  }
-
-  for (const item of items ?? []) {
-    await admin.from("entitlements").upsert(
-      {
-        order_id: orderRow.id,
-        product_id: item.product_id,
-        user_id: orderRow.user_id,
-        email: resolvedEmail,
-      },
-      { onConflict: "order_id,product_id" }
-    );
-  }
-
-  return { orderId: orderRow.id };
+  return { orderId };
 }

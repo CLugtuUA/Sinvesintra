@@ -8,6 +8,7 @@ import { centsToPayPalDecimal } from "@/lib/utils/currency";
 
 const createOrderBodySchema = z.object({
   productId: z.string().uuid(),
+  requestId: z.string().uuid(),
 });
 
 export async function POST(request: Request) {
@@ -34,9 +35,25 @@ export async function POST(request: Request) {
   }
 
   const supabase = await createSupabaseServerClient();
+  if (!supabase) {
+    return NextResponse.json({ error: "Authentication service unavailable." }, { status: 503 });
+  }
+
   const {
     data: { user },
-  } = supabase ? await supabase.auth.getUser() : { data: { user: null } };
+    error: authError,
+  } = await supabase.auth.getUser();
+
+  if (authError || !user) {
+    return NextResponse.json({ error: "Sign in before purchasing an edition." }, { status: 401 });
+  }
+
+  if (!user.email) {
+    return NextResponse.json(
+      { error: "Your account must have an email address to purchase." },
+      { status: 400 }
+    );
+  }
 
   const { data: product, error: prodErr } = await admin
     .from("bookstore_products")
@@ -45,19 +62,26 @@ export async function POST(request: Request) {
     .eq("status", "published")
     .maybeSingle();
 
-  if (prodErr || !product) {
+  if (prodErr) {
+    return NextResponse.json({ error: "Unable to load edition details." }, { status: 500 });
+  }
+  if (!product) {
     return NextResponse.json({ error: "Edition not available." }, { status: 404 });
   }
 
-  if (product.price_cents <= 0) {
+  if (!Number.isSafeInteger(product.price_cents) || product.price_cents <= 0) {
     return NextResponse.json(
       { error: "Free editions do not require PayPal checkout." },
       { status: 400 }
     );
   }
+  if (!/^[A-Z]{3}$/.test(product.currency)) {
+    return NextResponse.json({ error: "Edition currency is not supported." }, { status: 400 });
+  }
 
   try {
     const paypalResponse = await ordersController.createOrder({
+      paypalRequestId: parsed.data.requestId,
       body: {
         intent: CheckoutPaymentIntent.Capture,
         purchaseUnits: [
@@ -82,31 +106,22 @@ export async function POST(request: Request) {
       );
     }
 
-    const { data: insertedOrder, error: orderErr } = await admin
-      .from("orders")
-      .insert({
-        user_id: user?.id ?? null,
-        customer_email: user?.email ?? "pending-paypal@checkout",
-        paypal_order_id: paypalOrderId,
-        amount_total_cents: product.price_cents,
-        currency: product.currency,
-        status: "pending",
-      })
-      .select("id")
-      .single();
+    const { error: orderErr } = await admin.rpc("record_paypal_order", {
+      p_paypal_order_id: paypalOrderId,
+      p_paypal_request_id: parsed.data.requestId,
+      p_user_id: user.id,
+      p_customer_email: user.email,
+      p_product_id: product.id,
+      p_amount_total_cents: product.price_cents,
+      p_currency: product.currency,
+    });
 
-    if (orderErr || !insertedOrder) {
+    if (orderErr) {
       return NextResponse.json(
-        { error: "Unable to record order initialization." },
+        { error: "Unable to securely record the PayPal order." },
         { status: 500 }
       );
     }
-
-    await admin.from("order_items").insert({
-      order_id: insertedOrder.id,
-      product_id: product.id,
-      unit_price_cents: product.price_cents,
-    });
 
     return NextResponse.json({ paypalOrderId });
   } catch (err) {

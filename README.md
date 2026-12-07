@@ -32,6 +32,7 @@ An independent intellectual publishing platform for philosophy, psychology, meta
    7. `supabase/migrations/0007_promote_sivougastrell_admin.sql`
    8. `supabase/migrations/0008_reader_feedback.sql`
    9. `supabase/migrations/0009_six_editorial_themes.sql`
+   10. `supabase/migrations/0010_payment_hardening.sql`
 4. Keep **Confirm email** enabled in Supabase Authentication, then sign in at `/auth/sign-in` with the bootstrap administrator account to access `/admin`.
 5. Run locally:
    ```bash
@@ -40,6 +41,8 @@ An independent intellectual publishing platform for philosophy, psychology, meta
 
 ## PayPal Webhook Setup
 Point your PayPal Developer App Webhook to `https://<your-domain>/api/webhooks/paypal` subscribed to `PAYMENT.CAPTURE.COMPLETED`, `PAYMENT.CAPTURE.REFUNDED`, and `PAYMENT.CAPTURE.REVERSED`, and set `PAYPAL_WEBHOOK_ID`.
+
+Paid checkout requires a signed-in reader account. Order creation and entitlement settlement are recorded atomically in Supabase; PayPal request IDs and webhook event IDs make retries safe. Apply migration `0010_payment_hardening.sql` before enabling the hardened checkout. Keep `PAYPAL_CLIENT_SECRET` and `SUPABASE_SERVICE_ROLE_KEY` server-only.
 
 ## Custom 3D Models
 Visit `/admin/3d-scenes` to upload a `.glb` or `.gltf` asset to the `3d-models` bucket and toggle it active on `/experience`, or leave the built-in procedural Polyhedral Armillary active.

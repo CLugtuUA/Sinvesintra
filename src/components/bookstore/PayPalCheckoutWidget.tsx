@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { PayPalButtons, PayPalScriptProvider } from "@paypal/react-paypal-js";
 import { Download } from "lucide-react";
@@ -18,13 +19,16 @@ interface PayPalCheckoutWidgetProps {
 
 export function PayPalCheckoutWidget({
   productId,
+  slug,
   priceCents,
   currency,
   hasAsset,
+  isSignedIn,
   hasEntitlement,
   paypalClientId,
 }: PayPalCheckoutWidgetProps) {
   const router = useRouter();
+  const [requestId, setRequestId] = useState(() => crypto.randomUUID());
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [downloadUrl, setDownloadUrl] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -68,6 +72,26 @@ export function PayPalCheckoutWidget({
     );
   }
 
+  if (!isSignedIn) {
+    return (
+      <div className="space-y-3 border border-rule bg-surface p-5">
+        <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-ornament">
+          Sign in to purchase
+        </p>
+        <p className="font-serif text-sm text-ink-secondary">
+          Paid editions are linked to your reader account so your purchase and downloads stay
+          protected.
+        </p>
+        <Link
+          href={`/auth/sign-in?next=${encodeURIComponent(`/bookstore/${slug}`)}`}
+          className="inline-flex border border-accent bg-accent px-5 py-3 font-mono text-[11px] uppercase tracking-[0.18em] text-accent-contrast hover:opacity-90"
+        >
+          Sign in to continue
+        </Link>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-4 border border-rule bg-surface p-5">
       <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-ornament">
@@ -88,7 +112,7 @@ export function PayPalCheckoutWidget({
             const res = await fetch("/api/paypal/orders", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ productId }),
+              body: JSON.stringify({ productId, requestId }),
             });
             const data = (await res.json()) as { paypalOrderId?: string; error?: string };
             if (!res.ok || !data.paypalOrderId) {
@@ -123,6 +147,9 @@ export function PayPalCheckoutWidget({
             setErrorMessage(
               err instanceof Error ? err.message : "PayPal checkout encountered an error."
             );
+          }}
+          onCancel={() => {
+            setRequestId(crypto.randomUUID());
           }}
         />
       </PayPalScriptProvider>
