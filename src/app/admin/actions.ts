@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { estimateReadingTimeMinutes } from "@/lib/editorial/markdown";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { bookstoreProductSchema } from "@/lib/validators/bookstore";
 import {
   sceneModelSchema,
   visualSeriesSchema,
@@ -558,4 +559,70 @@ export async function deleteSceneModelAction(id: string): Promise<ActionResult> 
   revalidatePath("/experience");
   revalidatePath("/admin/3d-scenes");
   return { ok: true, data: null, message: "3D apparatus removed." };
+}
+
+// ---------------------------------------------------------------------------
+// Digital Bookstore Products
+// ---------------------------------------------------------------------------
+export async function upsertBookstoreProductAction(
+  payload: unknown
+): Promise<ActionResult<{ id: string }>> {
+  const auth = await requireAdminClient();
+  if (auth.error || !auth.supabase) {
+    return { ok: false, error: auth.error ?? "Unauthorized" };
+  }
+
+  const parsed = bookstoreProductSchema.safeParse(payload);
+  if (!parsed.success) {
+    return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid product" };
+  }
+
+  const { id, ...fields } = parsed.data;
+  const record = {
+    ...fields,
+    asset_storage_path: fields.asset_storage_path || null,
+    preview_image_path: fields.preview_image_path || null,
+    linked_publication_id: fields.linked_publication_id || null,
+    linked_collection_id: fields.linked_collection_id || null,
+  };
+
+  const query = id
+    ? auth.supabase
+        .from("bookstore_products")
+        .update(record)
+        .eq("id", id)
+        .select("id")
+        .single()
+    : auth.supabase.from("bookstore_products").insert(record).select("id").single();
+
+  const { data, error } = await query;
+  if (error || !data) {
+    return { ok: false, error: error?.message ?? "Failed to save edition." };
+  }
+
+  revalidatePath("/bookstore");
+  revalidatePath(`/bookstore/${fields.slug}`);
+  revalidatePath("/admin");
+  revalidatePath("/admin/bookstore");
+
+  return {
+    ok: true,
+    data: { id: data.id },
+    message: id ? "Digital edition updated." : "Digital edition listed.",
+  };
+}
+
+export async function deleteBookstoreProductAction(id: string): Promise<ActionResult> {
+  const auth = await requireAdminClient();
+  if (auth.error || !auth.supabase) {
+    return { ok: false, error: auth.error ?? "Unauthorized" };
+  }
+
+  const { error } = await auth.supabase.from("bookstore_products").delete().eq("id", id);
+  if (error) return { ok: false, error: error.message };
+
+  revalidatePath("/bookstore");
+  revalidatePath("/admin");
+  revalidatePath("/admin/bookstore");
+  return { ok: true, data: null, message: "Digital edition removed." };
 }

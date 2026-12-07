@@ -17,11 +17,19 @@ export default async function AccountPage() {
     publication_slug: string | null;
     publication_title: string | null;
   }> = [];
+  let editions: Array<{
+    id: string;
+    productId: string;
+    title: string;
+    slug: string;
+    productType: string;
+    hasAsset: boolean;
+  }> = [];
 
   if (ctx.isConfigured && ctx.schemaReady && ctx.user) {
     const supabase = await createSupabaseServerClient();
     if (supabase) {
-      const [bmRes, notesRes] = await Promise.all([
+      const [bmRes, notesRes, entRes] = await Promise.all([
         supabase
           .from("bookmarks")
           .select("publications(id, slug, title)")
@@ -32,6 +40,13 @@ export default async function AccountPage() {
           .select("id, anchor_ref, body, publications(slug, title)")
           .eq("user_id", ctx.user.id)
           .order("created_at", { ascending: false }),
+        supabase
+          .from("entitlements")
+          .select(
+            "id, bookstore_products(id, slug, title, product_type, asset_storage_path)"
+          )
+          .eq("user_id", ctx.user.id)
+          .order("granted_at", { ascending: false }),
       ]);
 
       bookmarks = (bmRes.data ?? [])
@@ -58,6 +73,27 @@ export default async function AccountPage() {
           publication_title: pub?.title ?? null,
         };
       });
+
+      editions = (entRes.data ?? [])
+        .map((row) => {
+          const prod = row.bookstore_products as unknown as {
+            id: string;
+            slug: string;
+            title: string;
+            product_type: string;
+            asset_storage_path: string | null;
+          } | null;
+          if (!prod) return null;
+          return {
+            id: row.id,
+            productId: prod.id,
+            title: prod.title,
+            slug: prod.slug,
+            productType: prod.product_type,
+            hasAsset: Boolean(prod.asset_storage_path),
+          };
+        })
+        .filter((e): e is NonNullable<typeof e> => Boolean(e));
     }
   }
 
@@ -99,6 +135,7 @@ export default async function AccountPage() {
           schemaReady={ctx.schemaReady}
           bookmarks={bookmarks}
           notes={notes}
+          editions={editions}
         />
       )}
     </div>

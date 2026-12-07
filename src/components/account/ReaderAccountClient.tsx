@@ -20,12 +20,22 @@ interface ReaderNoteSummary {
   publication_title: string | null;
 }
 
+interface EntitledEditionItem {
+  id: string;
+  productId: string;
+  title: string;
+  slug: string;
+  productType: string;
+  hasAsset: boolean;
+}
+
 interface ReaderAccountClientProps {
   email: string;
   profile: Profile | null;
   schemaReady: boolean;
   bookmarks?: BookmarkedPublicationItem[];
   notes?: ReaderNoteSummary[];
+  editions?: EntitledEditionItem[];
 }
 
 export function ReaderAccountClient({
@@ -34,6 +44,7 @@ export function ReaderAccountClient({
   schemaReady,
   bookmarks = [],
   notes = [],
+  editions = [],
 }: ReaderAccountClientProps) {
   const { state, setEnvironment, setTokenOverride, setReaderMeasure, setReaderScale } =
     useAppearance();
@@ -280,11 +291,37 @@ export function ReaderAccountClient({
             Library
           </p>
           <h3 className="mt-2 font-display text-xl font-medium text-ink">
-            Digital Editions
+            Digital Editions ({editions.length})
           </h3>
-          <p className="mt-2 font-serif text-sm text-ink-muted">
-            No purchased digital editions yet.
-          </p>
+          {editions.length === 0 ? (
+            <p className="mt-2 font-serif text-sm text-ink-muted">
+              No purchased digital editions yet.
+            </p>
+          ) : (
+            <ul className="mt-3 space-y-2.5 border-t border-rule-subtle pt-3">
+              {editions.map((ed) => (
+                <li
+                  key={ed.id}
+                  className="flex items-center justify-between gap-3 border-b border-rule-subtle pb-2 last:border-0"
+                >
+                  <Link
+                    href={`/bookstore/${ed.slug}`}
+                    className="font-serif text-sm text-ink hover:text-accent"
+                  >
+                    {ed.title}
+                  </Link>
+                  {ed.hasAsset && (
+                    <a
+                      href={`/api/downloads/${ed.productId}`}
+                      className="border border-rule px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-accent hover:border-accent"
+                    >
+                      Download
+                    </a>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
 
         <section className="border border-rule bg-ground p-6">
