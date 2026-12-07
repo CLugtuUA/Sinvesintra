@@ -46,6 +46,7 @@ html {
 }
 
 body {
+  isolation: isolate;
   background-color: var(--color-bg-primary);
   background-image: radial-gradient(
     ellipse at 14% 0%,
@@ -56,6 +57,28 @@ body {
   color: var(--color-text-primary);
   min-height: 100vh;
   transition: background-color 180ms ease, background-image 180ms ease, color 180ms ease;
+}
+
+/* A transparent editorial artwork can sit above the active theme ground. */
+body::before {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background-image: url("/images/site-background.png");
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-size: min(72vw, 720px) auto;
+  opacity: 0.2;
+  mix-blend-mode: screen;
+}
+
+@media (max-width: 640px) {
+  body::before {
+    background-size: min(82vw, 440px) auto;
+    opacity: 0.16;
+  }
 }
 
 .theme-scrim {
