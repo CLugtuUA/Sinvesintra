@@ -6,9 +6,11 @@ import type { EnrichedPublicationSummary } from "@/lib/editorial/queries";
 export function PublicationEntryRow({
   publication,
   index,
+  centered = false,
 }: {
   publication: EnrichedPublicationSummary;
   index?: number;
+  centered?: boolean;
 }) {
   const formattedDate = publication.published_at
     ? new Date(publication.published_at).toLocaleDateString("en-US", {
@@ -19,11 +21,11 @@ export function PublicationEntryRow({
     : null;
 
   return (
-    <article className="group border-b border-rule py-7 transition-colors">
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+    <article className={`group border-b border-rule py-7 text-center transition-colors ${centered ? "" : "lg:text-left"}`}>
+      <div className={`grid grid-cols-1 gap-4 ${centered ? "justify-items-center" : "lg:grid-cols-12"}`}>
         {/* Left Metadata Ledger */}
-        <div className="space-y-2 lg:col-span-3">
-          <div className="flex flex-wrap items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-ornament">
+        <div className={`space-y-2 ${centered ? "" : "lg:col-span-3"}`}>
+          <div className="flex flex-wrap items-center justify-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-ornament lg:justify-start">
             {typeof index === "number" && (
               <span>{String(index + 1).padStart(2, "0")}</span>
             )}
@@ -37,7 +39,7 @@ export function PublicationEntryRow({
             )}
           </div>
 
-          <div className="font-mono text-[11px] text-ink-muted">
+          <div className={`font-mono text-[11px] text-ink-muted ${centered ? "flex flex-wrap justify-center gap-x-3" : ""}`}>
             {formattedDate && <p>{formattedDate}</p>}
             <p>{publication.reading_time_minutes} min read</p>
             {publication.access_level !== "free" && (
@@ -50,7 +52,7 @@ export function PublicationEntryRow({
         </div>
 
         {/* Center Title & Abstract */}
-        <div className="lg:col-span-7">
+        <div className={centered ? "max-w-3xl" : "lg:col-span-7"}>
           <h2 className="font-display text-2xl font-medium tracking-tight text-ink sm:text-3xl">
             <Link
               href={`/publications/${publication.slug}`}
@@ -73,7 +75,7 @@ export function PublicationEntryRow({
           )}
 
           {(publication.categories.length > 0 || publication.collections.length > 0) && (
-            <div className="mt-4 flex flex-wrap gap-2">
+            <div className="mt-4 flex flex-wrap justify-center gap-2 lg:justify-start">
               {publication.categories.map((cat) => (
                 <Link
                   key={cat.id}
@@ -97,7 +99,7 @@ export function PublicationEntryRow({
         </div>
 
         {/* Right Action */}
-        <div className="flex items-start lg:col-span-2 lg:justify-end">
+        <div className={`flex items-start ${centered ? "justify-center" : "lg:col-span-2 lg:justify-end"}`}>
           <Link
             href={`/publications/${publication.slug}`}
             className="inline-flex items-center gap-1.5 border border-rule px-3.5 py-2 font-mono text-[10px] uppercase tracking-[0.16em] text-ink transition-colors hover:border-accent hover:text-accent"

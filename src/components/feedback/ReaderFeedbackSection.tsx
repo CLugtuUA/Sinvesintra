@@ -6,8 +6,14 @@ import type { ReaderFeedbackEntry } from "@/lib/editorial/site-config";
 
 export function ReaderFeedbackSection({
   entries,
+  copy,
 }: {
   entries: ReaderFeedbackEntry[];
+  copy: {
+    kicker: string;
+    heading: string;
+    summary: string;
+  };
 }) {
   const [displayName, setDisplayName] = useState("");
   const [message, setMessage] = useState("");
@@ -68,27 +74,26 @@ export function ReaderFeedbackSection({
 
   return (
     <section className="border-y border-rule py-12 sm:py-16" aria-labelledby="reader-feedback-heading">
-      <div className="mb-8 max-w-2xl">
+      <div className="mx-auto mb-8 max-w-3xl text-center">
         <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-ornament">
-          Reader Correspondence
+          {copy.kicker}
         </p>
         <h2
           id="reader-feedback-heading"
           className="mt-2 font-display text-3xl font-medium text-ink sm:text-4xl"
         >
-          Notes from readers &amp; viewers
+          {copy.heading}
         </h2>
         <p className="mt-3 font-serif text-sm leading-relaxed text-ink-secondary">
-          Share a response to the archive, publications, or visual collection. Submissions
-          are reviewed before they appear publicly.
+          {copy.summary}
         </p>
       </div>
 
-      <div className="grid gap-8 lg:grid-cols-12">
-        <div className="space-y-4 lg:col-span-7" aria-label="Approved reader feedback">
+      <div className="mx-auto max-w-5xl space-y-8">
+        <div className="grid gap-4 md:grid-cols-2" aria-label="Approved reader feedback">
           {entries.length > 0 ? (
             entries.map((entry) => (
-              <figure key={entry.id} className="border border-rule-subtle bg-surface p-5 sm:p-6">
+              <figure key={entry.id} className="flex flex-col justify-center border border-rule-subtle bg-surface p-5 text-center sm:p-6">
                 <blockquote className="font-serif text-base leading-relaxed text-ink">
                   “{entry.message}”
                 </blockquote>
@@ -98,13 +103,13 @@ export function ReaderFeedbackSection({
               </figure>
             ))
           ) : (
-            <div className="border border-rule-subtle bg-surface p-5 font-serif text-sm text-ink-secondary">
+            <div className="border border-rule-subtle bg-surface p-5 text-center font-serif text-sm text-ink-secondary md:col-span-2">
               No reader notes have been published yet. You can be the first to contribute.
             </div>
           )}
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4 border border-rule bg-elevated p-5 sm:p-6 lg:col-span-5">
+        <form onSubmit={handleSubmit} className="mx-auto max-w-2xl space-y-4 border border-rule bg-elevated p-5 sm:p-6">
           <div>
             <label
               htmlFor="feedback-name"
@@ -175,7 +180,7 @@ export function ReaderFeedbackSection({
           >
             {isSubmitting ? "Submitting…" : "Submit for Review"}
           </button>
-          <p className="font-serif text-xs leading-relaxed text-ink-muted">
+          <p className="text-center font-serif text-xs leading-relaxed text-ink-muted">
             Your note will appear here only after admin approval. Do not include private
             information.
           </p>

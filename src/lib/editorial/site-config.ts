@@ -2,6 +2,7 @@ import { unstable_cache } from "next/cache";
 import { createSupabasePublicClient } from "@/lib/supabase/public";
 import type { EnvironmentMode } from "@/lib/theme/tokens";
 import type { Category } from "@/types/database";
+import type { BookstoreProduct } from "@/types/database";
 
 export interface SiteCopyConfig {
   // Masthead & Navigation
@@ -30,6 +31,23 @@ export interface SiteCopyConfig {
   divisions_kicker: string;
   divisions_heading: string;
   divisions_subtext: string;
+  home_stat_publications: string;
+  home_stat_collections: string;
+  home_stat_visuals: string;
+  home_categories_kicker: string;
+  home_editions_kicker: string;
+  home_editions_heading: string;
+  home_editions_summary: string;
+  home_editions_empty_heading: string;
+  home_editions_empty_summary: string;
+  home_editions_empty_link: string;
+  home_feedback_kicker: string;
+  home_feedback_heading: string;
+  home_feedback_summary: string;
+  home_recent_kicker: string;
+  home_recent_heading: string;
+  home_recent_link: string;
+  home_division_action: string;
 
   // Division Cards & Section Pages
   div_archive_title: string;
@@ -67,11 +85,11 @@ export const DEFAULT_SITE_COPY: SiteCopyConfig = {
 
   prospectus_kicker: "Folio I · Editorial Prospectus",
   prospectus_heading:
-    "Philosophy, psychology, metaphysics, esoteric studies, and visual inquiry.",
+    "Independent scholarship, presented with care.",
   prospectus_summary:
-    "Analytical Musings of Sinvesintra is structured as an independent scholarly archive and reading chamber. Every publication, taxonomy, collection, visual plate, and edition is governed directly through its administrative catalog.",
-  primary_cta_label: "Inspect Archive",
-  secondary_cta_label: "Enter 3D Exhibition",
+    "An independent publication for essays and monographs in philosophy, psychology, intellectual history, and visual culture. Each edition brings careful research into conversation with clear, accessible writing.",
+  primary_cta_label: "Browse Editions",
+  secondary_cta_label: "Explore the Archive",
   registry_title: "Archive Registry",
   registry_note:
     "All catalog totals reflect live database records governed through the administrative pressroom.",
@@ -82,31 +100,51 @@ export const DEFAULT_SITE_COPY: SiteCopyConfig = {
   divisions_kicker: "System Architecture",
   divisions_heading: "Platform Divisions",
   divisions_subtext:
-    "Choose Obsidian, Aureate, Petrol, Oxblood, or Malachite from the appearance controls.",
+    "Explore the publication archive, research collections, visual materials, and digital editions.",
+  home_stat_publications: "Published Works",
+  home_stat_collections: "Collections",
+  home_stat_visuals: "Visual Works",
+  home_categories_kicker: "Disciplines & Categories",
+  home_editions_kicker: "Selected Publications · Digital Editions",
+  home_editions_heading: "Writings & Monographs",
+  home_editions_summary:
+    "Browse editions available for purchase. Each listing includes publication details and secure checkout.",
+  home_editions_empty_heading: "New editions are in preparation.",
+  home_editions_empty_summary:
+    "Published writings will be listed here as digital editions become available.",
+  home_editions_empty_link: "Visit the bookstore",
+  home_feedback_kicker: "Reader Feedback",
+  home_feedback_heading: "Perspectives from readers and viewers",
+  home_feedback_summary:
+    "Readers and visitors are invited to comment on the publications and visual materials. Submissions are reviewed before publication.",
+  home_recent_kicker: "From the Archive",
+  home_recent_heading: "Recent Publications",
+  home_recent_link: "View complete archive",
+  home_division_action: "Open Division",
 
   div_archive_title: "Writing Archive",
   div_archive_summary:
-    "Database-indexed essays, monographs, and treatises organized by dynamic categories and custom publication types.",
+    "Essays and monographs organized by publication type, discipline, and subject.",
   div_collections_title: "Collections",
   div_collections_summary:
-    "Curated multi-work volumes and thematic series assembled and sequenced in the administrative pressroom.",
+    "Curated sequences of publications organized around shared questions and research themes.",
   div_visual_title: "Visual Archive",
   div_visual_summary:
-    "Archival plates, diagrams, and speculative artworks cataloged with provenance and medium records.",
+    "Research-informed visual materials, diagrams, and artworks cataloged with provenance and medium records.",
   div_experience_title: "3D Exhibition",
   div_experience_summary:
-    "Interactive 3D exhibition featuring Becoming Whole, Dimension, Quaternios, and Groups alongside the Polyhedral Armillary and custom .glb/.gltf models.",
+    "An interactive environment for examining form, geometry, and spatial representation through selected 3D works.",
   div_bookstore_title: "Digital Bookstore",
   div_bookstore_summary:
-    "Complete digital editions and monographs fulfilled through PayPal with authenticated signed downloads.",
+    "Digital publications and monographs available for purchase and secure download.",
   div_newsletter_title: "Newsletter",
   div_newsletter_summary:
-    "Periodic dispatches announcing newly cataloged publications, visual plates, and archival releases.",
+    "Announcements of new publications, editions, and editorial developments.",
 
   colophon_kicker: "Colophon",
   colophon_title: "Analytical Musings of Sinvesintra",
   colophon_description:
-    "An independent intellectual publishing platform dedicated to philosophy, psychology, metaphysics, esoteric studies, interdisciplinary research, and visual exploration.",
+    "An independent scholarly publication dedicated to philosophy, psychology, intellectual history, interdisciplinary research, and visual culture.",
   colophon_footnote_left: "Analytical Musings of Sinvesintra",
   colophon_footnote_right: "Database-Driven Archival Edition",
 };
@@ -123,6 +161,11 @@ export interface ReaderFeedbackEntry {
   message: string;
   created_at: string;
 }
+
+export type FeaturedEdition = Pick<
+  BookstoreProduct,
+  "id" | "slug" | "title" | "description" | "price_cents" | "currency" | "product_type" | "preview_image_path"
+>;
 
 export function mergeSiteCopy(raw: Record<string, unknown> | null | undefined): SiteCopyConfig {
   const merged = { ...DEFAULT_SITE_COPY };
@@ -259,4 +302,28 @@ export const getCachedApprovedFeedback = unstable_cache(
   },
   ["sinvesintra-approved-reader-feedback"],
   { revalidate: 300, tags: ["reader-feedback"] }
+);
+
+export const getCachedFeaturedEditions = unstable_cache(
+  async (): Promise<FeaturedEdition[]> => {
+    try {
+      const supabase = createSupabasePublicClient();
+      if (!supabase) return [];
+
+      const { data, error } = await supabase
+        .from("bookstore_products")
+        .select("id, slug, title, description, price_cents, currency, product_type, preview_image_path")
+        .eq("status", "published")
+        .gt("price_cents", 0)
+        .order("created_at", { ascending: false })
+        .limit(3);
+
+      if (error) return [];
+      return (data as FeaturedEdition[] | null) ?? [];
+    } catch {
+      return [];
+    }
+  },
+  ["sinvesintra-featured-paid-editions"],
+  { revalidate: 60, tags: ["catalog"] }
 );
