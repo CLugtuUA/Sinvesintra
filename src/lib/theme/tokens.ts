@@ -36,7 +36,7 @@ export const THEME_PRESETS: Record<
 > = {
   visceral: {
     label: "Visceral",
-    subtitle: "Blood red, arterial scarlet, heated orange, bruised plum, and bone.",
+    subtitle: "Blood red, arterial scarlet, heated orange, electric blue, bruised plum, and bone.",
     tokens: {
       bgPrimary: "#130910",
       bgSurface: "#2B101A",
@@ -47,11 +47,11 @@ export const THEME_PRESETS: Record<
       accent: "#B50E2E",
       accentSecondary: "#FF3B36",
       accentTertiary: "#FF7A1A",
-      accentContrast: "#16070C",
-      highlight: "#FFD23F",
+      accentContrast: "#FFFFFF",
+      highlight: "#0000FF",
       border: "#9D2940",
       borderSubtle: "#511824",
-      ornament: "#FFC04A",
+      ornament: "#0000FF",
     },
   },
   ethereal: {

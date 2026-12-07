@@ -9,14 +9,14 @@
   --color-text-secondary: #FFD0A8;
   --color-text-muted: #D58D6A;
   --color-accent: var(--theme-highlight);
-  --color-accent-contrast: #16070C;
+  --color-accent-contrast: #FFFFFF;
   --color-border: #9D2940;
   --color-border-subtle: #511824;
-  --color-ornament: #FFC04A;
+  --color-ornament: #0000FF;
   --theme-accent-primary: #B50E2E;
   --theme-accent-secondary: #FF3B36;
   --theme-accent-tertiary: #FF7A1A;
-  --theme-highlight: #FFD23F;
+  --theme-highlight: #0000FF;
   --theme-shadow-color: #000000;
   --theme-shadow-soft:
     0 8px 18px rgb(0 0 0 / 40%),
