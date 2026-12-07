@@ -2,16 +2,43 @@
 
 import React, { useState } from "react";
 import { PayPalButtons, PayPalScriptProvider } from "@paypal/react-paypal-js";
+import type { SiteCopyConfig } from "@/lib/editorial/site-config";
 import { formatPriceCents, paypalDecimalToCents } from "@/lib/utils/currency";
+
+type DonationCopy = Pick<
+  SiteCopyConfig,
+  | "donation_gateway_pending_heading"
+  | "donation_gateway_pending_summary"
+  | "donation_amount_label"
+  | "donation_amount_placeholder"
+  | "donation_amount_help"
+  | "donation_frequency_label"
+  | "donation_one_time_label"
+  | "donation_monthly_label"
+  | "donation_monthly_unavailable"
+  | "donation_monthly_terms"
+  | "donation_one_time_amount_label"
+  | "donation_monthly_amount_label"
+  | "donation_invalid_amount"
+  | "donation_one_time_success"
+  | "donation_monthly_success"
+  | "donation_missing_subscription"
+  | "donation_missing_order"
+  | "donation_capture_failed"
+  | "donation_checkout_error"
+  | "donation_disclaimer"
+>;
 
 interface DonationWidgetProps {
   paypalClientId: string;
   recurringEnabled: boolean;
+  copy: DonationCopy;
 }
 
 export function DonationWidget({
   paypalClientId,
   recurringEnabled,
+  copy,
 }: DonationWidgetProps) {
   const [amount, setAmount] = useState("");
   const [frequency, setFrequency] = useState<"one_time" | "monthly">("one_time");
@@ -26,11 +53,10 @@ export function DonationWidget({
     return (
       <div className="border border-rule bg-surface p-5 text-left">
         <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-accent">
-          PayPal support is not configured
+          {copy.donation_gateway_pending_heading}
         </p>
         <p className="mt-2 font-serif text-sm text-ink-secondary">
-          Add the PayPal server credentials to the deployment environment to enable
-          contributions.
+          {copy.donation_gateway_pending_summary}
         </p>
       </div>
     );
@@ -41,7 +67,7 @@ export function DonationWidget({
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block">
           <span className="mb-2 block font-mono text-[10px] uppercase tracking-[0.16em] text-ink-muted">
-            Contribution amount (USD)
+            {copy.donation_amount_label}
           </span>
           <input
             type="number"
@@ -55,18 +81,21 @@ export function DonationWidget({
               setMessage(null);
               setErrorMessage(null);
             }}
-            placeholder="10.00"
+            placeholder={copy.donation_amount_placeholder}
             className="w-full border border-rule bg-ground px-3 py-2 font-mono text-sm text-ink outline-none focus:border-accent"
             aria-describedby="donation-amount-help"
           />
-          <span id="donation-amount-help" className="mt-1 block font-serif text-xs text-ink-muted">
-            Enter any amount from $1.00 to $1,000.00.
+          <span
+            id="donation-amount-help"
+            className="mt-1 block font-serif text-xs text-ink-muted"
+          >
+            {copy.donation_amount_help}
           </span>
         </label>
 
         <fieldset>
           <legend className="mb-2 font-mono text-[10px] uppercase tracking-[0.16em] text-ink-muted">
-            Frequency
+            {copy.donation_frequency_label}
           </legend>
           <div className="grid grid-cols-2 gap-2">
             <label className="flex items-center gap-2 border border-rule px-3 py-2 font-serif text-sm text-ink">
@@ -82,7 +111,7 @@ export function DonationWidget({
                   setErrorMessage(null);
                 }}
               />
-              One-time
+              {copy.donation_one_time_label}
             </label>
             <label
               className={`flex items-center gap-2 border border-rule px-3 py-2 font-serif text-sm ${
@@ -102,12 +131,12 @@ export function DonationWidget({
                   setErrorMessage(null);
                 }}
               />
-              Monthly
+              {copy.donation_monthly_label}
             </label>
           </div>
           {!recurringEnabled && (
             <span className="mt-1 block font-serif text-xs text-ink-muted">
-              Monthly support needs a PayPal plan and webhook configuration.
+              {copy.donation_monthly_unavailable}
             </span>
           )}
         </fieldset>
@@ -115,15 +144,17 @@ export function DonationWidget({
 
       {frequency === "monthly" && recurringEnabled && (
         <p className="font-serif text-xs leading-relaxed text-ink-muted">
-          Monthly payments continue until cancelled. Manage or cancel your subscription
-          through your PayPal account.
+          {copy.donation_monthly_terms}
         </p>
       )}
 
       {validAmount ? (
         <div className="space-y-3">
           <p className="font-mono text-xs uppercase tracking-[0.12em] text-ornament">
-            {frequency === "monthly" ? "Monthly support" : "One-time support"}:{" "}
+            {frequency === "monthly"
+              ? copy.donation_monthly_amount_label
+              : copy.donation_one_time_amount_label}
+            :{" "}
             {formatPriceCents(amountCents, "USD")}
           </p>
           <PayPalScriptProvider
@@ -157,7 +188,7 @@ export function DonationWidget({
                         error?: string;
                       };
                       if (!response.ok || !data.paypalOrderId) {
-                        throw new Error(data.error ?? "Unable to initialize donation.");
+                        throw new Error(data.error ?? copy.donation_checkout_error);
                       }
                       return data.paypalOrderId;
                     }
@@ -186,7 +217,7 @@ export function DonationWidget({
                       };
                       if (!response.ok || !data.paypalSubscriptionId) {
                         throw new Error(
-                          data.error ?? "Unable to initialize monthly support."
+                          data.error ?? copy.donation_checkout_error
                         );
                       }
                       return data.paypalSubscriptionId;
@@ -197,18 +228,16 @@ export function DonationWidget({
                 setErrorMessage(null);
                 if (frequency === "monthly") {
                   if (!data.subscriptionID) {
-                    setErrorMessage("PayPal did not confirm the subscription.");
+                    setErrorMessage(copy.donation_missing_subscription);
                     return;
                   }
-                  setMessage(
-                    "Thank you. Your monthly support was approved and will be recorded from PayPal’s confirmation."
-                  );
+                  setMessage(copy.donation_monthly_success);
                   setRequestId("");
                   return;
                 }
 
                 if (!data.orderID) {
-                  setErrorMessage("PayPal did not return the donation order.");
+                  setErrorMessage(copy.donation_missing_order);
                   return;
                 }
 
@@ -221,16 +250,16 @@ export function DonationWidget({
                   error?: string;
                 };
                 if (!response.ok || captureData.status !== "COMPLETED") {
-                  setErrorMessage(captureData.error ?? "Unable to confirm donation.");
+                  setErrorMessage(captureData.error ?? copy.donation_capture_failed);
                   return;
                 }
 
-                setMessage("Thank you for supporting Sinvesintra.");
+                setMessage(copy.donation_one_time_success);
                 setRequestId("");
               }}
               onCancel={() => setRequestId("")}
               onError={() => {
-                setErrorMessage("PayPal checkout encountered an error. Please try again.");
+                setErrorMessage(copy.donation_checkout_error);
               }}
             />
           </PayPalScriptProvider>
@@ -238,7 +267,7 @@ export function DonationWidget({
       ) : (
         amount && (
           <p className="font-serif text-sm text-accent" role="alert">
-            Enter a valid amount between $1.00 and $1,000.00.
+            {copy.donation_invalid_amount}
           </p>
         )
       )}
@@ -255,8 +284,7 @@ export function DonationWidget({
       )}
 
       <p className="font-serif text-xs leading-relaxed text-ink-muted">
-        Contributions support this independent publication and are not represented as
-        charitable or tax-deductible gifts.
+        {copy.donation_disclaimer}
       </p>
     </div>
   );

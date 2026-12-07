@@ -260,34 +260,36 @@ export default async function HomePage() {
         </section>
       )}
 
-      <section
-        id="support"
-        className="scroll-mt-24 border-t border-rule py-12 text-center sm:py-16"
-        aria-labelledby="support-heading"
-      >
-        <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-ornament">
-          Independent publishing, sustained by readers
-        </p>
-        <h2
-          id="support-heading"
-          className="mt-2 font-display text-3xl font-medium text-ink sm:text-4xl"
+      {siteConfig.sections.showSupportSection && (
+        <section
+          id="support"
+          className="scroll-mt-24 border-t border-rule py-12 text-center sm:py-16"
+          aria-labelledby="support-heading"
         >
-          Support Sinvesintra
-        </h2>
-        <p className="mx-auto mt-3 max-w-2xl font-serif text-sm leading-relaxed text-ink-secondary">
-          Help sustain an independent space for analytical writing, visual research,
-          and open inquiry.
-        </p>
-        <div className="mt-7">
-          <DonationWidget
-            paypalClientId={paypalConfig.isConfigured ? paypalConfig.clientId : ""}
-            recurringEnabled={
-              paypalConfig.isConfigured &&
-              Boolean(paypalConfig.donationPlanId && paypalConfig.webhookId)
-            }
-          />
-        </div>
-      </section>
+          <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-ornament">
+            {copy.home_support_kicker}
+          </p>
+          <h2
+            id="support-heading"
+            className="mt-2 font-display text-3xl font-medium text-ink sm:text-4xl"
+          >
+            {copy.home_support_heading}
+          </h2>
+          <p className="mx-auto mt-3 max-w-2xl font-serif text-sm leading-relaxed text-ink-secondary">
+            {copy.home_support_summary}
+          </p>
+          <div className="mt-7">
+            <DonationWidget
+              paypalClientId={paypalConfig.isConfigured ? paypalConfig.clientId : ""}
+              recurringEnabled={
+                paypalConfig.isConfigured &&
+                Boolean(paypalConfig.donationPlanId && paypalConfig.webhookId)
+              }
+              copy={copy}
+            />
+          </div>
+        </section>
+      )}
 
     </div>
   );

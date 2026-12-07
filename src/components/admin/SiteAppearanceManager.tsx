@@ -6,7 +6,9 @@ import { useRouter } from "next/navigation";
 import { updateSiteSettingsAction } from "@/app/admin/actions";
 import {
   DEFAULT_SITE_COPY,
+  mergeSiteSections,
   mergeSiteCopy,
+  type SiteSectionConfig,
   type SiteCopyConfig,
 } from "@/lib/editorial/site-config";
 import {
@@ -110,6 +112,36 @@ const COPY_GROUPS: Array<{
     ],
   },
   {
+    title: "Reader Support & Donations",
+    description:
+      "Homepage support section, donation form labels, payment messages, and donor information.",
+    fields: [
+      { key: "home_support_kicker", label: "Support Section Kicker" },
+      { key: "home_support_heading", label: "Support Section Heading" },
+      { key: "home_support_summary", label: "Support Section Introduction", multiline: true },
+      { key: "donation_gateway_pending_heading", label: "PayPal Not Configured Heading" },
+      { key: "donation_gateway_pending_summary", label: "PayPal Not Configured Message", multiline: true },
+      { key: "donation_amount_label", label: "Amount Field Label" },
+      { key: "donation_amount_placeholder", label: "Amount Field Placeholder" },
+      { key: "donation_amount_help", label: "Amount Field Help" },
+      { key: "donation_frequency_label", label: "Frequency Field Label" },
+      { key: "donation_one_time_label", label: "One-Time Option Label" },
+      { key: "donation_monthly_label", label: "Monthly Option Label" },
+      { key: "donation_monthly_unavailable", label: "Monthly Unavailable Message", multiline: true },
+      { key: "donation_monthly_terms", label: "Monthly Terms", multiline: true },
+      { key: "donation_one_time_amount_label", label: "One-Time Amount Caption" },
+      { key: "donation_monthly_amount_label", label: "Monthly Amount Caption" },
+      { key: "donation_invalid_amount", label: "Invalid Amount Message" },
+      { key: "donation_one_time_success", label: "One-Time Success Message" },
+      { key: "donation_monthly_success", label: "Monthly Success Message", multiline: true },
+      { key: "donation_missing_subscription", label: "Missing Subscription Message" },
+      { key: "donation_missing_order", label: "Missing Order Message" },
+      { key: "donation_capture_failed", label: "Payment Confirmation Error" },
+      { key: "donation_checkout_error", label: "PayPal Checkout Error" },
+      { key: "donation_disclaimer", label: "Donation Disclaimer", multiline: true },
+    ],
+  },
+  {
     title: "Colophon Footer",
     description: "Footer colophon title, editorial statement, and bottom metadata notes.",
     fields: [
@@ -118,6 +150,7 @@ const COPY_GROUPS: Array<{
       { key: "colophon_description", label: "Colophon Description", multiline: true },
       { key: "colophon_footnote_left", label: "Footer Bottom Left" },
       { key: "colophon_footnote_right", label: "Footer Bottom Right" },
+      { key: "footer_support_label", label: "Footer Support Link Label" },
     ],
   },
 ];
@@ -139,6 +172,9 @@ export function SiteAppearanceManager({
   const [copyState, setCopyState] = useState<SiteCopyConfig>(() =>
     mergeSiteCopy(initialSettings?.homepage_config)
   );
+  const [sectionState, setSectionState] = useState<SiteSectionConfig>(() =>
+    mergeSiteSections(initialSettings?.homepage_config)
+  );
 
   const [feedback, setFeedback] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -155,7 +191,11 @@ export function SiteAppearanceManager({
         default_environment: defaultEnv,
         default_theme: defaultTheme,
         default_tokens: tokenOverrides,
-        homepage_config: copyState,
+        homepage_config: {
+          ...copyState,
+          show_home_support_section: String(sectionState.showSupportSection),
+          show_footer_support_link: String(sectionState.showSupportFooterLink),
+        },
       });
 
       if (!res.ok) {
@@ -207,6 +247,44 @@ export function SiteAppearanceManager({
 
       {tab === "texts" ? (
         <div className="space-y-8">
+          <section className="archival-frame space-y-4 p-6">
+            <div className="border-b border-rule-subtle pb-3">
+              <h2 className="font-display text-2xl font-medium text-ink">
+                Homepage Sections
+              </h2>
+              <p className="mt-1 font-serif text-sm text-ink-secondary">
+                Hide or show the reader support section and its footer shortcut.
+              </p>
+            </div>
+            <label className="flex items-center gap-3 font-serif text-sm text-ink">
+              <input
+                type="checkbox"
+                checked={sectionState.showSupportSection}
+                onChange={(event) =>
+                  setSectionState((previous) => ({
+                    ...previous,
+                    showSupportSection: event.target.checked,
+                  }))
+                }
+              />
+              Show the reader support and donation section on the homepage
+            </label>
+            <label className="flex items-center gap-3 font-serif text-sm text-ink">
+              <input
+                type="checkbox"
+                checked={sectionState.showSupportFooterLink}
+                disabled={!sectionState.showSupportSection}
+                onChange={(event) =>
+                  setSectionState((previous) => ({
+                    ...previous,
+                    showSupportFooterLink: event.target.checked,
+                  }))
+                }
+              />
+              Show a shortcut to the support section in the footer
+            </label>
+          </section>
+
           {COPY_GROUPS.map((group) => (
             <section key={group.title} className="archival-frame space-y-4 p-6">
               <div className="border-b border-rule-subtle pb-3">

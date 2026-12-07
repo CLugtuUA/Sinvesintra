@@ -141,7 +141,15 @@ export default async function RootLayout({
             defaultTokens={siteConfig.defaultTokens}
           >
             <AnalyticsTracker />
-            <ChromeFrame copy={siteConfig.copy}>{children}</ChromeFrame>
+            <ChromeFrame
+              copy={siteConfig.copy}
+              showSupportFooterLink={
+                siteConfig.sections.showSupportSection &&
+                siteConfig.sections.showSupportFooterLink
+              }
+            >
+              {children}
+            </ChromeFrame>
             <AtelierCustomizerDrawer />
           </AppearanceProvider>
         </ViewerSessionProvider>

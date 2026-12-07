@@ -53,6 +53,30 @@ export interface SiteCopyConfig {
   home_recent_heading: string;
   home_recent_link: string;
   home_division_action: string;
+  home_support_kicker: string;
+  home_support_heading: string;
+  home_support_summary: string;
+  donation_gateway_pending_heading: string;
+  donation_gateway_pending_summary: string;
+  donation_amount_label: string;
+  donation_amount_placeholder: string;
+  donation_amount_help: string;
+  donation_frequency_label: string;
+  donation_one_time_label: string;
+  donation_monthly_label: string;
+  donation_monthly_unavailable: string;
+  donation_monthly_terms: string;
+  donation_one_time_amount_label: string;
+  donation_monthly_amount_label: string;
+  donation_invalid_amount: string;
+  donation_one_time_success: string;
+  donation_monthly_success: string;
+  donation_missing_subscription: string;
+  donation_missing_order: string;
+  donation_capture_failed: string;
+  donation_checkout_error: string;
+  donation_disclaimer: string;
+  footer_support_label: string;
 
   // Division Cards & Section Pages
   div_archive_title: string;
@@ -126,6 +150,36 @@ export const DEFAULT_SITE_COPY: SiteCopyConfig = {
   home_recent_heading: "Recent Publications",
   home_recent_link: "View complete archive",
   home_division_action: "Open Division",
+  home_support_kicker: "Independent publishing, sustained by readers",
+  home_support_heading: "Support Sinvesintra",
+  home_support_summary:
+    "Help sustain an independent space for analytical writing, visual research, and open inquiry.",
+  donation_gateway_pending_heading: "PayPal support is not configured",
+  donation_gateway_pending_summary:
+    "Add the PayPal server credentials to the deployment environment to enable contributions.",
+  donation_amount_label: "Contribution amount (USD)",
+  donation_amount_placeholder: "10.00",
+  donation_amount_help: "Enter any amount from $1.00 to $1,000.00.",
+  donation_frequency_label: "Frequency",
+  donation_one_time_label: "One-time",
+  donation_monthly_label: "Monthly",
+  donation_monthly_unavailable:
+    "Monthly support needs a PayPal plan and webhook configuration.",
+  donation_monthly_terms:
+    "Monthly payments continue until cancelled. Manage or cancel your subscription through your PayPal account.",
+  donation_one_time_amount_label: "One-time support",
+  donation_monthly_amount_label: "Monthly support",
+  donation_invalid_amount: "Enter a valid amount between $1.00 and $1,000.00.",
+  donation_one_time_success: "Thank you for supporting Sinvesintra.",
+  donation_monthly_success:
+    "Thank you. Your monthly support was approved and will be recorded from PayPal’s confirmation.",
+  donation_missing_subscription: "PayPal did not confirm the subscription.",
+  donation_missing_order: "PayPal did not return the donation order.",
+  donation_capture_failed: "Unable to confirm donation.",
+  donation_checkout_error: "PayPal checkout encountered an error. Please try again.",
+  donation_disclaimer:
+    "Contributions support this independent publication and are not represented as charitable or tax-deductible gifts.",
+  footer_support_label: "Support this work",
 
   div_archive_title: "Writing Archive",
   div_archive_summary:
@@ -159,6 +213,32 @@ export interface CachedSiteConfig {
   defaultTheme: ThemeId;
   defaultTokens: Record<string, string>;
   copy: SiteCopyConfig;
+  sections: SiteSectionConfig;
+}
+
+export interface SiteSectionConfig {
+  showSupportSection: boolean;
+  showSupportFooterLink: boolean;
+}
+
+export const DEFAULT_SITE_SECTIONS: SiteSectionConfig = {
+  showSupportSection: true,
+  showSupportFooterLink: true,
+};
+
+export function mergeSiteSections(
+  raw: Record<string, unknown> | null | undefined
+): SiteSectionConfig {
+  return {
+    showSupportSection:
+      raw?.show_home_support_section === "false"
+        ? false
+        : DEFAULT_SITE_SECTIONS.showSupportSection,
+    showSupportFooterLink:
+      raw?.show_footer_support_link === "false"
+        ? false
+        : DEFAULT_SITE_SECTIONS.showSupportFooterLink,
+  };
 }
 
 export interface ReaderFeedbackEntry {
@@ -196,6 +276,7 @@ export const getCachedSiteConfig = unstable_cache(
           defaultTheme: DEFAULT_THEME_BY_ENVIRONMENT.academic,
           defaultTokens: {},
           copy: DEFAULT_SITE_COPY,
+          sections: DEFAULT_SITE_SECTIONS,
         };
       }
 
@@ -226,6 +307,7 @@ export const getCachedSiteConfig = unstable_cache(
           defaultTheme: DEFAULT_THEME_BY_ENVIRONMENT.academic,
           defaultTokens: {},
           copy: DEFAULT_SITE_COPY,
+          sections: DEFAULT_SITE_SECTIONS,
         };
       }
 
@@ -245,6 +327,9 @@ export const getCachedSiteConfig = unstable_cache(
             ? (data.default_tokens as Record<string, string>)
             : {},
         copy: mergeSiteCopy(data.homepage_config as Record<string, unknown>),
+        sections: mergeSiteSections(
+          data.homepage_config as Record<string, unknown>
+        ),
       };
     } catch {
       return {
@@ -252,6 +337,7 @@ export const getCachedSiteConfig = unstable_cache(
         defaultTheme: DEFAULT_THEME_BY_ENVIRONMENT.academic,
         defaultTokens: {},
         copy: DEFAULT_SITE_COPY,
+        sections: DEFAULT_SITE_SECTIONS,
       };
     }
   },

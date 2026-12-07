@@ -6,7 +6,13 @@ import { useViewerSession } from "@/components/auth/ViewerSessionProvider";
 import { OrnamentRule } from "@/components/layout/OrnamentRule";
 import type { SiteCopyConfig } from "@/lib/editorial/site-config";
 
-export function ColophonFooter({ copy }: { copy: SiteCopyConfig }) {
+export function ColophonFooter({
+  copy,
+  showSupportLink,
+}: {
+  copy: SiteCopyConfig;
+  showSupportLink: boolean;
+}) {
   const { isAdmin } = useViewerSession();
 
   return (
@@ -62,11 +68,13 @@ export function ColophonFooter({ copy }: { copy: SiteCopyConfig }) {
                   {copy.div_newsletter_title}
                 </Link>
               </li>
-              <li>
-                <Link href="/#support" className="hover:text-accent">
-                  Support this work
-                </Link>
-              </li>
+              {showSupportLink && (
+                <li>
+                  <Link href="/#support" className="hover:text-accent">
+                    {copy.footer_support_label}
+                  </Link>
+                </li>
+              )}
             </ul>
           </div>
 

@@ -24,7 +24,7 @@ export default async function AdminAppearancePage() {
       <AdminSectionHeader
         code="Governance · Identity &amp; Copy"
         title="Site Texts, Elements &amp; Theme"
-        description="Edit every masthead title, navigation label, prospectus block, division summary, footer colophon, and default visual atmosphere from one place."
+        description="Edit site copy, donation messaging, reader-support visibility, and the default visual atmosphere from one place."
       />
       <SiteAppearanceManager initialSettings={settings} />
     </div>
