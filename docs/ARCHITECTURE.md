@@ -19,7 +19,7 @@
 - [x] Stage 2: Supabase schema, RLS policies, storage buckets, SSR Auth & Admin RBAC
 - [x] Stage 3: Administrative Dashboard core & taxonomies (Categories, Custom Publication Types, Collections, Site Defaults)
 - [x] Stage 4: Publications CMS, Writing Archive & Immersive Reading Environment
-- [ ] Stage 5: Visual Archive & 3D Experience (bespoke procedural model + custom `.glb`/`.gltf` mounting)
+- [x] Stage 5: Visual Archive & 3D Experience (bespoke procedural model + custom `.glb`/`.gltf` mounting)
 - [ ] Stage 6: Digital Bookstore (PayPal integration), Orders, Entitlements & Reader Library
 - [ ] Stage 7: Newsletter, First-Party Analytics, Responsive/A11y Audit & Vercel Hardening
 

@@ -3,6 +3,11 @@
 import { revalidatePath } from "next/cache";
 import { estimateReadingTimeMinutes } from "@/lib/editorial/markdown";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import {
+  sceneModelSchema,
+  visualSeriesSchema,
+  visualWorkSchema,
+} from "@/lib/validators/media";
 import { publicationSchema } from "@/lib/validators/publication";
 import {
   categorySchema,
@@ -387,4 +392,170 @@ export async function deletePublicationAction(id: string): Promise<ActionResult>
   revalidatePath("/admin");
   revalidatePath("/admin/publications");
   return { ok: true, data: null, message: "Publication deleted." };
+}
+
+// ---------------------------------------------------------------------------
+// Visual Archive: Series & Works
+// ---------------------------------------------------------------------------
+export async function upsertVisualSeriesAction(
+  payload: unknown
+): Promise<ActionResult<{ id: string }>> {
+  const auth = await requireAdminClient();
+  if (auth.error || !auth.supabase) {
+    return { ok: false, error: auth.error ?? "Unauthorized" };
+  }
+
+  const parsed = visualSeriesSchema.safeParse(payload);
+  if (!parsed.success) {
+    return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid visual series" };
+  }
+
+  const { id, ...fields } = parsed.data;
+  const query = id
+    ? auth.supabase.from("visual_series").update(fields).eq("id", id).select("id").single()
+    : auth.supabase.from("visual_series").insert(fields).select("id").single();
+
+  const { data, error } = await query;
+  if (error || !data) {
+    return { ok: false, error: error?.message ?? "Failed to save series." };
+  }
+
+  revalidatePath("/visual-archive");
+  revalidatePath("/admin/visual-archive");
+  return {
+    ok: true,
+    data: { id: data.id },
+    message: id ? "Visual series updated." : "Visual series created.",
+  };
+}
+
+export async function deleteVisualSeriesAction(id: string): Promise<ActionResult> {
+  const auth = await requireAdminClient();
+  if (auth.error || !auth.supabase) {
+    return { ok: false, error: auth.error ?? "Unauthorized" };
+  }
+
+  const { error } = await auth.supabase.from("visual_series").delete().eq("id", id);
+  if (error) return { ok: false, error: error.message };
+
+  revalidatePath("/visual-archive");
+  revalidatePath("/admin/visual-archive");
+  return { ok: true, data: null, message: "Visual series deleted." };
+}
+
+export async function upsertVisualWorkAction(
+  payload: unknown
+): Promise<ActionResult<{ id: string }>> {
+  const auth = await requireAdminClient();
+  if (auth.error || !auth.supabase) {
+    return { ok: false, error: auth.error ?? "Unauthorized" };
+  }
+
+  const parsed = visualWorkSchema.safeParse(payload);
+  if (!parsed.success) {
+    return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid visual work" };
+  }
+
+  const { id, ...fields } = parsed.data;
+  const record = {
+    ...fields,
+    series_id: fields.series_id || null,
+    linked_publication_id: fields.linked_publication_id || null,
+  };
+
+  const query = id
+    ? auth.supabase.from("visual_works").update(record).eq("id", id).select("id").single()
+    : auth.supabase.from("visual_works").insert(record).select("id").single();
+
+  const { data, error } = await query;
+  if (error || !data) {
+    return { ok: false, error: error?.message ?? "Failed to save visual work." };
+  }
+
+  revalidatePath("/");
+  revalidatePath("/visual-archive");
+  revalidatePath("/admin");
+  revalidatePath("/admin/visual-archive");
+  return {
+    ok: true,
+    data: { id: data.id },
+    message: id ? "Visual plate updated." : "Visual plate cataloged.",
+  };
+}
+
+export async function deleteVisualWorkAction(id: string): Promise<ActionResult> {
+  const auth = await requireAdminClient();
+  if (auth.error || !auth.supabase) {
+    return { ok: false, error: auth.error ?? "Unauthorized" };
+  }
+
+  const { error } = await auth.supabase.from("visual_works").delete().eq("id", id);
+  if (error) return { ok: false, error: error.message };
+
+  revalidatePath("/");
+  revalidatePath("/visual-archive");
+  revalidatePath("/admin");
+  revalidatePath("/admin/visual-archive");
+  return { ok: true, data: null, message: "Visual plate removed." };
+}
+
+// ---------------------------------------------------------------------------
+// 3D Experience Scene Models
+// ---------------------------------------------------------------------------
+export async function upsertSceneModelAction(
+  payload: unknown
+): Promise<ActionResult<{ id: string }>> {
+  const auth = await requireAdminClient();
+  if (auth.error || !auth.supabase) {
+    return { ok: false, error: auth.error ?? "Unauthorized" };
+  }
+
+  const parsed = sceneModelSchema.safeParse(payload);
+  if (!parsed.success) {
+    return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid 3D scene" };
+  }
+
+  const { id, ...fields } = parsed.data;
+  if (fields.source_type === "uploaded_glb" && !fields.model_storage_path) {
+    return {
+      ok: false,
+      error: "Upload or specify a .glb/.gltf model path for uploaded_glb scenes.",
+    };
+  }
+
+  const record = {
+    ...fields,
+    model_storage_path: fields.model_storage_path || null,
+  };
+
+  const query = id
+    ? auth.supabase.from("scene_models").update(record).eq("id", id).select("id").single()
+    : auth.supabase.from("scene_models").insert(record).select("id").single();
+
+  const { data, error } = await query;
+  if (error || !data) {
+    return { ok: false, error: error?.message ?? "Failed to save 3D scene." };
+  }
+
+  revalidatePath("/experience");
+  revalidatePath("/admin/3d-scenes");
+  return {
+    ok: true,
+    data: { id: data.id },
+    message: id ? "3D apparatus updated." : "3D apparatus created.",
+  };
+}
+
+export async function deleteSceneModelAction(id: string): Promise<ActionResult> {
+  const auth = await requireAdminClient();
+  if (auth.error || !auth.supabase) {
+    return { ok: false, error: auth.error ?? "Unauthorized" };
+  }
+
+  const { error } = await auth.supabase.from("scene_models").delete().eq("id", id);
+  if (error) return { ok: false, error: error.message };
+
+  revalidatePath("/experience");
+  revalidatePath("/admin/3d-scenes");
+  return { ok: true, data: null, message: "3D apparatus removed." };
 }

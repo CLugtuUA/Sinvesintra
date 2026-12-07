@@ -1,14 +1,43 @@
-import { SectionShell } from "@/components/layout/SectionShell";
+import React from "react";
+import { ExperienceLoader } from "@/components/three/ExperienceLoader";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import type { SceneModel } from "@/types/database";
 
-export default function ExperiencePage() {
+export const dynamic = "force-dynamic";
+
+export default async function ExperiencePage() {
+  let scenes: SceneModel[] = [];
+
+  try {
+    const supabase = await createSupabaseServerClient();
+    if (supabase) {
+      const { data } = await supabase
+        .from("scene_models")
+        .select("*")
+        .eq("is_active", true)
+        .order("updated_at", { ascending: false });
+      scenes = (data as SceneModel[] | null) ?? [];
+    }
+  } catch {
+    scenes = [];
+  }
+
   return (
-    <SectionShell
-      code="Division IV · 3D Apparatus"
-      title="3D Spatial Apparatus"
-      subtitle="Interactive Three.js study chamber combining a bespoke procedural sculptural instrument with support for custom uploaded 3D models."
-      noticeTitle="3D Apparatus scheduled for Stage 5."
-      noticeDescription="The WebGL spatial canvas, procedural astrolabe instrument, and custom .glb/.gltf scene loader will be mounted here in Stage 5."
-    />
+    <div className="mx-auto max-w-7xl px-4 py-12 sm:px-8 sm:py-16">
+      <header className="mb-10 border-b border-rule pb-8">
+        <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-ornament">
+          Division IV · 3D Apparatus
+        </p>
+        <h1 className="mt-3 font-display text-4xl font-medium tracking-tight text-ink sm:text-5xl">
+          Spatial Study Chamber
+        </h1>
+        <p className="mt-4 max-w-2xl font-serif text-base leading-relaxed text-ink-secondary">
+          Explore the bespoke Sinvesintra Polyhedral Armillary or mount your own
+          uploaded .glb/.gltf models via the Administrative Dashboard.
+        </p>
+      </header>
+
+      <ExperienceLoader scenes={scenes} />
+    </div>
   );
 }
-
