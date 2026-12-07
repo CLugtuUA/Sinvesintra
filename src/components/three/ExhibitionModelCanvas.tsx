@@ -70,30 +70,29 @@ export function ExhibitionModelCanvas({
   }, [triadSystem, highlightedTriadId]);
 
   const palette = useMemo<ExhibitionPalette>(() => {
-    const isEsoteric = state.environment === "esoteric";
     const inkCss = resolvedTokens.textPrimary;
-    const goldCss = isEsoteric ? resolvedTokens.accent : resolvedTokens.ornament;
-    const dustCss = isEsoteric ? "#939ab5" : "#6c738f";
+    const goldCss = resolvedTokens.accent;
+    const dustCss = resolvedTokens.accentTertiary;
     const slotCss = getTriadSlotColors(state.environment);
 
     return {
-      ink: hexToNumber(inkCss, isEsoteric ? 0xeae2d3 : 0x141414),
+      ink: hexToNumber(inkCss, 0xf4e9ec),
       inkCss,
       dust: hexToNumber(dustCss, 0x8c92ac),
       dustCss,
       gold: hexToNumber(goldCss, 0xc9a45c),
       goldCss,
-      glassWarm: isEsoteric ? 0xc5a059 : 0xe5d3b3,
-      glassCool: isEsoteric ? 0x8ca0c2 : 0xb8c6db,
-      centerDiscBg: isEsoteric ? "#4f493e" : "#808080",
-      centerDiscText: "#ffffff",
+      glassWarm: hexToNumber(resolvedTokens.ornament, 0xe3b66d),
+      glassCool: hexToNumber(resolvedTokens.highlight, 0x568ceb),
+      centerDiscBg: resolvedTokens.bgElevated,
+      centerDiscText: resolvedTokens.textPrimary,
       triadColors: [
         hexToNumber(slotCss[0], 0x7a2e22),
-        hexToNumber(slotCss[1], 0x9a6b16),
-        hexToNumber(slotCss[2], 0x2f557f),
+        hexToNumber(resolvedTokens.accentSecondary, 0xb3264b),
+        hexToNumber(resolvedTokens.accentTertiary, 0x263d9c),
       ],
     };
-  }, [state.environment, resolvedTokens.textPrimary, resolvedTokens.accent, resolvedTokens.ornament]);
+  }, [state.environment, resolvedTokens]);
 
   useEffect(() => {
     const el = containerRef.current;

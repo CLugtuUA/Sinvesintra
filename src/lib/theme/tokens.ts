@@ -1,5 +1,5 @@
 export type EnvironmentMode = "academic" | "esoteric";
-export type ThemeId = "obsidian" | "aureate" | "petrol" | "oxblood" | "malachite";
+export type ThemeId = "visceral" | "transcendent" | "abyss" | "ex-voto" | "phantasm" | "ethereal";
 
 export interface ThemeTokens {
   bgPrimary: string;
@@ -9,6 +9,8 @@ export interface ThemeTokens {
   textSecondary: string;
   textMuted: string;
   accent: string;
+  accentSecondary: string;
+  accentTertiary: string;
   accentContrast: string;
   highlight: string;
   border: string;
@@ -28,94 +30,124 @@ export const THEME_PRESETS: Record<
   ThemeId,
   { label: string; subtitle: string; tokens: ThemeTokens }
 > = {
-  obsidian: {
-    label: "Obsidian",
-    subtitle: "Near-black, charcoal, and restrained plum with warm editorial text.",
-    tokens: {
-      bgPrimary: "#050507",
-      bgSurface: "#101014",
-      bgElevated: "#1B101B",
-      textPrimary: "#F1EBDD",
-      textSecondary: "#A49AA5",
-      textMuted: "#817783",
-      accent: "#63314D",
-      accentContrast: "#050507",
-      highlight: "#D34EB4",
-      border: "#302633",
-      borderSubtle: "#211B23",
-      ornament: "#966094",
-    },
-  },
-  aureate: {
-    label: "Aureate",
-    subtitle: "Aged gold, bronze, and architectural warmth on a dark ground.",
-    tokens: {
-      bgPrimary: "#17120B",
-      bgSurface: "#21170F",
-      bgElevated: "#392719",
-      textPrimary: "#F1EBDD",
-      textSecondary: "#B7A98D",
-      textMuted: "#8D8069",
-      accent: "#795519",
-      accentContrast: "#17120B",
-      highlight: "#CFB96F",
-      border: "#513E28",
-      borderSubtle: "#382B1D",
-      ornament: "#997B48",
-    },
-  },
-  petrol: {
-    label: "Petrol",
-    subtitle: "Mineral blue-green tones with the depth of a dark ocean surface.",
-    tokens: {
-      bgPrimary: "#071516",
-      bgSurface: "#101F20",
-      bgElevated: "#1B2E30",
-      textPrimary: "#E8F0EC",
-      textSecondary: "#A0B8B2",
-      textMuted: "#78918B",
-      accent: "#2C6363",
-      accentContrast: "#071516",
-      highlight: "#78C5B7",
-      border: "#32494C",
-      borderSubtle: "#233638",
-      ornament: "#466F6D",
-    },
-  },
-  oxblood: {
-    label: "Oxblood",
-    subtitle: "Deep burgundy and restrained crimson with a warm, considered contrast.",
+  visceral: {
+    label: "Visceral",
+    subtitle: "Crimson, ultramarine, and violet against black cherry.",
     tokens: {
       bgPrimary: "#100609",
-      bgSurface: "#240C14",
-      bgElevated: "#300819",
-      textPrimary: "#F1EBDD",
-      textSecondary: "#BDA3AA",
-      textMuted: "#927982",
-      accent: "#63171A",
+      bgSurface: "#1D0B13",
+      bgElevated: "#30111D",
+      textPrimary: "#F4E9EC",
+      textSecondary: "#C2A5AE",
+      textMuted: "#92757E",
+      accent: "#65152D",
+      accentSecondary: "#B3264B",
+      accentTertiary: "#263D9C",
       accentContrast: "#100609",
-      highlight: "#C17B8B",
-      border: "#4F0929",
-      borderSubtle: "#35101F",
-      ornament: "#8B2029",
+      highlight: "#568CEB",
+      border: "#4B1E2D",
+      borderSubtle: "#30202A",
+      ornament: "#9B65D6",
     },
   },
-  malachite: {
-    label: "Malachite",
-    subtitle: "Dark botanical greens drawn from jade, mineral, and emerald surfaces.",
+  transcendent: {
+    label: "Transcendent",
+    subtitle: "Aubergine, violet, and ice-blue with a measured chartreuse signal.",
     tokens: {
-      bgPrimary: "#07110F",
-      bgSurface: "#10251F",
-      bgElevated: "#183B32",
-      textPrimary: "#E8F0E8",
-      textSecondary: "#A5B8A9",
-      textMuted: "#7F9888",
-      accent: "#286451",
-      accentContrast: "#07110F",
-      highlight: "#65B68B",
-      border: "#286451",
-      borderSubtle: "#1D4136",
-      ornament: "#39866B",
+      bgPrimary: "#0A0713",
+      bgSurface: "#171020",
+      bgElevated: "#261432",
+      textPrimary: "#F3EDF7",
+      textSecondary: "#C8B8D5",
+      textMuted: "#9989A8",
+      accent: "#32134D",
+      accentSecondary: "#7936A8",
+      accentTertiary: "#B7DDF0",
+      accentContrast: "#0A0713",
+      highlight: "#E4E64D",
+      border: "#49345B",
+      borderSubtle: "#30243D",
+      ornament: "#C9A8F5",
+    },
+  },
+  abyss: {
+    label: "Abyss",
+    subtitle: "Petrol and cyan depth offset by vermilion and aged amber.",
+    tokens: {
+      bgPrimary: "#030B12",
+      bgSurface: "#0A1922",
+      bgElevated: "#103B50",
+      textPrimary: "#ECF4F7",
+      textSecondary: "#A7C2CE",
+      textMuted: "#7896A4",
+      accent: "#103B50",
+      accentSecondary: "#087F91",
+      accentTertiary: "#D64A32",
+      accentContrast: "#030B12",
+      highlight: "#42C5D9",
+      border: "#275364",
+      borderSubtle: "#1D3541",
+      ornament: "#E3B66D",
+    },
+  },
+  "ex-voto": {
+    label: "Ex Voto",
+    subtitle: "Sculptural oxblood, antique bronze, old gold, and bone.",
+    tokens: {
+      bgPrimary: "#100708",
+      bgSurface: "#1C0B10",
+      bgElevated: "#30141B",
+      textPrimary: "#E8DECB",
+      textSecondary: "#C9B89E",
+      textMuted: "#9B897B",
+      accent: "#45101D",
+      accentSecondary: "#842B38",
+      accentTertiary: "#9B7848",
+      accentContrast: "#100708",
+      highlight: "#D3B875",
+      border: "#53252D",
+      borderSubtle: "#392128",
+      ornament: "#9B7848",
+    },
+  },
+  phantasm: {
+    label: "Phantasm",
+    subtitle: "Mulberry, magenta, frosted blue, and selective acid green.",
+    tokens: {
+      bgPrimary: "#09050D",
+      bgSurface: "#170C1B",
+      bgElevated: "#27102A",
+      textPrimary: "#F3E9F2",
+      textSecondary: "#C5AFC5",
+      textMuted: "#947A98",
+      accent: "#47103C",
+      accentSecondary: "#B32D89",
+      accentTertiary: "#A6D3D9",
+      accentContrast: "#09050D",
+      highlight: "#B8D64A",
+      border: "#4A1A42",
+      borderSubtle: "#322036",
+      ornament: "#E75CC4",
+    },
+  },
+  ethereal: {
+    label: "Ethereal",
+    subtitle: "Porcelain, ice blue, lavender, and oxblood with editorial ink.",
+    tokens: {
+      bgPrimary: "#F1EEE9",
+      bgSurface: "#D9E3E8",
+      bgElevated: "#FAF8F5",
+      textPrimary: "#17131B",
+      textSecondary: "#514D59",
+      textMuted: "#696571",
+      accent: "#A8C3D5",
+      accentSecondary: "#B9A5D0",
+      accentTertiary: "#D45B9D",
+      accentContrast: "#F1EEE9",
+      highlight: "#8D263F",
+      border: "#A8C3D5",
+      borderSubtle: "#C6D3D9",
+      ornament: "#71415F",
     },
   },
 };
@@ -125,16 +157,37 @@ export const ENVIRONMENT_PRESETS: Record<
   { label: string; subtitle: string; tokens: ThemeTokens }
 > = {
   academic: {
-    label: "Obsidian · Default",
-    subtitle: "The dark editorial default palette.",
-    tokens: THEME_PRESETS.obsidian.tokens,
+    label: "Visceral · Default",
+    subtitle: "The default palette for the independent press.",
+    tokens: THEME_PRESETS.visceral.tokens,
   },
   esoteric: {
-    label: "Aureate · Alternate",
-    subtitle: "A restrained palette in aged gold and bronze.",
-    tokens: THEME_PRESETS.aureate.tokens,
+    label: "Transcendent · Alternate",
+    subtitle: "A more atmospheric alternate palette.",
+    tokens: THEME_PRESETS.transcendent.tokens,
   },
 };
+
+export const DEFAULT_THEME_BY_ENVIRONMENT: Record<EnvironmentMode, ThemeId> = {
+  academic: "visceral",
+  esoteric: "transcendent",
+};
+
+export const LEGACY_THEME_ID_MAP: Record<string, ThemeId> = {
+  obsidian: "visceral",
+  aureate: "ex-voto",
+  petrol: "abyss",
+  oxblood: "ex-voto",
+  malachite: "abyss",
+};
+
+export function resolveThemeId(value: unknown, fallback: ThemeId): ThemeId {
+  if (typeof value !== "string") return fallback;
+  if (Object.prototype.hasOwnProperty.call(THEME_PRESETS, value)) return value as ThemeId;
+  return Object.prototype.hasOwnProperty.call(LEGACY_THEME_ID_MAP, value)
+    ? LEGACY_THEME_ID_MAP[value]
+    : fallback;
+}
 
 export const TOKEN_CSS_VAR_MAP: Record<keyof ThemeTokens, string> = {
   bgPrimary: "--color-bg-primary",
@@ -144,6 +197,8 @@ export const TOKEN_CSS_VAR_MAP: Record<keyof ThemeTokens, string> = {
   textSecondary: "--color-text-secondary",
   textMuted: "--color-text-muted",
   accent: "--theme-accent-primary",
+  accentSecondary: "--theme-accent-secondary",
+  accentTertiary: "--theme-accent-tertiary",
   accentContrast: "--color-accent-contrast",
   highlight: "--theme-highlight",
   border: "--color-border",
@@ -188,6 +243,8 @@ export const CUSTOMIZABLE_TOKEN_GROUPS: CustomizableTokenGroup[] = [
     description: "Rubrication markers, interactive emphasis, and contrast ink.",
     fields: [
       { key: "accent", label: "Primary Accent" },
+      { key: "accentSecondary", label: "Secondary Accent" },
+      { key: "accentTertiary", label: "Tertiary Accent" },
       { key: "accentContrast", label: "Accent Ink" },
       { key: "highlight", label: "Highlight" },
     ],
@@ -211,7 +268,7 @@ export const CUSTOMIZABLE_TOKEN_GROUPS: CustomizableTokenGroup[] = [
 
 export const DEFAULT_APPEARANCE_STATE: AppearanceState = {
   environment: "academic",
-  theme: "obsidian",
+  theme: "visceral",
   overrides: {},
   readerMeasure: "standard",
   readerScale: "standard",

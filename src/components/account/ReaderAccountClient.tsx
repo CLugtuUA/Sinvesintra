@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useAppearance } from "@/components/appearance/AppearanceProvider";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
-import { THEME_PRESETS, type ThemeId } from "@/lib/theme/tokens";
+import { resolveThemeId } from "@/lib/theme/tokens";
 import type { Profile } from "@/types/database";
 
 interface BookmarkedPublicationItem {
@@ -119,8 +119,8 @@ export function ReaderAccountClient({
     if (saved.environment === "academic" || saved.environment === "esoteric") {
       setEnvironment(saved.environment);
     }
-    if (saved.theme && Object.prototype.hasOwnProperty.call(THEME_PRESETS, saved.theme)) {
-      setTheme(saved.theme as ThemeId);
+    if (saved.theme) {
+      setTheme(resolveThemeId(saved.theme, state.theme));
     }
     if (saved.overrides && typeof saved.overrides === "object") {
       Object.entries(saved.overrides).forEach(([k, v]) => {

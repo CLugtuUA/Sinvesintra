@@ -36,6 +36,7 @@ export interface Profile {
 export interface SiteSettings {
   id: number;
   default_environment: "academic" | "esoteric";
+  default_theme: "visceral" | "transcendent" | "abyss" | "ex-voto" | "phantasm" | "ethereal";
   default_tokens: Record<string, string>;
   homepage_config: Record<string, unknown>;
   updated_at: string;

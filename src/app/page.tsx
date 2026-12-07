@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { OrnamentRule } from "@/components/layout/OrnamentRule";
 import { ReaderFeedbackSection } from "@/components/feedback/ReaderFeedbackSection";
+import { DivisionAtlas } from "@/components/home/DivisionAtlas";
 import { PublicationEntryRow } from "@/components/publications/PublicationEntryRow";
 import { getPublicStorageUrl } from "@/lib/supabase/storage";
 import { formatPriceCents } from "@/lib/utils/currency";
@@ -71,7 +72,7 @@ export default async function HomePage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-8 sm:py-16">
       {/* Centered editorial introduction */}
-      <section className="relative overflow-hidden border-b border-rule px-4 pb-14 pt-8 text-center sm:px-10 sm:pb-16 sm:pt-12">
+      <section className="homepage-opening relative overflow-hidden border-b border-rule px-4 pb-14 pt-8 text-center sm:px-10 sm:pb-16 sm:pt-12">
         <div className="pointer-events-none absolute left-1/2 top-0 h-48 w-48 -translate-x-1/2 rounded-full border border-rule-subtle opacity-30" aria-hidden="true" />
         <div className="pointer-events-none absolute left-1/2 top-6 h-36 w-36 -translate-x-1/2 rounded-full border border-rule-subtle opacity-30" aria-hidden="true" />
         <div className="relative mx-auto max-w-4xl">
@@ -137,11 +138,11 @@ export default async function HomePage() {
             {editions.map((edition, index) => {
               const coverUrl = getPublicStorageUrl("public-media", edition.preview_image_path);
               return (
-                <article key={edition.id} className="group flex h-full flex-col border border-rule bg-surface text-center transition-colors hover:border-ornament">
+                <article key={edition.id} className="edition-feature group flex h-full flex-col border border-rule bg-surface text-center transition-colors hover:border-ornament">
                   <Link href={`/bookstore/${edition.slug}`} className="flex h-full flex-col">
                     {coverUrl ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={coverUrl} alt={`Cover of ${edition.title}`} className="aspect-[4/3] w-full border-b border-rule object-cover" />
+                      <img src={coverUrl} alt={`Cover of ${edition.title}`} className="edition-feature-image aspect-[4/3] w-full border-b border-rule object-cover" />
                     ) : (
                       <div className="flex aspect-[4/3] items-center justify-center border-b border-rule bg-elevated px-8">
                         <div className="max-w-xs border-y border-ornament py-5">
@@ -259,33 +260,7 @@ export default async function HomePage() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 border-t border-l border-rule md:grid-cols-2 lg:grid-cols-3">
-          {platformDivisions.map((division) => (
-            <Link
-              key={division.href}
-              href={division.href}
-              className="group flex flex-col items-center justify-between border-r border-b border-rule bg-ground p-7 text-center transition-colors hover:bg-surface"
-            >
-              <div>
-                <div className="flex w-full items-center justify-center">
-                  <span className="font-mono text-xs tracking-[0.2em] text-ornament">
-                    {division.numeral}
-                  </span>
-                  <ArrowRight className="ml-2 h-4 w-4 text-ink-muted transition-transform group-hover:translate-x-1 group-hover:text-accent" strokeWidth={1.5} />
-                </div>
-                <h3 className="mt-4 font-display text-2xl font-medium text-ink group-hover:text-accent">
-                  {division.title}
-                </h3>
-                <p className="mt-3 font-serif text-sm leading-relaxed text-ink-secondary">
-                  {division.summary}
-                </p>
-              </div>
-              <span className="mt-6 font-mono text-[10px] uppercase tracking-[0.18em] text-ink-muted group-hover:text-ink">
-                {copy.home_division_action}
-              </span>
-            </Link>
-          ))}
-        </div>
+        <DivisionAtlas entries={platformDivisions} actionLabel={copy.home_division_action} />
       </section>
     </div>
   );

@@ -94,7 +94,7 @@ export function AtelierCustomizerDrawer() {
                 I. Color Theme
               </h3>
               <span className="font-mono text-[11px] text-ink-muted">
-                {overrideCount > 0 ? `${overrideCount} custom colors` : "Five palettes"}
+                {overrideCount > 0 ? `${overrideCount} custom colors` : "Six palettes"}
               </span>
             </div>
 
@@ -122,6 +122,7 @@ export function AtelierCustomizerDrawer() {
                       <span className="flex shrink-0 items-center gap-1" aria-hidden="true">
                         <span className="h-3 w-3 border border-rule" style={{ backgroundColor: preset.tokens.bgPrimary }} />
                         <span className="h-3 w-3 border border-rule" style={{ backgroundColor: preset.tokens.accent }} />
+                        <span className="h-3 w-3 border border-rule" style={{ backgroundColor: preset.tokens.accentSecondary }} />
                         <span className="h-3 w-3 border border-rule" style={{ backgroundColor: preset.tokens.highlight }} />
                       </span>
                     </div>

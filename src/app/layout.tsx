@@ -9,6 +9,8 @@ import { getCachedSiteConfig } from "@/lib/editorial/site-config";
 import { getAuthSessionContext } from "@/lib/supabase/auth";
 import {
   APPEARANCE_STORAGE_KEY,
+  DEFAULT_THEME_BY_ENVIRONMENT,
+  LEGACY_THEME_ID_MAP,
   THEME_PRESETS,
   TOKEN_CSS_VAR_MAP,
 } from "@/lib/theme/tokens";
@@ -51,6 +53,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 function buildThemeInitScript(
   defaultEnv: "academic" | "esoteric",
+  defaultTheme: keyof typeof THEME_PRESETS,
   defaultTokens: Record<string, string>
 ) {
   const safeTokens = JSON.stringify(defaultTokens);
@@ -60,7 +63,8 @@ function buildThemeInitScript(
     )
   );
   const tokenMap = JSON.stringify(TOKEN_CSS_VAR_MAP);
-  const defaultTheme = defaultEnv === "esoteric" ? "aureate" : "obsidian";
+  const legacyThemeMap = JSON.stringify(LEGACY_THEME_ID_MAP);
+  const legacyDefaultTheme = DEFAULT_THEME_BY_ENVIRONMENT;
   return `
 (function() {
   try {
@@ -71,9 +75,17 @@ function buildThemeInitScript(
       : '${defaultEnv}';
     var presets = ${presets};
     var map = ${tokenMap};
-    var theme = parsed && Object.prototype.hasOwnProperty.call(presets, parsed.theme)
-      ? parsed.theme
-      : (parsed && parsed.environment === 'esoteric' ? 'aureate' : '${defaultTheme}');
+    var legacyThemeMap = ${legacyThemeMap};
+    var legacyDefaultTheme = ${JSON.stringify(legacyDefaultTheme)};
+    var requestedTheme = parsed && parsed.theme;
+    var fallbackTheme = parsed && parsed.environment === 'esoteric'
+      ? legacyDefaultTheme.esoteric
+      : (parsed && parsed.environment === 'academic' ? legacyDefaultTheme.academic : '${defaultTheme}');
+    var theme = requestedTheme && Object.prototype.hasOwnProperty.call(presets, requestedTheme)
+      ? requestedTheme
+      : (requestedTheme && Object.prototype.hasOwnProperty.call(legacyThemeMap, requestedTheme)
+        ? legacyThemeMap[requestedTheme]
+        : fallbackTheme);
     var root = document.documentElement;
     root.dataset.environment = env;
     root.dataset.theme = theme;
@@ -104,6 +116,7 @@ export default async function RootLayout({
 
   const themeScript = buildThemeInitScript(
     siteConfig.defaultEnvironment,
+    siteConfig.defaultTheme,
     siteConfig.defaultTokens
   );
 
@@ -111,7 +124,7 @@ export default async function RootLayout({
     <html
       lang="en"
       data-environment={siteConfig.defaultEnvironment}
-      data-theme={siteConfig.defaultEnvironment === "esoteric" ? "aureate" : "obsidian"}
+      data-theme={siteConfig.defaultTheme}
       suppressHydrationWarning
       className={`${cormorant.variable} ${newsreader.variable} ${jetbrainsMono.variable}`}
     >
@@ -124,6 +137,7 @@ export default async function RootLayout({
         >
           <AppearanceProvider
             defaultEnvironment={siteConfig.defaultEnvironment}
+            defaultTheme={siteConfig.defaultTheme}
             defaultTokens={siteConfig.defaultTokens}
           >
             <AnalyticsTracker />

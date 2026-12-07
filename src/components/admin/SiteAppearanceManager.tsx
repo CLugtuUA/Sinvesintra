@@ -11,8 +11,9 @@ import {
 } from "@/lib/editorial/site-config";
 import {
   CUSTOMIZABLE_TOKEN_GROUPS,
-  ENVIRONMENT_PRESETS,
+  THEME_PRESETS,
   type EnvironmentMode,
+  type ThemeId,
   type ThemeTokens,
 } from "@/lib/theme/tokens";
 import type { SiteSettings } from "@/types/database";
@@ -128,8 +129,9 @@ export function SiteAppearanceManager({
   const [isPending, startTransition] = useTransition();
 
   const [tab, setTab] = useState<"texts" | "atmosphere">("texts");
-  const [defaultEnv, setDefaultEnv] = useState<EnvironmentMode>(
-    initialSettings?.default_environment ?? "academic"
+  const defaultEnv: EnvironmentMode = initialSettings?.default_environment ?? "academic";
+  const [defaultTheme, setDefaultTheme] = useState<ThemeId>(
+    initialSettings?.default_theme ?? "visceral"
   );
   const [tokenOverrides, setTokenOverrides] = useState<Record<string, string>>(
     initialSettings?.default_tokens ?? {}
@@ -141,7 +143,7 @@ export function SiteAppearanceManager({
   const [feedback, setFeedback] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const baseTokens = ENVIRONMENT_PRESETS[defaultEnv].tokens;
+  const baseTokens = THEME_PRESETS[defaultTheme].tokens;
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -151,6 +153,7 @@ export function SiteAppearanceManager({
     startTransition(async () => {
       const res = await updateSiteSettingsAction({
         default_environment: defaultEnv,
+        default_theme: defaultTheme,
         default_tokens: tokenOverrides,
         homepage_config: copyState,
       });
@@ -267,33 +270,40 @@ export function SiteAppearanceManager({
         <div className="space-y-8">
           <section className="archival-frame p-6">
             <h2 className="font-display text-2xl font-medium text-ink">
-              Default Visitor Palette
+              Default Visitor Theme
             </h2>
             <p className="mt-1 font-serif text-sm text-ink-secondary">
-              Select the initial palette for visitors who have not yet chosen a theme.
+              Choose the starting palette for visitors. They can select any theme from the site header.
             </p>
 
-            <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-              {(Object.keys(ENVIRONMENT_PRESETS) as EnvironmentMode[]).map((env) => {
-                const preset = ENVIRONMENT_PRESETS[env];
-                const active = defaultEnv === env;
+            <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              {(Object.keys(THEME_PRESETS) as ThemeId[]).map((themeId) => {
+                const preset = THEME_PRESETS[themeId];
+                const active = defaultTheme === themeId;
                 return (
                   <button
-                    key={env}
+                    key={themeId}
                     type="button"
                     onClick={() => {
-                      setDefaultEnv(env);
+                      setDefaultTheme(themeId);
                       setTokenOverrides({});
                     }}
+                    aria-pressed={active}
                     className={`border p-4 text-left transition-colors ${
                       active
                         ? "border-accent bg-surface"
                         : "border-rule-subtle bg-ground hover:border-rule"
                     }`}
                   >
-                    <p className="font-display text-lg font-medium text-ink">
-                      {preset.label}
-                    </p>
+                    <div className="flex items-center justify-between gap-3">
+                      <p className="font-display text-lg font-medium text-ink">{preset.label}</p>
+                      {active && <span className="font-mono text-[9px] uppercase tracking-wider text-accent">Default</span>}
+                    </div>
+                    <div className="my-3 flex h-2 overflow-hidden">
+                      {[preset.tokens.bgPrimary, preset.tokens.accent, preset.tokens.accentSecondary, preset.tokens.highlight, preset.tokens.ornament].map((color, colorIndex) => (
+                        <span key={`${themeId}-${colorIndex}`} className="flex-1" style={{ backgroundColor: color }} />
+                      ))}
+                    </div>
                     <p className="mt-1 font-serif text-xs text-ink-secondary">
                       {preset.subtitle}
                     </p>

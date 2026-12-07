@@ -25,7 +25,7 @@ export function Masthead({ copy }: { copy: SiteCopyConfig }) {
   ];
 
   return (
-    <header className="border-b border-rule bg-ground">
+    <header className="site-masthead sticky top-0 z-40 border-b border-rule bg-ground/90 backdrop-blur-xl">
       {/* Editorial utility bar */}
       <div className="border-b border-rule-subtle">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-2 sm:px-8">
@@ -114,7 +114,7 @@ export function Masthead({ copy }: { copy: SiteCopyConfig }) {
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    className={`font-mono text-xs uppercase tracking-[0.16em] transition-colors ${
+                    className={`site-nav-link font-mono text-xs uppercase tracking-[0.16em] transition-colors ${
                       isActive
                         ? "border-b border-accent pb-1 text-accent"
                         : "text-ink-secondary hover:text-ink"
@@ -132,7 +132,7 @@ export function Masthead({ copy }: { copy: SiteCopyConfig }) {
         {mobileOpen && (
           <nav
             aria-label="Mobile Navigation"
-            className="mt-4 border-t border-rule-subtle pt-4 lg:hidden"
+            className="mobile-nav-panel mt-4 border-t border-rule-subtle pt-4 lg:hidden"
           >
             <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {primaryNav.map((item) => {

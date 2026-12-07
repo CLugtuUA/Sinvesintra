@@ -11,11 +11,12 @@ import React, {
 import {
   APPEARANCE_STORAGE_KEY,
   type AppearanceState,
+  DEFAULT_THEME_BY_ENVIRONMENT,
   DEFAULT_APPEARANCE_STATE,
   type EnvironmentMode,
   type ThemeId,
-  THEME_PRESETS,
   resolveThemeTokens,
+  resolveThemeId,
   type ThemeTokens,
   TOKEN_CSS_VAR_MAP,
 } from "@/lib/theme/tokens";
@@ -50,13 +51,14 @@ function applyTokensToDocument(state: AppearanceState) {
 
 function readStoredAppearance(
   fallbackEnv: EnvironmentMode,
-  fallbackOverrides: Partial<ThemeTokens>
+  fallbackOverrides: Partial<ThemeTokens>,
+  fallbackTheme: ThemeId
 ): AppearanceState {
   if (typeof window === "undefined") {
     return {
       ...DEFAULT_APPEARANCE_STATE,
       environment: fallbackEnv,
-      theme: fallbackEnv === "esoteric" ? "aureate" : "obsidian",
+      theme: fallbackTheme,
       overrides: fallbackOverrides,
     };
   }
@@ -66,19 +68,17 @@ function readStoredAppearance(
       return {
         ...DEFAULT_APPEARANCE_STATE,
         environment: fallbackEnv,
-        theme: fallbackEnv === "esoteric" ? "aureate" : "obsidian",
+        theme: fallbackTheme,
         overrides: fallbackOverrides,
       };
     }
     const parsed = JSON.parse(raw) as Partial<AppearanceState>;
     const environment: EnvironmentMode =
       parsed.environment === "esoteric" ? "esoteric" : "academic";
-    const theme: ThemeId =
-      parsed.theme && Object.prototype.hasOwnProperty.call(THEME_PRESETS, parsed.theme)
-        ? (parsed.theme as ThemeId)
-        : environment === "esoteric"
-          ? "aureate"
-          : "obsidian";
+    const theme: ThemeId = resolveThemeId(
+      parsed.theme,
+      DEFAULT_THEME_BY_ENVIRONMENT[environment]
+    );
     return {
       environment,
       theme,
@@ -97,7 +97,7 @@ function readStoredAppearance(
     return {
       ...DEFAULT_APPEARANCE_STATE,
       environment: fallbackEnv,
-      theme: fallbackEnv === "esoteric" ? "aureate" : "obsidian",
+      theme: fallbackTheme,
       overrides: fallbackOverrides,
     };
   }
@@ -106,14 +106,16 @@ function readStoredAppearance(
 export function AppearanceProvider({
   children,
   defaultEnvironment = "academic",
+  defaultTheme = DEFAULT_THEME_BY_ENVIRONMENT.academic,
   defaultTokens = {},
 }: {
   children: React.ReactNode;
   defaultEnvironment?: EnvironmentMode;
+  defaultTheme?: ThemeId;
   defaultTokens?: Partial<ThemeTokens>;
 }) {
   const [state, setState] = useState<AppearanceState>(() =>
-    readStoredAppearance(defaultEnvironment, defaultTokens)
+    readStoredAppearance(defaultEnvironment, defaultTokens, defaultTheme)
   );
   const [isCustomizerOpen, setCustomizerOpen] = useState(false);
 
@@ -161,8 +163,13 @@ export function AppearanceProvider({
   }, []);
 
   const resetAll = useCallback(() => {
-    setState(DEFAULT_APPEARANCE_STATE);
-  }, []);
+    setState({
+      ...DEFAULT_APPEARANCE_STATE,
+      environment: defaultEnvironment,
+      theme: defaultTheme,
+      overrides: defaultTokens,
+    });
+  }, [defaultEnvironment, defaultTheme, defaultTokens]);
 
   const setReaderMeasure = useCallback((readerMeasure: AppearanceState["readerMeasure"]) => {
     setState((prev) => ({ ...prev, readerMeasure }));

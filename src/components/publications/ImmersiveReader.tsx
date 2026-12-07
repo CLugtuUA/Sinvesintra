@@ -7,6 +7,7 @@ import { useAppearance } from "@/components/appearance/AppearanceProvider";
 import { OrnamentRule } from "@/components/layout/OrnamentRule";
 import { BookmarkButton } from "@/components/publications/BookmarkButton";
 import { renderScholarlyMarkdown } from "@/lib/editorial/markdown";
+import { THEME_PRESETS, type ThemeId } from "@/lib/theme/tokens";
 import type { BibliographyEntry, FootnoteEntry } from "@/types/database";
 
 interface ImmersiveReaderProps {
@@ -50,7 +51,7 @@ export function ImmersiveReader({
 }: ImmersiveReaderProps) {
   const {
     state,
-    setEnvironment,
+    setTheme,
     setCustomizerOpen,
     setReaderMeasure,
     setReaderScale,
@@ -88,6 +89,8 @@ export function ImmersiveReader({
     () => footnotes.find((f) => f.marker === activeFootnoteMarker) ?? null,
     [footnotes, activeFootnoteMarker]
   );
+  const themeIds = Object.keys(THEME_PRESETS) as ThemeId[];
+  const nextTheme = themeIds[(themeIds.indexOf(state.theme) + 1) % themeIds.length];
 
   return (
     <div className="min-h-screen bg-ground text-ink">
@@ -161,12 +164,11 @@ export function ImmersiveReader({
 
             <button
               type="button"
-              onClick={() =>
-                setEnvironment(state.environment === "academic" ? "esoteric" : "academic")
-              }
+              onClick={() => setTheme(nextTheme)}
+              aria-label={`Switch to ${THEME_PRESETS[nextTheme].label} theme`}
               className="border border-rule px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-wider text-ink hover:border-accent"
             >
-              {state.environment === "academic" ? "Esoteric" : "Academic"}
+              {THEME_PRESETS[state.theme].label}
             </button>
 
             <button

@@ -328,12 +328,12 @@ export function ExperienceStage({
                   <directionalLight
                     position={[6, 8, 5]}
                     intensity={keyIntensity}
-                    color={state.environment === "esoteric" ? "#ffe9c4" : "#ffffff"}
+                    color={resolvedTokens.accentTertiary}
                   />
                   <pointLight
                     position={[-5, -3, -4]}
                     intensity={0.7}
-                    color={resolvedTokens.accent}
+                    color={resolvedTokens.accentSecondary}
                   />
 
                   <CameraController preset={cameraPreset} triggerCount={cameraTrigger} />

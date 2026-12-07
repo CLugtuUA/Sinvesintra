@@ -1,6 +1,11 @@
 import { unstable_cache } from "next/cache";
 import { createSupabasePublicClient } from "@/lib/supabase/public";
-import type { EnvironmentMode } from "@/lib/theme/tokens";
+import {
+  DEFAULT_THEME_BY_ENVIRONMENT,
+  THEME_PRESETS,
+  type EnvironmentMode,
+  type ThemeId,
+} from "@/lib/theme/tokens";
 import type { Category } from "@/types/database";
 import type { BookstoreProduct } from "@/types/database";
 
@@ -151,6 +156,7 @@ export const DEFAULT_SITE_COPY: SiteCopyConfig = {
 
 export interface CachedSiteConfig {
   defaultEnvironment: EnvironmentMode;
+  defaultTheme: ThemeId;
   defaultTokens: Record<string, string>;
   copy: SiteCopyConfig;
 }
@@ -187,28 +193,53 @@ export const getCachedSiteConfig = unstable_cache(
       if (!supabase) {
         return {
           defaultEnvironment: "academic",
+          defaultTheme: DEFAULT_THEME_BY_ENVIRONMENT.academic,
           defaultTokens: {},
           copy: DEFAULT_SITE_COPY,
         };
       }
 
-      const { data, error } = await supabase
+      let data: Record<string, unknown> | null = null;
+      const currentSettings = await supabase
         .from("site_settings")
-        .select("default_environment, default_tokens, homepage_config")
+        .select("default_environment, default_theme, default_tokens, homepage_config")
         .eq("id", 1)
         .maybeSingle();
 
-      if (error || !data) {
+      if (!currentSettings.error) {
+        data = (currentSettings.data as unknown as Record<string, unknown> | null) ?? null;
+      } else {
+        // Continue serving existing copy if migration 0009 has not been applied yet.
+        const legacySettings = await supabase
+          .from("site_settings")
+          .select("default_environment, default_tokens, homepage_config")
+          .eq("id", 1)
+          .maybeSingle();
+        if (!legacySettings.error) {
+          data = (legacySettings.data as unknown as Record<string, unknown> | null) ?? null;
+        }
+      }
+
+      if (!data) {
         return {
           defaultEnvironment: "academic",
+          defaultTheme: DEFAULT_THEME_BY_ENVIRONMENT.academic,
           defaultTokens: {},
           copy: DEFAULT_SITE_COPY,
         };
       }
 
+      const defaultEnvironment: EnvironmentMode =
+        data.default_environment === "esoteric" ? "esoteric" : "academic";
+      const defaultTheme: ThemeId =
+        typeof data.default_theme === "string" &&
+        Object.prototype.hasOwnProperty.call(THEME_PRESETS, data.default_theme)
+          ? (data.default_theme as ThemeId)
+          : DEFAULT_THEME_BY_ENVIRONMENT[defaultEnvironment];
+
       return {
-        defaultEnvironment:
-          data.default_environment === "esoteric" ? "esoteric" : "academic",
+        defaultEnvironment,
+        defaultTheme,
         defaultTokens:
           data.default_tokens && typeof data.default_tokens === "object"
             ? (data.default_tokens as Record<string, string>)
@@ -218,6 +249,7 @@ export const getCachedSiteConfig = unstable_cache(
     } catch {
       return {
         defaultEnvironment: "academic",
+        defaultTheme: DEFAULT_THEME_BY_ENVIRONMENT.academic,
         defaultTokens: {},
         copy: DEFAULT_SITE_COPY,
       };
